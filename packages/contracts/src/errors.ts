@@ -47,8 +47,20 @@ export const ConsentRequiredDetails = z.object({
 });
 export type ConsentRequiredDetails = z.infer<typeof ConsentRequiredDetails>;
 
-/** `details` of a `CONFLICT` error when a precondition is missing (BE-AUTH-04). */
+/**
+ * `details` of a `CONFLICT` error when a precondition is missing (BE-AUTH-04) or a tutoring
+ * session cannot take the request (§6): it is not active, another turn is still running, a
+ * `clientTurnId` was reused with another input, or the topic has no learning objectives.
+ */
 export const ConflictDetails = z.object({
-  reason: z.enum(['guardian_pin_missing', 'student_pin_missing', 'profile_exists']),
+  reason: z.enum([
+    'guardian_pin_missing',
+    'student_pin_missing',
+    'profile_exists',
+    'session_not_active',
+    'turn_in_progress',
+    'client_turn_id_reused',
+    'topic_without_objectives',
+  ]),
 });
 export type ConflictDetails = z.infer<typeof ConflictDetails>;
