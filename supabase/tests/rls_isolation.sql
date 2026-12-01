@@ -479,6 +479,8 @@ select pg_temp.expect_denied($$ select * from session_messages $$,
 select pg_temp.expect_denied($$
   update session_messages set llm_content = '[]' where id = pg_temp.id('31', 'a1') $$,
   'guardian A wrote session_messages.llm_content [DB-15]');
+select pg_temp.expect_denied($$ select turn_events from session_messages $$,
+  'guardian A read session_messages.turn_events [DB-15] [BE-TUT-02]');
 select pg_temp.expect_denied($$
   update answers set is_correct = true, score = 1 where id = pg_temp.id('42', 'a1') $$,
   'guardian A graded an answer [DB-15]');
@@ -585,6 +587,11 @@ select pg_temp.expect_denied($$
 select pg_temp.expect_denied($$
   update session_messages set llm_content = '[]' where id = pg_temp.id('31', 'a1') $$,
   'student updated session_messages.llm_content [DB-15]');
+select pg_temp.expect_denied($$ select turn_events from session_messages $$,
+  'student read session_messages.turn_events [DB-15] [BE-TUT-02]');
+select pg_temp.expect_denied($$
+  update session_messages set turn_events = '{}' where id = pg_temp.id('31', 'a1') $$,
+  'student forged a stored turn result [DB-15] [BE-TUT-02]');
 update session_messages set content = 'editado' where id = pg_temp.id('31', 'a1');
 select pg_temp.expect_denied($$
   insert into answers (family_id, student_id, question_id, session_id, response, score, is_correct)
@@ -708,7 +715,8 @@ reset role;
 
 -- DB-15 the service role (tutor pipeline, graders) writes and reads the server-only columns.
 set local role service_role;
-update session_messages set llm_content = '[{"type":"text"}]' where id = pg_temp.id('31', 'a1');
+update session_messages set llm_content = '[{"type":"text"}]', turn_events = '{"events":[]}'
+where id = pg_temp.id('31', 'a1');
 update answers set score = 1, is_correct = true, feedback = 'Bien', graded_at = now()
 where id = pg_temp.id('42', 'a1');
 select pg_temp.assert((select count(llm_content) from session_messages where id = pg_temp.id('31', 'a1')) = 1,

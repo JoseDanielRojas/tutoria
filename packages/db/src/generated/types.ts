@@ -553,6 +553,10 @@ export interface SessionMessages {
   role: MessageRole;
   seq: number;
   session_id: string;
+  /**
+   * Server only [DB-15]: {turnId, events[]} of the tutor turn this message answered, for BE-TUT-02 replay.
+   */
+  turn_events: Json | null;
   ui_components: Generated<Json>;
 }
 
