@@ -33,17 +33,22 @@ function toAppError(err: unknown): AppError {
     const details = err.issues.map((i) => ({ path: i.path.map(String), code: i.code }));
     return new AppError('VALIDATION', DEFAULT_HTTP_STATUS.VALIDATION, 'Invalid request', details);
   }
+  // Malformed JSON from `c.req.json()`. The parser message can quote the body, so drop it.
+  if (err instanceof SyntaxError) {
+    return new AppError('VALIDATION', DEFAULT_HTTP_STATUS.VALIDATION, 'Malformed request body');
+  }
   if (err instanceof HTTPException) {
+    if (err.status >= 500) return new AppError('INTERNAL');
+    // Client errors keep their status (e.g. 413, 415) with the closest 4xx code.
     const byStatus = {
-      400: 'VALIDATION',
       401: 'UNAUTHORIZED',
       403: 'FORBIDDEN',
       404: 'NOT_FOUND',
       409: 'CONFLICT',
       429: 'RATE_LIMITED',
     } as const;
-    const code = byStatus[err.status as keyof typeof byStatus] ?? 'INTERNAL';
-    return new AppError(code);
+    const code = byStatus[err.status as keyof typeof byStatus] ?? 'VALIDATION';
+    return new AppError(code, err.status);
   }
   return new AppError('INTERNAL');
 }
