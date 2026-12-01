@@ -13,6 +13,7 @@ import { guardianPinRoutes } from './modules/guardian-pin/routes.ts';
 import { materialRoutes } from './modules/materials/routes.ts';
 import { meRoutes } from './modules/me/routes.ts';
 import { plannerRoutes } from './modules/planner/routes.ts';
+import { notificationRoutes } from './modules/notifications/routes.ts';
 import { onboardingRoutes } from './modules/onboarding/routes.ts';
 import { progressRoutes } from './modules/progress/routes.ts';
 import { privacyRoutes } from './modules/privacy/routes.ts';
@@ -54,5 +55,6 @@ export function v1Routes(api: ApiDeps): Hono<AppEnv> {
   v1.route('/', familyRoutes(api));
   v1.route('/', calendarRoutes(api));
   v1.route('/', plannerRoutes(api));
+  v1.route('/', notificationRoutes(api));
   return v1;
 }
