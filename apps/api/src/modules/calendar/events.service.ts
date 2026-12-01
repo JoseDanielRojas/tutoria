@@ -11,8 +11,8 @@ import type { ApiDeps } from '../../deps.ts';
 import type { AuthContext, GuardianAuth } from '../../lib/auth/context.ts';
 import { AppError } from '../../lib/errors.ts';
 import { PG, pgErrorCode } from '../../lib/pg-errors.ts';
-import { requireStudentConsents } from '../consents/service.ts';
 import { requestPlanRegeneration } from '../planner/triggers.ts';
+import { assertStudentAccess } from '../students/access.ts';
 import { loadEvents, setEventStudents, setEventTopics, type Tx } from './repo.ts';
 
 function invalidReference(): AppError {
@@ -24,26 +24,6 @@ function invalidReference(): AppError {
 function mapWriteError(err: unknown): never {
   if (pgErrorCode(err) === PG.foreignKeyViolation) throw invalidReference();
   throw err;
-}
-
-/** A student of the caller: guardians any student of the family, students only themselves. */
-export async function assertStudentAccess(
-  api: ApiDeps,
-  auth: AuthContext,
-  studentId: string,
-): Promise<{ familyId: string; claims: GuardianAuth['claims'] }> {
-  if (auth.kind === 'student') {
-    if (auth.studentId !== studentId) throw new AppError('NOT_FOUND');
-    await requireStudentConsents(api, auth.familyId, studentId, ['minor_profile']);
-    return { familyId: auth.familyId, claims: auth.claims };
-  }
-  if (auth.kind !== 'guardian') throw new AppError('FORBIDDEN');
-  const found = await withUserContext(api.db, auth.claims, (tx) =>
-    tx.selectFrom('students').select('id').where('id', '=', studentId).executeTakeFirst(),
-  );
-  if (!found) throw new AppError('NOT_FOUND');
-  await requireStudentConsents(api, auth.familyId, studentId, ['minor_profile']);
-  return { familyId: auth.familyId, claims: auth.claims };
 }
 
 /** `GET /v1/students/:id/events?from&to`: events targeted at the student (all sources). */
