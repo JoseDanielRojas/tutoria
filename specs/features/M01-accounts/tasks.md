@@ -1,0 +1,25 @@
+# M01 Accounts, profiles and consent: frontend tasks
+
+One task per PR (`feat/<req-id>-<slug>`), in order. Owner: Developer A unless marked **[B]**. Each task names the requirements it covers and its test.
+
+## Prerequisites
+- [ ] 0a. **[B]** `packages/contracts` M1 schemas and error codes (see spec *Dependencies*). Until merged, tasks run against mocks.
+- [ ] 0b. **[B]** Guardian PIN backend: `profiles.pin_hash`, `PUT /v1/me/pin`, `POST /v1/me/pin/verify` with lockout + RLS test.
+- [ ] 0c. **[B]** Monorepo scaffold, CI and local Supabase (README build-order step 1).
+- [ ] 0d. `apps/app` shell: Expo Router, NativeWind theme from `DESIGN.md` tokens, Barlow Condensed bundled, i18n wiring, Sentry with scrubbing, navigation shell (README build-order step 1, Developer A).
+
+## Tasks
+- [ ] 1. API client for M1 + mocks validated against contract schemas; logger scrubbing test — covers M01-R18, test: `src/api/mocks/m1.test.ts`, `src/lib/logger.test.ts` (M01-AC12).
+- [ ] 2. Auth screens: welcome, sign-up, sign-in (email+password, magic link, Google, Apple) — covers M01-R01, test: component tests + Playwright `auth.spec.ts`.
+- [ ] 3. Root route guard deriving mode/step from `GET /v1/me` and the stored device secret — covers M01-R03, M01-R14 (routing part), test: `app/_layout.test.tsx` (M01-AC02).
+- [ ] 4. `OnboardingProgress` + family step with local draft — covers M01-R02, test: component.
+- [ ] 5. `ConsentCard` + account consent step calling `POST /v1/onboarding` — covers M01-R04, test: component (M01-AC03).
+- [ ] 6. `StudentForm` with `ChipMultiSelect`, `AvatarGrid` and PIN entry; student consents; create student + set PIN — covers M01-R05, M01-R19, test: component + Playwright.
+- [ ] 7. Done screen — covers M01-R06, test: component.
+- [ ] 8. `SetupChecklist` on guardian home, hide/reopen — covers M01-R07, M01-R08, test: component + Maestro (M01-AC04, M01-AC05).
+- [ ] 9. Student mode setup: guardian PIN creation + device pairing + secure storage — covers M01-R09, M01-R10, test: Maestro `student-mode-setup.yaml` (M01-AC06).
+- [ ] 10. Profile picker + `PinPad` + student session start, lockout handling — covers M01-R11, M01-R12, test: component + Maestro (M01-AC07, M01-AC11).
+- [ ] 11. Exit student mode with guardian PIN, forgot-PIN full sign-in and reset — covers M01-R13, test: Maestro (M01-AC08).
+- [ ] 12. Unlinked and student-blocked full-screen states; `CONSENT_REQUIRED` routing — covers M01-R14, M01-R16, test: component + mock-API e2e (M01-AC09, M01-AC10).
+- [ ] 13. Ajustes: students (edit, change PIN), devices (list, revoke), consents (view, revoke, re-grant), guardian PIN, initial setup — covers M01-R15, test: component + Playwright.
+- [ ] 14. End-to-end pass: two students from sign-up to picker on web (Playwright) and iOS/Android (Maestro); a11y audit of all M01 screens — covers M01-AC01, M01-AC11, M01-R17.

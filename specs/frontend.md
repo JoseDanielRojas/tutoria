@@ -36,7 +36,7 @@ apps/app/
 | ID | Requirement |
 |---|---|
 | FE-NAV-01 | Guardian mode: Supabase session. Tabs: Inicio, Calendario, Material, Plan, Reportes, Ajustes. Student switcher at top when > 1 student. |
-| FE-NAV-02 | Student mode on a paired device: profile picker (avatars) → PIN pad → student home. Exit student mode requires the guardian's password or PIN. |
+| FE-NAV-02 | Student mode on a paired device: profile picker (illustrated avatars, never photos) → PIN pad → student home. Exit student mode requires the guardian PIN; after 5 wrong attempts or "Olvidé mi PIN", a full guardian sign-in (M01). |
 | FE-NAV-03 | Student tabs: Hoy, Materias, Plan, Logros. Big "Continuar" button resumes the last active session. |
 | FE-NAV-04 | Level theming: `primary` = larger type, more illustrations, shorter texts, read-aloud button prominent; `secondary`/`advanced` = denser layout. |
 | FE-NAV-05 | Deep links from push notifications open the right screen (session, plan, exam, alert). |
@@ -45,7 +45,8 @@ apps/app/
 
 | ID | Screen / flow | Requirements |
 |---|---|---|
-| FE-ONB-01 | Sign up + onboarding wizard | Account → family (name, timezone default America/Costa_Rica) → consents (separate checkboxes: terms, privacy, per-student profile, AI processing; each shows version and plain-language summary) → add first student → choose subjects → availability → pair device (optional) → push permission. Progress saved per step. |
+| FE-ONB-01 | Sign up + short onboarding | Four steps: account → family (name, timezone default America/Costa_Rica) → account consents (terms, privacy) → first student (form + per-student consents: profile, AI processing). Separate unchecked checkboxes, each with version and plain-language summary. Resumes at the first incomplete step. Availability, calendar, student-mode device and push permission move to the setup checklist (FE-ONB-03). Detail: `specs/features/M01-accounts`. |
+| FE-ONB-03 | Setup checklist | Guardian home shows "Completa la configuración" until done or hidden: study availability, school calendar, student mode on a device, notifications. Each item shows its state and opens its flow; reopen from Ajustes. |
 | FE-ONB-02 | Add student | Name or nickname, birth date, grade, level (auto from grade, editable), school (search or free text), language, subjects, interests (chips), preferences (more examples, more visual, short sessions), PIN. |
 | FE-CAL-01 | Calendar | Month/week/agenda views; filter by student; event types with colours/icons; add/edit manual event (type, subject, date/time, students, topics evaluated). |
 | FE-CAL-02 | Import | Paste iCal URL, or upload `.ics`/`.csv` (downloadable CSV template) → preview table → confirm. Shows last sync and errors. |
