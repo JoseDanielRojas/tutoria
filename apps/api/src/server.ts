@@ -3,7 +3,8 @@ import { serve } from '@hono/node-server';
 import { createDb, pingDb } from '@tutoria/db';
 import { createApp } from './app.ts';
 import { loadEnv } from './env.ts';
-import { createLogger, safeErrorFields } from './lib/logger.ts';
+import { createLogger } from './lib/logger.ts';
+import { createShutdown } from './lib/shutdown.ts';
 
 const env = loadEnv();
 const logger = createLogger({ level: env.LOG_LEVEL });
@@ -21,21 +22,7 @@ const server = serve({ fetch: app.fetch, port: env.PORT }, (info) => {
   logger.info({ port: info.port }, 'api listening');
 });
 
-let shuttingDown = false;
-function shutdown(signal: string): void {
-  if (shuttingDown) return;
-  shuttingDown = true;
-  logger.info({ signal }, 'api shutting down');
-  server.close(() => {
-    db.destroy().then(
-      () => process.exit(0),
-      (err: unknown) => {
-        logger.error(safeErrorFields(err), 'db close failed');
-        process.exit(1);
-      },
-    );
-  });
-}
+const shutdown = createShutdown({ server, db, logger });
 
 process.on('SIGTERM', () => shutdown('SIGTERM'));
 process.on('SIGINT', () => shutdown('SIGINT'));
