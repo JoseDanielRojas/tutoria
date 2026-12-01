@@ -277,6 +277,7 @@ Socratic; one question per message; 1-2 short paragraphs; level-appropriate lang
 |---|---|---|
 | `material.extract` | material created | retry 3, timeout 120 s |
 | `material.embed` | material confirmed | |
+| `material.sweep` | every 5 min | re-sends extract/embed jobs whose send was lost (the API enqueues after commit) and budget-blocked embeddings once under budget; fails materials stuck in `processing` |
 | `session.summarize` | session ended or idle 30 min | idle sessions → `paused` |
 | `plan.generate` | nightly 02:00 family TZ, events/mastery changes | |
 | `calendar.sync` | every 6 h per connection | |

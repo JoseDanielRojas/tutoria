@@ -36,6 +36,7 @@ families ─┬─ profiles (guardians; admins have family_id null) ── auth.
           │            ├─ topics ── learning_objectives (= pillars) ─┐
           │            │      └─ template_topics/objectives (global, optional link)
           │            ├─ materials ─ material_pages, material_chunks (pgvector)
+          │            ├─ uploads (signed-upload tickets; calendar imports have no student)
           │            ├─ tutoring_sessions ─ session_pillars, session_messages
           │            ├─ questions ─ question_keys (service-only)
           │            ├─ assessments ─ assessment_items ; answers
@@ -86,7 +87,7 @@ schools, subjects, template_*, app_settings: global
 | profiles | read family adults, update self, insert own guardian profile in own family (onboarding, `guardian_self_insert`) | none | all |
 | consents, devices, calendar/email connections, processed_emails, safety_alerts | read/write | none | all |
 | topics, objectives, mastery*, misconceptions, achievements, plans, questions, availability | read/write | read own | all |
-| materials, chunks, sessions, messages, pillars, assessments, items, answers, study_tasks | read/write | read/write own | all |
+| materials, chunks, uploads, sessions, messages, pillars, assessments, items, answers, study_tasks | read/write | read/write own | all |
 | notifications | read/write | read own | all |
 | audit_log, data_requests | read | none | all |
 | question_keys, integration_secrets, ai_usage, pin_attempts, student_refresh_tokens | none | none | all |
