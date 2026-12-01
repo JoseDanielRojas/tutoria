@@ -5,7 +5,8 @@
   "description": "Claude/Voyage clients, prompts, tools, model routing and evals.",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./testing": "./src/testing/fakes.ts"
   },
   "scripts": {
     "lint": "eslint .",
@@ -14,13 +15,17 @@
     "evals": "node ./scripts/evals.js"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.16.0",
     "@tutoria/contracts": "workspace:*",
-    "@tutoria/engine": "workspace:*"
+    "@tutoria/engine": "workspace:*",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tutoria/config": "workspace:*",
     "@types/node": "^22.20.7",
     "eslint": "^10.16.0",
+    "tsx": "^4.23.15",
     "typescript": "~6.0.3",
     "vitest": "^5.1.2"
   }
