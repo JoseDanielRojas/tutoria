@@ -14,6 +14,7 @@ Verified: the migration applies cleanly on Postgres 16 and on the Supabase local
 | DB-05 | `supabase/tests/rls_isolation.sql` must cover every table that students or guardians can reach. CI fails if it fails. |
 | DB-10 | `consents` is append-only (update blocked by trigger); latest state is the `current_consents` view. Revocation is a new row with `granted = false`. |
 | DB-11 | Students are not `auth.users`. Student mode uses `devices` (paired by a guardian) + `students.pin_hash` (argon2id). |
+| DB-13 | Guardian PIN: `profiles.pin_hash` (argon2id, nullable, set by the API). PIN lockouts live in `pin_attempts (family_id, device_id, subject_kind 'student'\|'guardian', subject_id, failed_count, locked_until)`, unique per device+subject, service-only (RLS forced, no policies), cascade on family and device delete. Added by a new migration; the init migration is not edited. |
 | DB-12 | Answer keys, rubrics and explanations are in `question_keys` (service-only). `questions.body` must be safe to send to the client. |
 | DB-20 | Curriculum is two-level: global `template_topics/template_objectives` (admin), and per-student `topics/learning_objectives`. **A learning objective is a "pilar".** |
 | DB-21 | `school_events` belong to the family; `school_event_students` targets students; `school_event_topics` lists evaluated topics. |
