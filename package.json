@@ -19,8 +19,8 @@
     "db:start": "supabase start",
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
-    "db:types": "DATABASE_URL=\"${DATABASE_URL:-postgresql://postgres:postgres@127.0.0.1:54322/postgres}\" pnpm --filter @tutoria/db db:types",
-    "db:test": "psql \"${DATABASE_URL:-postgresql://postgres:postgres@127.0.0.1:54322/postgres}\" -v ON_ERROR_STOP=1 -f supabase/tests/rls_isolation.sql",
+    "db:types": "node scripts/with-database-url.mjs pnpm --filter @tutoria/db db:types",
+    "db:test": "node scripts/with-database-url.mjs psql {DATABASE_URL} -v ON_ERROR_STOP=1 -f supabase/tests/rls_isolation.sql",
     "evals": "pnpm --filter @tutoria/ai evals"
   },
   "devDependencies": {
