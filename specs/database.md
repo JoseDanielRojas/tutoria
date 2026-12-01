@@ -22,12 +22,12 @@ Verified: the migrations apply cleanly on Postgres 16 and on the Supabase local 
 | DB-20 | Curriculum is two-level: global `template_topics/template_objectives` (admin), and per-student `topics/learning_objectives`. **A learning objective is a "pilar".** |
 | DB-21 | `school_events` belong to the family; `school_event_students` targets students; `school_event_topics` lists evaluated topics. |
 | DB-22 | Coverage = per subject: objectives total / seen (`mastery.seen_in_session`) / assessed / mastered / to reinforce (`subject_coverage` view). |
-| DB-30 | Retention: when `families.closed_at` + 90 days passes, the `retention.purge` job hard-deletes the family (rows cascade) and its storage prefix. Period configurable. |
+| DB-30 | Retention: when `families.closed_at` + 90 days passes, the `retention.purge` job hard-deletes the family (rows cascade) and its storage prefix. Period configurable (`app_settings.retention.closedFamilyDays`; export links: `exportLinkHours`, default 24). |
 | DB-31 | Data minimization: no national ID, address or face photos. `students.display_name` is a first name or nickname. |
 | DB-32 | Email: only extracted facts (`processed_emails`: subject, sender, date, category, summary, extracted JSON). Never the full body. |
 | DB-33 | `audit_log` is append-only. Required for: guardian reading conversations, exports, deletions, any admin/support access to a family. |
 | DB-34 | Secrets are stored only in `integration_secrets.ciphertext` (AES-256-GCM, key from `TOKEN_ENCRYPTION_KEY`, `key_version` for rotation). |
-| DB-35 | Deleting a student removes: all rows (cascade), storage objects under `materials/{family_id}/…` for that student, and embeddings (they are rows in `material_chunks`). Done by job `delete.student`, logged in `data_requests` and `audit_log`. |
+| DB-35 | Deleting a student removes: all rows (cascade), storage objects under `materials/{family_id}/…` for that student, and embeddings (they are rows in `material_chunks`). Done by job `delete.student`, logged in `data_requests` and `audit_log`. `safety_alerts.reviewed_by` is `on delete set null` and `safety_alerts.family_id` cascades from `families` (`20261202050100_privacy_safety_admin.sql`), so a family purge never fails on a reviewed alert. |
 
 ## 2. Entity overview
 

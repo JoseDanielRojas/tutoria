@@ -21,7 +21,7 @@ Related: `specs/database.md`, `specs/frontend.md`, contracts in `packages/contra
 
 | ID | Requirement |
 |---|---|
-| BE-X-01 | All endpoints are under `/v1`, JSON, validated with Zod schemas from `packages/contracts`. OpenAPI is generated at `/v1/openapi.json` (dev only). |
+| BE-X-01 | All endpoints are under `/v1`, JSON, validated with Zod schemas from `packages/contracts`. OpenAPI 3.1 is generated at `/v1/openapi.json` (dev only, not when `NODE_ENV=production`) from the contracts with Zod's `z.toJSONSchema` and the route catalogue `apps/api/src/openapi/registry.ts` (a test fails if it differs from the mounted routes). |
 | BE-X-02 | Auth header `Authorization: Bearer <token>`. Accepted tokens: Supabase guardian JWT (verified with Supabase JWKS) or TutorIA student token (EdDSA, `iss=tutoria-api`, 15 min). |
 | BE-X-03 | After auth, the API resolves claims `{sub, app_role, family_id, student_id?}` and runs every DB call in `withUserContext(claims, tx => ...)` (sets `role authenticated` + `request.jwt.claims` locally). |
 | BE-X-04 | Errors: `{ error: { code, message, details? } }`. Codes in `packages/contracts/src/errors.ts` (e.g. `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `VALIDATION`, `CONSENT_REQUIRED`, `AI_BUDGET_EXCEEDED`, `AI_UNAVAILABLE`, `RATE_LIMITED`, `PIN_LOCKED`, `DEVICE_REVOKED`, `RECENT_AUTH_REQUIRED`). `PIN_LOCKED` (429) carries `details.retryAfterSeconds`; `DEVICE_REVOKED` (401) is returned when a device secret or student refresh token belongs to a revoked device. |
@@ -239,6 +239,27 @@ Socratic; one question per message; 1-2 short paragraphs; level-appropriate lang
 | BE-SAF-03 | `personal_data`: the tutor reminds the student not to share personal data; the message content is not stored in summaries. |
 | BE-SAF-04 | Output filter: the tutor prompt forbids non-educational and age-inappropriate content; refusals are handled gracefully (server-side fallback enabled; user sees a neutral redirect message). |
 | BE-SAF-05 | Guardians can read all conversations of their children (audit logged). |
+| BE-SAF-06 | `raiseSafetyAlert` (apps/api `modules/safety/privileged/alerts.ts`, called by the tutor pipeline) creates the `safety_alerts` row (excerpt ≤ 280 chars) and, for BE-SAF-02 cases and any category at `high`, one `safety` push per guardian (`dedupe_key`, `data.bypassQuietHours` for `high`, generic i18n text without content), then sets `guardian_notified`. `GET /v1/safety-alerts?status&studentId` (guardian, newest first, ≤ 100; the read is audit logged as `read.safety_alerts`) and `PATCH /v1/safety-alerts/:id {status:'reviewed'}` (sets `reviewed_by`, `reviewed_at`; idempotent). |
+
+## 10b. Privacy requests (scope §10, DB-30, DB-33, DB-35)
+
+| ID | Requirement |
+|---|---|
+| BE-PRV-01 | `POST /v1/students/:id/export` (guardian) → 202 `DataRequest` (`kind=export`); reuses a pending/running one. Job `export.student` writes `exports/{family_id}/{request_id}.zip` with `datos.json` (every row of the student's data, without `pin_hash`, `llm_content`, embeddings or answer keys) and `fotos/` (material pages, photo answers). The download is a signed URL valid until `completed_at + 24 h` (`app_settings.retention.exportLinkHours`); `retention.purge` then removes the object. Audit: `export.student.requested`, `export.student`. |
+| BE-PRV-02 | `DELETE /v1/students/:id` (guardian) → 202 `DataRequest` (`kind=delete_student`). Job `delete.student`: storage first (`materials/{family_id}/{material_id}/…`, page and answer photos, the student's export ZIPs), then `delete from students` (cascade, incl. embeddings), `ai_usage.student_id` cleared, request `done`. Audit: `delete.student.requested`, `delete.student`. |
+| BE-PRV-03 | `POST /v1/families/me/close {confirmFamilyName}` (family owner only; the typed name must match, case-insensitive) sets `families.closed_at` (kept if already closed) and records a `delete_family` request. `retention.purge` (daily) runs `delete.family` for families closed more than `app_settings.retention.closedFamilyDays` (90) days ago: storage prefixes `materials/{family_id}/` and `exports/{family_id}/`, then `delete from families` (cascade). The `delete.family` audit row survives (no FK). Supabase `auth.users` rows are not deleted by this job (open point). |
+| BE-PRV-04 | `GET /v1/data-requests` (newest first, ≤ 100) and `GET /v1/data-requests/:id` (guardian, RLS): status, timestamps and the export `download {url, expiresAt}` while valid. Never the storage path or error text. `data_requests` and `audit_log` are written only by the server (service role, `privacy` actor). |
+
+## 10c. Admin panel API (M12)
+
+| ID | Requirement |
+|---|---|
+| BE-ADM-01 | `/v1/admin/*` requires a Supabase user whose profile has `role = admin` (else `FORBIDDEN`). Handlers use the service role; every read of family data writes one `audit_log` row per family (`actor_role = admin`), visible to that family's guardians. |
+| BE-ADM-02 | `GET /v1/admin/families?limit&cursor` (summary: counts, budget, spend this UTC month) and `GET /v1/admin/families/:id` (guardians, students, data requests). |
+| BE-ADM-03 | `GET /v1/admin/usage?from&to&familyId?` (UTC dates, ≤ 366 days): totals, by day, by model, by feature, top 20 families (ids). |
+| BE-ADM-04 | `GET /v1/admin/safety-alerts?status&severity&limit&cursor` without excerpts; `GET /v1/admin/safety-alerts/:id` returns the excerpt and logs `admin.view_safety_alert_excerpt` (FE-ADM-04); `PATCH …/:id {status:'reviewed'}`. |
+| BE-ADM-05 | Curriculum templates: `GET /v1/admin/curriculum?countryCode&subjectId&grade`, `POST /v1/admin/curriculum/topics`, `PATCH/DELETE /v1/admin/curriculum/topics/:id` (objectives replaced as a list; student topics keep working, links set null). |
+| BE-ADM-06 | `GET /v1/admin/budgets` (current UTC month, highest spend ratio first, level `ok/warning/exceeded` per BE-AI-04) and `PUT /v1/admin/budgets/:familyId {monthlyBudgetUsd}` (audited with old/new value). |
 
 ## 11. Calendar (M2) and email (M9, Phase 2)
 
@@ -267,7 +288,7 @@ Socratic; one question per message; 1-2 short paragraphs; level-appropriate lang
 | BE-AI-01 | Model IDs only in `models.ts`: `TUTOR = claude-opus-5-5 (effort low)`, `GRADER = claude-opus-5-5 (effort medium)`, `EXTRACT = claude-opus-5-5`, `CLASSIFY = claude-haiku-5-5`, `SUMMARIZE = claude-haiku-5-5`, embeddings `voyage multilingual 1024`. |
 | BE-AI-02 | All calls go through `callClaude(feature, familyId, studentId, params)` which: checks the monthly budget, applies prompt caching (system + tools stable, volatile data after the last breakpoint), enables server-side refusal fallbacks, retries 429/5xx with backoff (max 3), writes `ai_usage` with tokens and cost. |
 | BE-AI-03 | Structured output via strict tool schemas or `output_config.format`; inputs validated with Zod before use. |
-| BE-AI-04 | Budget: at 80% of `ai_monthly_budget_usd` notify guardian + admin; at 100% return `AI_BUDGET_EXCEEDED` for new sessions (an in-progress session may finish). |
+| BE-AI-04 | Budget: at 80% of `ai_monthly_budget_usd` notify guardian + admin; at 100% return `AI_BUDGET_EXCEEDED` for new sessions (an in-progress session may finish). Hourly job `usage.budget_check`: UTC month (same as `family_ai_spend_month`), one `budget_warning` push per guardian per month (`dedupe_key`); admins get the `usage.budget_warning` structured log event (alerting) and `GET /v1/admin/budgets`. |
 | BE-AI-05 | Session summaries (`session.summarize` job, Haiku): ≤ 80 words, what was covered, what was hard, next step. Stored in `tutoring_sessions.summary`, loaded at the start of the next session. |
 | BE-AI-06 | Evals in `packages/ai/evals/<subject>/<level>/*.yaml`: input transcript + student profile + expectations (deterministic checks: one question per message, no final answer leak, cites material, language level; plus an LLM-judge rubric). `pnpm evals` prints pass rate per subject/level. CI runs the affected subset when files in `packages/ai/prompts` change. Gate: ≥ 90% pass for Español, Matemáticas, Estudios Sociales, Inglés × primary, secondary (scope AC). |
 
