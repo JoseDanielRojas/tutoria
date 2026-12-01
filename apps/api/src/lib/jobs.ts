@@ -8,6 +8,8 @@ export const QUEUES = {
   materialEmbed: 'material.embed',
   /** Re-enqueues materials whose job was never sent or must run again (every 5 min). */
   materialSweep: 'material.sweep',
+  /** BE-AI-05: per ended session (singletonKey = session id). */
+  sessionSummarize: 'session.summarize',
 } as const;
 export type QueueName = (typeof QUEUES)[keyof typeof QUEUES];
 
@@ -29,10 +31,17 @@ export const QUEUE_OPTIONS: Readonly<Record<QueueName, Omit<Queue, 'name'>>> = {
     expireInSeconds: 600,
   },
   'material.sweep': { policy: 'singleton', retryLimit: 0, expireInSeconds: 120 },
+  'session.summarize': {
+    policy: 'stately',
+    retryLimit: 3,
+    retryDelay: 30,
+    retryBackoff: true,
+    expireInSeconds: 300,
+  },
 };
 
 export interface SendOptions {
-  /** Idempotency key: the material id for material jobs (§14). */
+  /** Idempotency key: the material id for material jobs, the session id for summaries (§14). */
   singletonKey: string;
 }
 

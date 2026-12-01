@@ -1,4 +1,4 @@
-import type { AiUsageRepository } from '@tutoria/ai';
+import type { AiClient, AiUsageRepository } from '@tutoria/ai';
 import type { Db } from '@tutoria/db';
 import type { AuthDeps } from './lib/auth/middleware.ts';
 import type { StudentTokenKeys } from './lib/auth/student-token.ts';
@@ -10,6 +10,7 @@ import { InMemoryRateLimiter, type RateLimiter } from './lib/rate-limit.ts';
 import { unconfiguredStorage, type ObjectStorage } from './lib/storage.ts';
 import { dbUsageRepository } from './modules/ai/privileged/usage-repo.ts';
 import { findProfileByAuthUser, studentDeviceStatus } from './modules/auth/privileged/identity.ts';
+import { noPhotos, type TutorPhotoResolver } from './modules/tutoring/photos.ts';
 
 /** Everything the `/v1` modules need. Built once in server.ts, or per test. */
 export interface ApiDeps {
@@ -25,6 +26,10 @@ export interface ApiDeps {
   jobs: JobQueue;
   /** Family AI budget state for request-time gates (BE-AI-04). */
   aiUsage: AiUsageRepository;
+  /** packages/ai client: every AI call goes through it (budget, retries, ai_usage). */
+  ai: AiClient;
+  /** Signed URLs for photo answers (§6.1 `photo` input). */
+  photos: TutorPhotoResolver;
 }
 
 export interface CreateApiDepsOptions {
@@ -38,6 +43,8 @@ export interface CreateApiDepsOptions {
   storage?: ObjectStorage;
   jobs?: JobQueue;
   aiUsage?: AiUsageRepository;
+  ai: AiClient;
+  photos?: TutorPhotoResolver;
 }
 
 /** Used when no queue is wired: sends fail and the `material.sweep` job re-enqueues later. */
@@ -57,6 +64,8 @@ export function createApiDeps(options: CreateApiDepsOptions): ApiDeps {
     storage: options.storage ?? unconfiguredStorage,
     jobs: options.jobs ?? noQueue,
     aiUsage: options.aiUsage ?? dbUsageRepository(db, 'ingest'),
+    ai: options.ai,
+    photos: options.photos ?? noPhotos,
     auth: {
       supabase: options.supabase,
       studentKeys: options.studentKeys,
