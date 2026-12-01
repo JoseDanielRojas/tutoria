@@ -39,6 +39,7 @@ export type AuthContext =
 export type GuardianAuth = Extract<AuthContext, { kind: 'guardian' }>;
 export type NewGuardianAuth = Extract<AuthContext, { kind: 'new_guardian' }>;
 export type StudentAuth = Extract<AuthContext, { kind: 'student' }>;
+export type AdminAuth = Extract<AuthContext, { kind: 'admin' }>;
 
 /** Stable key for per-user rate limits and idempotency (ids only). */
 export function authSubjectKey(auth: AuthContext): string {
