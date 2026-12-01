@@ -10,6 +10,6 @@ Developer B slice of M01. Frontend spec, design and tasks: `spec.md`, `design.md
 - [x] B5. Students: `GET/POST/PATCH /v1/students`, `PUT /v1/students/:id/pin` with consents — BE-AUTH-02, 03, test: integration.
 - [x] B6. Consents and legal versions — BE-AUTH-08, BE-X-05, test: integration.
 - [x] B7. Guardian PIN: `PUT /v1/me/pin`, `POST /v1/me/pin/verify` with lockout (FE task 0b) — BE-AUTH-09, 10, 12, test: integration.
-- [ ] B8. Devices and student sessions: pair, list, revoke, PIN login with lockout, refresh rotation, `DEVICE_REVOKED` — BE-AUTH-04, 05, 06, test: integration.
+- [x] B8. Devices and student sessions: pair, list, revoke, PIN login with lockout, refresh rotation, `DEVICE_REVOKED` — BE-AUTH-04, 05, 06, test: integration.
 
 Open (needs a decision before B8 ships on web): device secret storage on web (httpOnly cookie for `/v1/student-sessions/refresh`?), see `design.md` Risks.

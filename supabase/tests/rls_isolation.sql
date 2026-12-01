@@ -35,6 +35,8 @@ insert into devices (id, family_id, paired_by, name, platform, refresh_token_has
 insert into pin_attempts (family_id, device_id, subject_kind, subject_id, failed_count) values
   ('0000000a-0000-0000-0000-000000000000', 'de0a0000-0000-0000-0000-000000000000', 'student', '5a100000-0000-0000-0000-000000000000', 2),
   ('0000000a-0000-0000-0000-000000000000', 'de0a0000-0000-0000-0000-000000000000', 'guardian', '000000a1-0000-0000-0000-000000000000', 1);
+insert into student_refresh_tokens (family_id, device_id, student_id, token_hash, expires_at) values
+  ('0000000a-0000-0000-0000-000000000000', 'de0a0000-0000-0000-0000-000000000000', '5a100000-0000-0000-0000-000000000000', 'h1', now() + interval '30 days');
 
 create function pg_temp.assert(cond boolean, msg text) returns void language plpgsql as $$
 begin if not cond then raise exception 'ASSERTION FAILED: %', msg; end if; end $$;
@@ -64,6 +66,11 @@ exception when insufficient_privilege then null; end $$;
 do $$ begin
   perform * from pin_attempts;
   raise exception 'ASSERTION FAILED: guardian can read pin_attempts (DB-13 service-only)';
+exception when insufficient_privilege then null; end $$;
+
+do $$ begin
+  perform * from student_refresh_tokens;
+  raise exception 'ASSERTION FAILED: guardian can read student_refresh_tokens (DB-14 service-only)';
 exception when insufficient_privilege then null; end $$;
 
 -- BE-AUTH-01 a guardian can only insert its own profile, in its own family
@@ -108,6 +115,11 @@ do $$ begin
   perform * from pin_attempts;
   raise exception 'ASSERTION FAILED: student can read pin_attempts (DB-13 service-only)';
 exception when insufficient_privilege then null; end $$;
+
+do $$ begin
+  perform * from student_refresh_tokens;
+  raise exception 'ASSERTION FAILED: student can read student_refresh_tokens (DB-14 service-only)';
+exception when insufficient_privilege then null; end $$;
 select pg_temp.assert((select count(*) from profiles) = 0, 'student cannot read profiles (guardian pin_hash)');
 
 do $$ begin
@@ -125,6 +137,7 @@ reset role;
 -- DB-13 deleting a student or guardian removes their lockout rows (real deletion)
 delete from students where id = '5a100000-0000-0000-0000-000000000000';
 select pg_temp.assert((select count(*) from pin_attempts where subject_kind = 'student') = 0, 'student delete cascades to pin_attempts');
+select pg_temp.assert((select count(*) from student_refresh_tokens) = 0, 'student delete cascades to student_refresh_tokens');
 delete from devices where id = 'de0a0000-0000-0000-0000-000000000000';
 select pg_temp.assert((select count(*) from pin_attempts) = 0, 'device delete cascades to pin_attempts');
 

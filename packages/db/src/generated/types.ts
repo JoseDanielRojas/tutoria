@@ -563,6 +563,18 @@ export interface SessionPillars {
   understood_at: Timestamp | null;
 }
 
+export interface StudentRefreshTokens {
+  created_at: Generated<Timestamp>;
+  device_id: string;
+  expires_at: Timestamp;
+  family_id: string;
+  id: Generated<string>;
+  revoked_at: Timestamp | null;
+  rotated_at: Timestamp | null;
+  student_id: string;
+  token_hash: string;
+}
+
 export interface Students {
   avatar: string | null;
   birth_date: Timestamp;
@@ -736,6 +748,7 @@ export interface DB {
   schools: Schools;
   session_messages: SessionMessages;
   session_pillars: SessionPillars;
+  student_refresh_tokens: StudentRefreshTokens;
   student_subjects: StudentSubjects;
   students: Students;
   study_availability: StudyAvailability;

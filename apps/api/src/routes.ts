@@ -2,9 +2,11 @@ import { Hono } from 'hono';
 import type { ApiDeps } from './deps.ts';
 import type { AppEnv } from './lib/hono-env.ts';
 import { consentRoutes } from './modules/consents/routes.ts';
+import { deviceRoutes } from './modules/devices/routes.ts';
 import { guardianPinRoutes } from './modules/guardian-pin/routes.ts';
 import { meRoutes } from './modules/me/routes.ts';
 import { onboardingRoutes } from './modules/onboarding/routes.ts';
+import { studentSessionRoutes } from './modules/student-sessions/routes.ts';
 import { studentRoutes } from './modules/students/routes.ts';
 
 /**
@@ -18,5 +20,7 @@ export function v1Routes(api: ApiDeps): Hono<AppEnv> {
   v1.route('/', guardianPinRoutes(api));
   v1.route('/', studentRoutes(api));
   v1.route('/', consentRoutes(api));
+  v1.route('/', deviceRoutes(api));
+  v1.route('/', studentSessionRoutes(api));
   return v1;
 }
