@@ -3,6 +3,7 @@ import type { ApiDeps } from './deps.ts';
 import type { AppEnv } from './lib/hono-env.ts';
 import { meRoutes } from './modules/me/routes.ts';
 import { onboardingRoutes } from './modules/onboarding/routes.ts';
+import { studentRoutes } from './modules/students/routes.ts';
 
 /**
  * All `/v1` modules [BE-X-01]. Each route lists its own auth, rate limit and idempotency
@@ -12,5 +13,6 @@ export function v1Routes(api: ApiDeps): Hono<AppEnv> {
   const v1 = new Hono<AppEnv>();
   v1.route('/', onboardingRoutes(api));
   v1.route('/', meRoutes(api));
+  v1.route('/', studentRoutes(api));
   return v1;
 }

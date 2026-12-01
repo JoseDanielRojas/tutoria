@@ -1,5 +1,6 @@
 // Integration-test fixtures that go through the real API.
 import { GuardianMe, Student } from '@tutoria/contracts';
+import { signStudentToken } from '../lib/auth/student-token.ts';
 import type { Harness } from './harness.ts';
 
 export const ACCOUNT_CONSENTS = [
@@ -61,4 +62,29 @@ export async function createStudent(
   const res = await h.request('POST', '/v1/students', { token, body: studentBody(overrides) });
   if (res.status !== 201) throw new Error(`create student failed: ${res.status}`);
   return Student.parse(res.body);
+}
+
+/** Student access token on a fresh device row (bypasses the PIN flow, for authz tests). */
+export async function studentTokenFor(
+  h: Harness,
+  fam: OnboardedFamily,
+  studentId: string,
+): Promise<{ token: string; deviceId: string }> {
+  const device = await h.db
+    .insertInto('devices')
+    .values({
+      family_id: fam.familyId,
+      paired_by: fam.profileId,
+      name: 'Fixture',
+      platform: 'web',
+      refresh_token_hash: 'fixture',
+    })
+    .returning('id')
+    .executeTakeFirstOrThrow();
+  const { token } = await signStudentToken(
+    h.api.auth.studentKeys,
+    { studentId, familyId: fam.familyId, deviceId: device.id },
+    new Date(h.clock.now),
+  );
+  return { token, deviceId: device.id };
 }

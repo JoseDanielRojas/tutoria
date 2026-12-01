@@ -7,7 +7,7 @@ Developer B slice of M01. Frontend spec, design and tasks: `spec.md`, `design.md
 - [x] B2. Migration `guardian_pin_and_lockouts`: `profiles.pin_hash`, `pin_attempts` with RLS forced + case in `rls_isolation.sql`; regenerate types — DB-13, test: `pnpm db:test`.
 - [x] B3. Auth middleware: Supabase JWT (JWKS) and student EdDSA tokens → claims → `withUserContext` — BE-X-02/03, test: unit + integration.
 - [x] B4. `POST /v1/onboarding`, `GET /v1/me` (incl. no-profile and `setup`) — BE-AUTH-01, 07, 11, test: integration.
-- [ ] B5. Students: `GET/POST/PATCH /v1/students`, `PUT /v1/students/:id/pin` with consents — BE-AUTH-02, 03, test: integration.
+- [x] B5. Students: `GET/POST/PATCH /v1/students`, `PUT /v1/students/:id/pin` with consents — BE-AUTH-02, 03, test: integration.
 - [ ] B6. Consents and legal versions — BE-AUTH-08, BE-X-05, test: integration.
 - [ ] B7. Guardian PIN: `PUT /v1/me/pin`, `POST /v1/me/pin/verify` with lockout (FE task 0b) — BE-AUTH-09, 10, 12, test: integration.
 - [ ] B8. Devices and student sessions: pair, list, revoke, PIN login with lockout, refresh rotation, `DEVICE_REVOKED` — BE-AUTH-04, 05, 06, test: integration.
