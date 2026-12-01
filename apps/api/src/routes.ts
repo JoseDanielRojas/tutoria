@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import type { ApiDeps } from './deps.ts';
 import type { AppEnv } from './lib/hono-env.ts';
+import { consentRoutes } from './modules/consents/routes.ts';
 import { meRoutes } from './modules/me/routes.ts';
 import { onboardingRoutes } from './modules/onboarding/routes.ts';
 import { studentRoutes } from './modules/students/routes.ts';
@@ -14,5 +15,6 @@ export function v1Routes(api: ApiDeps): Hono<AppEnv> {
   v1.route('/', onboardingRoutes(api));
   v1.route('/', meRoutes(api));
   v1.route('/', studentRoutes(api));
+  v1.route('/', consentRoutes(api));
   return v1;
 }
