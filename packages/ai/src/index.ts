@@ -85,3 +85,14 @@ export {
   MAX_SUMMARY_WORDS,
 } from './tasks/structured.ts';
 export type { PageSource, CurriculumTemplate, StudentAnswer } from './tasks/structured.ts';
+export {
+  generateAssessmentQuestions,
+  questionKeyProblems,
+  GeneratedQuestion,
+  GeneratedQuestions,
+} from './tasks/questions.ts';
+export type {
+  QuestionGenerationInput,
+  QuestionSlotRequest,
+  ValidQuestion,
+} from './tasks/questions.ts';
