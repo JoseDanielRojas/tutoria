@@ -12,6 +12,9 @@ export const DEFAULT_HTTP_STATUS = {
   RATE_LIMITED: 429,
   AI_BUDGET_EXCEEDED: 402,
   AI_UNAVAILABLE: 503,
+  PIN_LOCKED: 429,
+  DEVICE_REVOKED: 401,
+  RECENT_AUTH_REQUIRED: 403,
   INTERNAL: 500,
 } as const satisfies Record<ErrorCode, ContentfulStatusCode>;
 

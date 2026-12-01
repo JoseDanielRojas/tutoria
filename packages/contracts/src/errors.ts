@@ -1,10 +1,9 @@
 // Error codes shared by the API and the app [BE-X-04].
 //
 // NOTE: this package is the FE/BE contract. Any change here must be reviewed by
-// both developers (CLAUDE.md). This file is intentionally minimal: only the
-// error envelope and the codes already named in specs/backend.md and the M01
-// feature spec. Endpoint schemas are added in their own contract PR.
+// both developers (CLAUDE.md). Codes are the ones named in specs/backend.md BE-X-04.
 import { z } from 'zod';
+import { ConsentType } from './m1/common.ts';
 
 export const ErrorCode = z.enum([
   'VALIDATION',
@@ -16,6 +15,12 @@ export const ErrorCode = z.enum([
   'RATE_LIMITED',
   'AI_BUDGET_EXCEEDED',
   'AI_UNAVAILABLE',
+  /** 429, `details: PinLockedDetails` (BE-AUTH-05, BE-AUTH-10). */
+  'PIN_LOCKED',
+  /** 401, the device secret or student refresh token belongs to a revoked device (BE-AUTH-05/06). */
+  'DEVICE_REVOKED',
+  /** 403, changing the guardian PIN without `currentPin` needs a sign-in ≤ 5 min ago (BE-AUTH-09). */
+  'RECENT_AUTH_REQUIRED',
   'INTERNAL',
 ]);
 export type ErrorCode = z.infer<typeof ErrorCode>;
@@ -30,3 +35,20 @@ export const ErrorResponse = z.object({
   }),
 });
 export type ErrorResponse = z.infer<typeof ErrorResponse>;
+
+/** `details` of a `PIN_LOCKED` error: seconds until the lockout ends [BE-X-04]. */
+export const PinLockedDetails = z.object({ retryAfterSeconds: z.number().int().positive() });
+export type PinLockedDetails = z.infer<typeof PinLockedDetails>;
+
+/** `details` of a `CONSENT_REQUIRED` error [BE-X-05]. */
+export const ConsentRequiredDetails = z.object({
+  consent: ConsentType,
+  studentId: z.guid().nullable(),
+});
+export type ConsentRequiredDetails = z.infer<typeof ConsentRequiredDetails>;
+
+/** `details` of a `CONFLICT` error when a precondition is missing (BE-AUTH-04). */
+export const ConflictDetails = z.object({
+  reason: z.enum(['guardian_pin_missing', 'student_pin_missing', 'profile_exists']),
+});
+export type ConflictDetails = z.infer<typeof ConflictDetails>;

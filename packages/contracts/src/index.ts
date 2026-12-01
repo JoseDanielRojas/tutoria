@@ -1,1 +1,8 @@
-export { ErrorCode, ErrorResponse } from './errors.ts';
+export {
+  ConflictDetails,
+  ConsentRequiredDetails,
+  ErrorCode,
+  ErrorResponse,
+  PinLockedDetails,
+} from './errors.ts';
+export * from './m1/index.ts';
