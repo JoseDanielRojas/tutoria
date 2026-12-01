@@ -18,6 +18,7 @@ import { handleExportStudent } from './jobs/export-student.ts';
 import { handleRetentionPurge } from './jobs/retention-purge.ts';
 import { registerMaterialJobs } from './jobs/register.ts';
 import { handleSessionSummarize } from './jobs/session-summarize.ts';
+import { handleUsageBudgetCheck } from './jobs/usage-budget-check.ts';
 import { pgBossJobQueue, QUEUES, type QueueName } from './lib/jobs.ts';
 import { createLogger, safeErrorFields } from './lib/logger.ts';
 import { createSupabaseStorage, unconfiguredStorage } from './lib/storage.ts';
@@ -96,9 +97,11 @@ await work(QUEUES.exportStudent, DataRequestJob, (d) => handleExportStudent(priv
 await work(QUEUES.deleteStudent, DataRequestJob, (d) => handleDeleteStudent(privacyDeps, d));
 await work(QUEUES.deleteFamily, FamilyJob, (d) => handleDeleteFamily(privacyDeps, d));
 await work(QUEUES.retentionPurge, Empty, () => handleRetentionPurge(privacyDeps));
+await work(QUEUES.usageBudgetCheck, Empty, () => handleUsageBudgetCheck(privacyDeps));
 
-// Cron (UTC unless tz given). retention.purge daily [DB-30].
+// Cron (UTC unless tz given). retention.purge daily [DB-30]; usage.budget_check hourly [BE-AI-04].
 await boss.schedule(QUEUES.retentionPurge, '30 3 * * *', {}, { tz: 'America/Costa_Rica' });
+await boss.schedule(QUEUES.usageBudgetCheck, '5 * * * *', {});
 
 logger.info({ queues: Object.values(QUEUES) }, 'worker started');
 
