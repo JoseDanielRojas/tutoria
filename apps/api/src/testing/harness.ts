@@ -1,0 +1,116 @@
+// Integration-test harness: real Postgres (TEST_DATABASE_URL), local JWKS, ephemeral student key.
+import { randomUUID } from 'node:crypto';
+import { Writable } from 'node:stream';
+import { createDb, type Db } from '@tutoria/db';
+import { sql } from 'kysely';
+import { createApp } from '../app.ts';
+import { createApiDeps, type ApiDeps } from '../deps.ts';
+import { generateStudentKeys } from '../lib/auth/student-token.ts';
+import type { RateLimiter } from '../lib/rate-limit.ts';
+import { createLogger } from '../lib/logger.ts';
+import { createTestSupabase, type GuardianTokenOptions, type TestSupabase } from './auth.ts';
+
+export const TEST_DATABASE_URL = process.env['TEST_DATABASE_URL'];
+
+/** Never limits: integration tests exercise endpoints, the limiter has unit tests. */
+const noLimit: RateLimiter = {
+  consume: () => Promise.resolve({ allowed: true, remaining: 1, retryAfterSeconds: 0 }),
+  reset: () => Promise.resolve(),
+};
+
+export interface TestResponse {
+  status: number;
+  body: unknown;
+  headers: Headers;
+}
+
+export interface RequestOptions {
+  token?: string;
+  body?: unknown;
+  headers?: Record<string, string>;
+}
+
+export interface Harness {
+  db: Db;
+  api: ApiDeps;
+  app: ReturnType<typeof createApp>;
+  supabase: TestSupabase;
+  logs: string[];
+  /** Mutable clock (ms). */
+  clock: { now: number };
+  request(method: string, path: string, options?: RequestOptions): Promise<TestResponse>;
+  /** Creates an `auth.users` row and returns its id and a guardian JWT. */
+  newUser(options?: Partial<GuardianTokenOptions>): Promise<{ id: string; token: string }>;
+  tokenFor(id: string, options?: Partial<GuardianTokenOptions>): Promise<string>;
+  close(): Promise<void>;
+}
+
+export async function createHarness(): Promise<Harness> {
+  const db = createDb({ connectionString: TEST_DATABASE_URL ?? '', max: 5 });
+  const clock = { now: Date.now() };
+  const now = (): Date => new Date(clock.now);
+  const logs: string[] = [];
+  const sink = new Writable({
+    write(chunk: Buffer, _enc, cb) {
+      logs.push(chunk.toString());
+      cb();
+    },
+  });
+  const logger = createLogger({ level: 'info' }, sink);
+  const supabase = await createTestSupabase(now);
+  const api = createApiDeps({
+    db,
+    logger,
+    now,
+    supabase: supabase.config,
+    studentKeys: generateStudentKeys(),
+    rateLimiter: noLimit,
+  });
+  const app = createApp({ logger, api });
+  const users: string[] = [];
+
+  const tokenFor = (id: string, options: Partial<GuardianTokenOptions> = {}) =>
+    supabase.sign({ email: `${id}@example.com`, ...options, sub: id });
+
+  return {
+    db,
+    api,
+    app,
+    supabase,
+    logs,
+    clock,
+    async request(method, path, options = {}) {
+      const headers: Record<string, string> = { ...options.headers };
+      if (options.token) headers['authorization'] = `Bearer ${options.token}`;
+      let body: string | undefined;
+      if (options.body !== undefined) {
+        headers['content-type'] = 'application/json';
+        body = JSON.stringify(options.body);
+      }
+      const res = await app.request(path, { method, headers, ...(body ? { body } : {}) });
+      const text = await res.text();
+      return {
+        status: res.status,
+        body: text === '' ? null : (JSON.parse(text) as unknown),
+        headers: res.headers,
+      };
+    },
+    async newUser(options = {}) {
+      const id = randomUUID();
+      users.push(id);
+      await sql`insert into auth.users (id, email) values (${id}, ${`${id}@example.com`})`.execute(
+        db,
+      );
+      return { id, token: await tokenFor(id, options) };
+    },
+    tokenFor,
+    async close() {
+      if (users.length > 0) {
+        await sql`delete from families where id in (
+          select family_id from profiles where auth_user_id = any(${users}::uuid[]))`.execute(db);
+        await sql`delete from auth.users where id = any(${users}::uuid[])`.execute(db);
+      }
+      await db.destroy();
+    },
+  };
+}
