@@ -1,0 +1,110 @@
+# Database spec
+
+Status: Draft for review · Owner: Developer B · Source of truth: `supabase/migrations/20261201000000_init.sql`
+Verified: the migration applies cleanly on Postgres 16 and `supabase/tests/rls_isolation.sql` passes (family isolation, sibling isolation, answer keys hidden, no-claims = no rows). Student hard-delete cascade verified.
+
+## 1. Principles
+
+| ID | Requirement |
+|---|---|
+| DB-01 | Every tenant row has `family_id`. RLS reads identity from `request.jwt.claims` via `app.current_family_id()`, `app.current_student_id()`, `app.current_app_role()`. |
+| DB-02 | RLS is **enabled and forced** on every table in `public`. A table without policies is service-only. |
+| DB-03 | Student references use composite FKs `(student_id, family_id) → students(id, family_id)` so a row can never point at another family's student. Same for topics, objectives, sessions, assessments, events. |
+| DB-04 | The API sets claims per transaction (`withUserContext`). Workers use the service role and filter by `family_id` explicitly. |
+| DB-05 | `supabase/tests/rls_isolation.sql` must cover every table that students or guardians can reach. CI fails if it fails. |
+| DB-10 | `consents` is append-only (update blocked by trigger); latest state is the `current_consents` view. Revocation is a new row with `granted = false`. |
+| DB-11 | Students are not `auth.users`. Student mode uses `devices` (paired by a guardian) + `students.pin_hash` (argon2id). |
+| DB-12 | Answer keys, rubrics and explanations are in `question_keys` (service-only). `questions.body` must be safe to send to the client. |
+| DB-20 | Curriculum is two-level: global `template_topics/template_objectives` (admin), and per-student `topics/learning_objectives`. **A learning objective is a "pilar".** |
+| DB-21 | `school_events` belong to the family; `school_event_students` targets students; `school_event_topics` lists evaluated topics. |
+| DB-22 | Coverage = per subject: objectives total / seen (`mastery.seen_in_session`) / assessed / mastered / to reinforce (`subject_coverage` view). |
+| DB-30 | Retention: when `families.closed_at` + 90 days passes, the `retention.purge` job hard-deletes the family (rows cascade) and its storage prefix. Period configurable. |
+| DB-31 | Data minimization: no national ID, address or face photos. `students.display_name` is a first name or nickname. |
+| DB-32 | Email: only extracted facts (`processed_emails`: subject, sender, date, category, summary, extracted JSON). Never the full body. |
+| DB-33 | `audit_log` is append-only. Required for: guardian reading conversations, exports, deletions, any admin/support access to a family. |
+| DB-34 | Secrets are stored only in `integration_secrets.ciphertext` (AES-256-GCM, key from `TOKEN_ENCRYPTION_KEY`, `key_version` for rotation). |
+| DB-35 | Deleting a student removes: all rows (cascade), storage objects under `materials/{family_id}/…` for that student, and embeddings (they are rows in `material_chunks`). Done by job `delete.student`, logged in `data_requests` and `audit_log`. |
+
+## 2. Entity overview
+
+```
+families ─┬─ profiles (guardians; admins have family_id null) ── auth.users
+          ├─ students ─┬─ student_subjects ── subjects (global)
+          │            ├─ topics ── learning_objectives (= pillars) ─┐
+          │            │      └─ template_topics/objectives (global, optional link)
+          │            ├─ materials ─ material_pages, material_chunks (pgvector)
+          │            ├─ tutoring_sessions ─ session_pillars, session_messages
+          │            ├─ questions ─ question_keys (service-only)
+          │            ├─ assessments ─ assessment_items ; answers
+          │            ├─ mastery, mastery_events, misconceptions, achievements
+          │            └─ study_availability, study_plans ─ study_tasks
+          ├─ consents (append-only), devices, push_tokens
+          ├─ school_terms, calendar_connections, school_events ─ event_students, event_topics
+          ├─ email_connections ─ processed_emails          (Phase 2)
+          ├─ integration_secrets (service-only)
+          ├─ notification_preferences, notifications
+          ├─ safety_alerts, data_requests
+          └─ ai_usage (service-only), audit_log (append-only)
+schools, subjects, template_*, app_settings: global
+```
+
+46 tables, 3 views (`current_consents`, `subject_coverage`, `family_ai_spend_month`).
+
+## 3. Mapping to scope section 9
+
+| Scope entity | Here |
+|---|---|
+| Family | `families` (+ quiet hours, AI budget, closed_at) |
+| User (guardian/student/admin) | `profiles` (adults) + `students` (minors, no auth user) |
+| StudentProfile | `students` |
+| Consent | `consents` (+ view `current_consents`) |
+| School | `schools` |
+| CalendarConnection | `calendar_connections` + `integration_secrets` |
+| SchoolEvent | `school_events` + `school_event_students` + `school_event_topics` |
+| Subject | `subjects` (global) + `student_subjects` |
+| LearningObjective | `learning_objectives` (per student, = pillar) grouped by `topics`; optional link to `template_*` |
+| Material / MaterialChunk | `materials` + `material_pages` + `material_chunks` (embedding 1024, Spanish FTS for hybrid search) |
+| TutoringSession / Message | `tutoring_sessions` (+ `engine_state`), `session_pillars`, `session_messages` |
+| Assessment / Question / Answer | `assessments`, `assessment_items`, `questions`, `question_keys`, `answers` |
+| Mastery | `mastery` (+ FSRS card, next review) + `mastery_events` (history) |
+| StudyPlan / StudyTask | `study_plans`, `study_tasks`, `study_availability` |
+| EmailConnection / ProcessedEmail | `email_connections` (forwarding/gmail/outlook), `processed_emails` |
+| Notification | `notifications` (+ `notification_preferences`) |
+| AIUsage | `ai_usage` (+ view `family_ai_spend_month`) |
+| AuditLog | `audit_log` |
+| (new) | `devices`, `push_tokens`, `misconceptions`, `achievements`, `safety_alerts`, `data_requests`, `school_terms`, `app_settings` |
+
+## 4. Access matrix (RLS)
+
+| Table group | Guardian (own family) | Student (self) | Service role |
+|---|---|---|---|
+| families, school_terms, school_events | read/write | read | all |
+| students | read/write all in family | read self | all |
+| profiles | read family adults, update self | none | all |
+| consents, devices, calendar/email connections, processed_emails, safety_alerts | read/write | none | all |
+| topics, objectives, mastery*, misconceptions, achievements, plans, questions, availability | read/write | read own | all |
+| materials, chunks, sessions, messages, pillars, assessments, items, answers, study_tasks | read/write | read/write own | all |
+| notifications | read/write | read own | all |
+| audit_log, data_requests | read | none | all |
+| question_keys, integration_secrets, ai_usage | none | none | all |
+| subjects, schools, template_*, app_settings | read | read | all |
+
+Note: RLS protects **between families and between siblings**. It does not stop a student from writing their own rows; the API is the only client and enforces business rules.
+
+## 5. Vector search
+
+- `material_chunks.embedding vector(1024)` with HNSW cosine index; `fts` Spanish tsvector for hybrid search.
+- Retrieval query (service in `packages/ai`): top-k by cosine filtered by `student_id` and, when known, `objective_ids && $objectives`, re-ranked with FTS rank. Always filtered by student: never search across students.
+- If the embedding model changes dimension, add a new column + backfill job; do not alter in place.
+
+## 6. Migrations workflow
+
+- `supabase migration new <name>` → write SQL → `pnpm db:reset` → `pnpm db:types` → `pnpm db:test`.
+- Never edit an applied migration. Destructive changes go in two steps (add + backfill, then drop).
+- Seed (`supabase/seed.sql`): subjects (Español, Matemáticas, Estudios Sociales, Ciencias, Inglés, Francés), demo family with two students, sample template curriculum for the pilot grades.
+
+## 7. Open points
+
+- Confirm pilot grade range (the `grade` check allows 1-13).
+- Is a second guardian invited by email in Phase 1? (Schema supports it; flow not specified yet.)
+- pg-boss creates its own `pgboss` schema; it must not be exposed through PostgREST (we do not use PostgREST from clients anyway).
