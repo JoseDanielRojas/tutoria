@@ -4,25 +4,14 @@ import {
   Assessment,
   CreateAssessmentRequest,
 } from '@tutoria/contracts';
-import { Hono, type Context } from 'hono';
+import { Hono } from 'hono';
 import type { ApiDeps } from '../../deps.ts';
-import type { AuthContext } from '../../lib/auth/context.ts';
-import { authenticate, getAuth, requireStudent } from '../../lib/auth/middleware.ts';
-import { AppError } from '../../lib/errors.ts';
+import { authenticate, requireFamilyMember, requireStudent } from '../../lib/auth/middleware.ts';
 import type { AppEnv } from '../../lib/hono-env.ts';
 import { idempotency } from '../../lib/idempotency.ts';
 import { rateLimit } from '../../lib/rate-limit.ts';
 import { parseId, parseJson } from '../../lib/validate.ts';
 import { answerQuestion, createAssessment, getAssessment, submitAssessment } from './service.ts';
-
-/** Guardian or student with a family (G,S endpoints). */
-export function requireFamilyMember(
-  c: Context<AppEnv>,
-): Extract<AuthContext, { kind: 'guardian' | 'student' }> {
-  const auth = getAuth(c);
-  if (auth.kind !== 'guardian' && auth.kind !== 'student') throw new AppError('FORBIDDEN');
-  return auth;
-}
 
 /** Assessments [BE-GRD-01..07] (specs/backend.md §4). */
 export function assessmentRoutes(api: ApiDeps): Hono<AppEnv> {
