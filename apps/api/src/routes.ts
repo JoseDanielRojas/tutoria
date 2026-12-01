@@ -11,6 +11,7 @@ import { onboardingRoutes } from './modules/onboarding/routes.ts';
 import { studentSessionRoutes } from './modules/student-sessions/routes.ts';
 import { studentRoutes } from './modules/students/routes.ts';
 import { uploadRoutes } from './modules/uploads/routes.ts';
+import { tutoringRoutes } from './modules/tutoring/routes.ts';
 
 /**
  * All `/v1` modules [BE-X-01]. Each route lists its own auth, rate limit and idempotency
@@ -28,5 +29,6 @@ export function v1Routes(api: ApiDeps): Hono<AppEnv> {
   v1.route('/', uploadRoutes(api));
   v1.route('/', materialRoutes(api));
   v1.route('/', curriculumRoutes(api));
+  v1.route('/', tutoringRoutes(api));
   return v1;
 }
