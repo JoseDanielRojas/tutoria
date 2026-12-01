@@ -45,7 +45,7 @@ export interface Harness {
   close(): Promise<void>;
 }
 
-export async function createHarness(): Promise<Harness> {
+export async function createHarness(options: { rateLimiter?: RateLimiter } = {}): Promise<Harness> {
   const db = createDb({ connectionString: TEST_DATABASE_URL ?? '', max: 5 });
   const clock = { now: Date.now() };
   const now = (): Date => new Date(clock.now);
@@ -64,7 +64,7 @@ export async function createHarness(): Promise<Harness> {
     now,
     supabase: supabase.config,
     studentKeys: generateStudentKeys(),
-    rateLimiter: noLimit,
+    rateLimiter: options.rateLimiter ?? noLimit,
   });
   const app = createApp({ logger, api });
   const users: string[] = [];
