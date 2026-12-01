@@ -1,0 +1,33 @@
+{
+  "name": "tutoria",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22.12.0",
+    "pnpm": ">=10"
+  },
+  "prettier": "@tutoria/config/prettier",
+  "scripts": {
+    "dev": "turbo run dev dev:worker",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "test:integration": "turbo run test:integration",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "db:start": "supabase start",
+    "db:stop": "supabase stop",
+    "db:reset": "supabase db reset",
+    "db:types": "node scripts/with-database-url.mjs pnpm --filter @tutoria/db db:types",
+    "db:test": "node scripts/with-database-url.mjs psql {DATABASE_URL} -v ON_ERROR_STOP=1 -f supabase/tests/rls_isolation.sql",
+    "evals": "pnpm --filter @tutoria/ai evals"
+  },
+  "devDependencies": {
+    "@tutoria/config": "workspace:*",
+    "prettier": "^3.10.1",
+    "supabase": "^3.5.0",
+    "turbo": "^2.11.13",
+    "typescript": "~6.0.3"
+  }
+}
