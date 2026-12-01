@@ -70,7 +70,7 @@ Role: G = guardian, S = student (self only), A = admin.
 | | `POST /v1/calendar-connections` · `POST /v1/calendar-connections/:id/sync` · `DELETE …/:id` | G | ical_url; requires `calendar_access` consent |
 | | `POST /v1/calendar-imports` | G | upload id of `.ics` or `.csv` (template) → preview → confirm |
 | | `GET/POST /v1/school-terms` | G | |
-| Uploads | `POST /v1/uploads` | G,S | returns signed upload URL + `uploadId`; images ≤ 10 MB, PDF ≤ 20 MB |
+| Uploads | `POST /v1/uploads` | G,S | returns signed upload URL + `uploadId`; images ≤ 10 MB, PDF ≤ 20 MB; purpose `material`, `answer_photo` (photo of handwritten work for a `photo` input) or `calendar_import` |
 | Materials | `POST /v1/materials {studentId, uploadIds[], subjectHint?}` | G,S | enqueues `material.extract` |
 | | `GET /v1/materials/:id` · `GET /v1/students/:id/materials` | G,S | status + detection proposal |
 | | `POST /v1/materials/:id/confirm {subjectId, topicId? , newTopic?, objectives[]}` | G,S | user corrects classification (M3-AC) |

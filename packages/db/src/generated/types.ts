@@ -87,7 +87,7 @@ export type Timestamp = ColumnType<Date, Date | string, Date | string>;
 
 export type TopicSource = "manual" | "material" | "template";
 
-export type UploadPurpose = "calendar_import" | "material";
+export type UploadPurpose = "answer_photo" | "calendar_import" | "material";
 
 export type UploadStatus = "attached" | "pending";
 

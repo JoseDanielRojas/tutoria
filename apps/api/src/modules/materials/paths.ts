@@ -15,17 +15,22 @@ export function extensionFor(contentType: UploadContentType): string {
   return EXTENSION[contentType];
 }
 
-/** Where the client PUTs a file before it is attached to a material. */
+/** Where the client PUTs a file (material pages are moved on attach; other files stay). */
 export function uploadPath(
-  purpose: 'material' | 'calendar_import',
+  purpose: 'material' | 'answer_photo' | 'calendar_import',
   familyId: string,
   uploadId: string,
   contentType: UploadContentType,
 ): string {
   const ext = extensionFor(contentType);
-  return purpose === 'material'
-    ? `materials/${familyId}/uploads/${uploadId}.${ext}`
-    : `imports/${familyId}/${uploadId}.${ext}`;
+  switch (purpose) {
+    case 'material':
+      return `materials/${familyId}/uploads/${uploadId}.${ext}`;
+    case 'answer_photo':
+      return `answers/${familyId}/${uploadId}.${ext}`;
+    case 'calendar_import':
+      return `imports/${familyId}/${uploadId}.${ext}`;
+  }
 }
 
 /** Final page object: `materials/{family_id}/{material_id}/{page}.{ext}` (BE-ING-01). */
