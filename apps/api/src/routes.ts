@@ -18,6 +18,7 @@ import { studentSessionRoutes } from './modules/student-sessions/routes.ts';
 import { studentRoutes } from './modules/students/routes.ts';
 import { uploadRoutes } from './modules/uploads/routes.ts';
 import { tutoringRoutes } from './modules/tutoring/routes.ts';
+import { buildOpenApiDocument } from './openapi/document.ts';
 
 /**
  * All `/v1` modules [BE-X-01]. Each route lists its own auth, rate limit and idempotency
@@ -42,5 +43,10 @@ export function v1Routes(api: ApiDeps): Hono<AppEnv> {
   v1.route('/', privacyRoutes(api));
   v1.route('/', safetyRoutes(api));
   v1.route('/', adminRoutes(api));
+  if (api.openapi) {
+    // BE-X-01: development only (createApiDeps sets `openapi` from NODE_ENV).
+    let doc: Record<string, unknown> | undefined;
+    v1.get('/openapi.json', (c) => c.json((doc ??= buildOpenApiDocument())));
+  }
   return v1;
 }
