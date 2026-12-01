@@ -119,7 +119,7 @@ export function renderDirective(d: TutorDirective, materials: readonly MaterialE
 export interface TutorTurnInput {
   ai: AiClient;
   familyId: string;
-  studentId: string;
+  studentId: string | null;
   context: StudentContext;
   /** Persisted `llm_content` of previous turns plus the new student message, in order. */
   history: readonly ClaudeMessageParam[];

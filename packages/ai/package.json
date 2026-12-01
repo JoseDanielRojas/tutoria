@@ -12,7 +12,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests",
-    "evals": "node ./scripts/evals.js"
+    "evals": "tsx src/evals/cli.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.16.0",

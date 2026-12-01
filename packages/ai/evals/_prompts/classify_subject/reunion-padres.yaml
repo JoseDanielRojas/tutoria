@@ -1,0 +1,11 @@
+prompt: classify_subject
+id: classify-reunion-padres
+description: A parents' meeting has no subject.
+input:
+  title: Reunión de padres de familia - entrega de notas
+  subjects:
+    - { code: MAT, name: Matemáticas }
+    - { code: ESP, name: Español }
+expect:
+  subjectCode: null
+  eventType: meeting
