@@ -8,11 +8,17 @@ import {
   createVoyageTransport,
 } from '@tutoria/ai';
 import { createDb } from '@tutoria/db';
-import { PgBoss } from 'pg-boss';
+import { PgBoss, type Job } from 'pg-boss';
+import { z } from 'zod';
 import { loadEnv } from './env.ts';
+import { handleDeleteFamily } from './jobs/delete-family.ts';
+import { handleDeleteStudent } from './jobs/delete-student.ts';
+import { DataRequestJob, FamilyJob, type JobDeps } from './jobs/deps.ts';
+import { handleExportStudent } from './jobs/export-student.ts';
+import { handleRetentionPurge } from './jobs/retention-purge.ts';
 import { registerMaterialJobs } from './jobs/register.ts';
 import { handleSessionSummarize } from './jobs/session-summarize.ts';
-import { pgBossJobQueue, QUEUES } from './lib/jobs.ts';
+import { pgBossJobQueue, QUEUES, type QueueName } from './lib/jobs.ts';
 import { createLogger, safeErrorFields } from './lib/logger.ts';
 import { createSupabaseStorage, unconfiguredStorage } from './lib/storage.ts';
 import { dbUsageRepository } from './modules/ai/privileged/usage-repo.ts';
@@ -63,6 +69,37 @@ await boss.work(QUEUES.sessionSummarize, async (jobs) => {
     await handleSessionSummarize({ db, ai, logger }, job.data);
   }
 });
+
+/** Registers a handler that validates the payload (ids only) before running. */
+async function work<S extends z.ZodType>(
+  queue: QueueName,
+  schema: S,
+  handler: (data: z.output<S>) => Promise<unknown>,
+): Promise<void> {
+  await boss.work(queue, { batchSize: 1 }, async (jobs: Job<unknown>[]) => {
+    for (const job of jobs) {
+      const parsed = schema.safeParse(job.data);
+      if (!parsed.success) {
+        logger.error({ queue, jobId: job.id }, 'invalid job payload');
+        continue; // never retry a malformed payload
+      }
+      await handler(parsed.data);
+    }
+  });
+}
+
+const Empty = z.object({});
+const privacyDeps: JobDeps = { db, storage, logger, now: () => new Date() };
+
+// BE-PRV-01..04, DB-30: data requests and retention.
+await work(QUEUES.exportStudent, DataRequestJob, (d) => handleExportStudent(privacyDeps, d));
+await work(QUEUES.deleteStudent, DataRequestJob, (d) => handleDeleteStudent(privacyDeps, d));
+await work(QUEUES.deleteFamily, FamilyJob, (d) => handleDeleteFamily(privacyDeps, d));
+await work(QUEUES.retentionPurge, Empty, () => handleRetentionPurge(privacyDeps));
+
+// Cron (UTC unless tz given). retention.purge daily [DB-30].
+await boss.schedule(QUEUES.retentionPurge, '30 3 * * *', {}, { tz: 'America/Costa_Rica' });
+
 logger.info({ queues: Object.values(QUEUES) }, 'worker started');
 
 let shuttingDown = false;

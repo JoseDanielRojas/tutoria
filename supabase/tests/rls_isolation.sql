@@ -790,5 +790,17 @@ select pg_temp.assert((select count(*) from pin_attempts where family_id = '0000
 select pg_temp.assert((select count(*) from student_refresh_tokens where family_id = '0000000a-0000-0000-0000-000000000000') = 0,
                       'device delete cascades to student_refresh_tokens');
 
+-- DB-30 DB-35 a family purge cascades even when its guardian reviewed a safety alert
+update safety_alerts set reviewed_by = (select id from profiles where family_id = '0000000b-0000-0000-0000-000000000000' limit 1),
+                         status = 'reviewed', reviewed_at = now()
+where family_id = '0000000b-0000-0000-0000-000000000000';
+delete from families where id = '0000000b-0000-0000-0000-000000000000';
+select pg_temp.assert(
+  (select count(*) from profiles where family_id = '0000000b-0000-0000-0000-000000000000')
+  + (select count(*) from students where family_id = '0000000b-0000-0000-0000-000000000000')
+  + (select count(*) from safety_alerts where family_id = '0000000b-0000-0000-0000-000000000000')
+  + (select count(*) from data_requests where family_id = '0000000b-0000-0000-0000-000000000000') = 0,
+  'family delete cascades to profiles, students, safety_alerts and data_requests [DB-30]');
+
 select 'RLS isolation: all assertions passed' as result;
 rollback;

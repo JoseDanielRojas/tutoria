@@ -27,7 +27,75 @@ export interface ObjectStorage {
   /** Moves within one bucket. Idempotent: done when `from` is gone and `to` exists. */
   move(from: string, to: string): Promise<void>;
   download(path: string): Promise<Uint8Array>;
+  /** Server-side write (upsert), e.g. a data export ZIP (BE-PRV-01). */
+  upload(path: string, bytes: Uint8Array, contentType: string): Promise<void>;
+  /** Full paths ("<bucket>/<key>") of every object under `prefix` ("<bucket>/<key prefix>"). */
+  list(prefix: string): Promise<string[]>;
   remove(paths: readonly string[]): Promise<void>;
+}
+
+/** Private buckets (migrations create them). Keys always start with the family id. */
+export const BUCKETS = {
+  /** `materials/{family_id}/{material_id}/{page}.{ext}` and pending uploads (BE-ING-01). */
+  materials: 'materials',
+  /** `answers/{family_id}/{upload_id}.{ext}`: photo answers (BE-TUT-03, BE-GRD-03). */
+  answers: 'answers',
+  /** `imports/{family_id}/{upload_id}.{ext}`: calendar imports (BE-CAL-04). */
+  imports: 'imports',
+  /** `exports/{family_id}/{data_request_id}.zip`: privacy exports (BE-PRV-01). */
+  exports: 'exports',
+} as const;
+export type Bucket = (typeof BUCKETS)[keyof typeof BUCKETS];
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Removes every object under `<bucket>/<prefix>`; `prefix` must start with a uuid segment and end
+ * with `/` (e.g. `{family_id}/` or `{family_id}/{material_id}/`) so a bug can never empty a
+ * bucket (DB-30, DB-35). Returns the number of objects removed.
+ */
+export async function removePrefix(
+  storage: ObjectStorage,
+  bucket: Bucket,
+  prefix: string,
+): Promise<number> {
+  const first = prefix.split('/')[0] ?? '';
+  if (!prefix.endsWith('/') || !UUID.test(first)) {
+    throw new Error('removePrefix: prefix must be "<uuid>/..." and end with "/"');
+  }
+  const paths = await storage.list(`${bucket}/${prefix}`);
+  for (let i = 0; i < paths.length; i += 100) {
+    await storage.remove(paths.slice(i, i + 100));
+  }
+  return paths.length;
+}
+
+/**
+ * Normalizes a stored path (`<bucket>/{family}/…`, or `{family}/…` in `defaultBucket`) to a
+ * full "<bucket>/<key>" path and checks the key belongs to `familyId`. Returns null for
+ * anything else (never touch other families' objects).
+ */
+export function familyObject(
+  stored: string,
+  defaultBucket: Bucket,
+  familyId: string,
+): string | null {
+  const trimmed = stored.replace(/^\/+/, '');
+  const buckets = Object.values(BUCKETS) as string[];
+  const [head = '', ...rest] = trimmed.split('/');
+  const bucket = buckets.includes(head) ? head : defaultBucket;
+  const key = buckets.includes(head) ? rest.join('/') : trimmed;
+  if (!key.startsWith(`${familyId}/`) || key.includes('..')) return null;
+  return `${bucket}/${key}`;
+}
+
+/** Object bytes, or null when the object does not exist. */
+export async function downloadIfExists(
+  storage: ObjectStorage,
+  path: string,
+): Promise<Uint8Array | null> {
+  if ((await storage.stat(path)) === null) return null;
+  return storage.download(path);
 }
 
 export class StorageError extends Error {
@@ -157,6 +225,41 @@ export function createSupabaseStorage(opts: {
       if (!res.ok) throw new StorageError('download', res.status);
       return new Uint8Array(await res.arrayBuffer());
     },
+    async upload(path, bytes, contentType) {
+      const { bucket, key } = splitPath(path);
+      const res = await call('upload', `${base}/object/${bucket}/${encodeKey(key)}`, {
+        method: 'POST',
+        headers: headers({ 'content-type': contentType, 'x-upsert': 'true' }),
+        body: new Blob([bytes]),
+      });
+      if (!res.ok) throw new StorageError('upload', res.status);
+    },
+    async list(prefix) {
+      const { bucket, key } = splitPath(prefix);
+      // Supabase lists one folder level at a time; folders come back without an id.
+      const walk = async (folder: string): Promise<string[]> => {
+        const out: string[] = [];
+        const pageSize = 1000;
+        for (let offset = 0; ; offset += pageSize) {
+          const res = await call('list', `${base}/object/list/${bucket}`, {
+            method: 'POST',
+            headers: headers({ 'content-type': 'application/json' }),
+            body: JSON.stringify({ prefix: folder, limit: pageSize, offset }),
+          });
+          if (!res.ok) throw new StorageError('list', res.status);
+          const items: unknown = await res.json();
+          if (!Array.isArray(items)) throw new StorageError('list', res.status);
+          for (const item of items as { name?: unknown; id?: unknown }[]) {
+            if (typeof item.name !== 'string') continue;
+            const full = `${folder}${item.name}`;
+            if (item.id === null || item.id === undefined) out.push(...(await walk(`${full}/`)));
+            else out.push(`${bucket}/${full}`);
+          }
+          if (items.length < pageSize) return out;
+        }
+      };
+      return walk(key);
+    },
     async remove(paths) {
       const byBucket = new Map<string, string[]>();
       for (const p of paths) {
@@ -183,6 +286,8 @@ export const unconfiguredStorage: ObjectStorage = {
   stat: unavailable,
   move: unavailable,
   download: unavailable,
+  upload: unavailable,
+  list: unavailable,
   remove: unavailable,
 };
 
@@ -245,6 +350,15 @@ export class InMemoryObjectStorage implements ObjectStorage {
   download(path: string): Promise<Uint8Array> {
     const o = this.objects.get(path);
     return o ? Promise.resolve(o.bytes) : Promise.reject(new StorageError('download', 404));
+  }
+
+  upload(path: string, bytes: Uint8Array, contentType: string): Promise<void> {
+    this.put(path, bytes, contentType);
+    return Promise.resolve();
+  }
+
+  list(prefix: string): Promise<string[]> {
+    return Promise.resolve([...this.objects.keys()].filter((k) => k.startsWith(prefix)));
   }
 
   remove(paths: readonly string[]): Promise<void> {
