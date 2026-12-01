@@ -1,11 +1,13 @@
+import { createAiClient, InMemoryUsageRepository } from '@tutoria/ai';
+import { FakeClaudeTransport } from '@tutoria/ai/testing';
 import { createDb } from '@tutoria/db';
 import { afterAll, describe, expect, it } from 'vitest';
 import { createApp } from '../app.ts';
 import { createApiDeps } from '../deps.ts';
 import { generateStudentKeys } from '../lib/auth/student-token.ts';
-import { RecordingJobQueue } from '../lib/jobs.ts';
+import { InMemoryJobQueue } from '../lib/jobs.ts';
 import { createLogger } from '../lib/logger.ts';
-import { InMemoryStorage } from '../lib/storage.ts';
+import { InMemoryObjectStorage } from '../lib/storage.ts';
 import { createTestSupabase } from '../testing/auth.ts';
 import { buildOpenApiDocument } from './document.ts';
 import { API_ROUTES } from './registry.ts';
@@ -22,8 +24,13 @@ async function app(openapi: boolean) {
     logger,
     supabase: supabase.config,
     studentKeys: generateStudentKeys(),
-    queue: new RecordingJobQueue(),
-    storage: new InMemoryStorage(),
+    jobs: new InMemoryJobQueue(),
+    storage: new InMemoryObjectStorage(),
+    // Never called: no request in these tests reaches the AI.
+    ai: createAiClient({
+      transport: new FakeClaudeTransport(),
+      usage: new InMemoryUsageRepository(),
+    }),
     openapi,
   });
   return createApp({ logger, api });
