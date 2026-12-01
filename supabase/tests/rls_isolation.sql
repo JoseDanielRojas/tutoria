@@ -66,6 +66,25 @@ do $$ begin
   raise exception 'ASSERTION FAILED: guardian can read pin_attempts (DB-13 service-only)';
 exception when insufficient_privilege then null; end $$;
 
+-- BE-AUTH-01 a guardian can only insert its own profile, in its own family
+do $$ begin
+  insert into profiles (auth_user_id, family_id, role, display_name, email)
+  values ('00000000-0000-0000-0000-0000000000b1', '0000000a-0000-0000-0000-000000000000', 'guardian', 'X', 'x@example.com');
+  raise exception 'ASSERTION FAILED: guardian A inserted a profile for another auth user';
+exception when insufficient_privilege then null; end $$;
+
+do $$ begin
+  insert into profiles (auth_user_id, family_id, role, display_name, email)
+  values ('00000000-0000-0000-0000-0000000000a1', '0000000b-0000-0000-0000-000000000000', 'guardian', 'X', 'x@example.com');
+  raise exception 'ASSERTION FAILED: guardian A inserted a profile into family B';
+exception when insufficient_privilege then null; end $$;
+
+do $$ begin
+  insert into profiles (auth_user_id, family_id, role, display_name, email)
+  values ('00000000-0000-0000-0000-0000000000a1', '0000000a-0000-0000-0000-000000000000', 'admin', 'X', 'x@example.com');
+  raise exception 'ASSERTION FAILED: guardian A inserted an admin profile';
+exception when insufficient_privilege then null; end $$;
+
 -- ---------- student Sofía (family A) ----------
 select set_config('request.jwt.claims',
   '{"sub":"5a100000-0000-0000-0000-000000000000","app_role":"student","family_id":"0000000a-0000-0000-0000-000000000000","student_id":"5a100000-0000-0000-0000-000000000000"}', true);
@@ -90,6 +109,12 @@ do $$ begin
   raise exception 'ASSERTION FAILED: student can read pin_attempts (DB-13 service-only)';
 exception when insufficient_privilege then null; end $$;
 select pg_temp.assert((select count(*) from profiles) = 0, 'student cannot read profiles (guardian pin_hash)');
+
+do $$ begin
+  insert into profiles (auth_user_id, family_id, role, display_name, email)
+  values ('00000000-0000-0000-0000-0000000000a1', '0000000a-0000-0000-0000-000000000000', 'guardian', 'X', 'x@example.com');
+  raise exception 'ASSERTION FAILED: student inserted a guardian profile';
+exception when insufficient_privilege then null; end $$;
 
 -- ---------- no claims at all ----------
 select set_config('request.jwt.claims', '', true);
