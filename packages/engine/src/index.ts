@@ -3,3 +3,5 @@ export const ENGINE_PACKAGE = '@tutoria/engine' as const;
 
 export * from './enums.ts';
 export * from './pillar-machine.ts';
+export * from './local-time.ts';
+export * from './mastery.ts';
