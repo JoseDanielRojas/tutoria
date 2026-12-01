@@ -93,7 +93,8 @@ export const QUEUE_OPTIONS: Readonly<Record<QueueName, Omit<Queue, 'name'>>> = {
     retryBackoff: true,
     expireInSeconds: 300,
   },
-  'calendar.sync.due': { policy: 'singleton', retryLimit: 0, expireInSeconds: 300 },
+  // Crons: one queued + one active.
+  'calendar.sync.due': { policy: 'stately', retryLimit: 0, expireInSeconds: 300 },
   'plan.generate': {
     policy: 'short',
     retryLimit: 3,
@@ -101,9 +102,9 @@ export const QUEUE_OPTIONS: Readonly<Record<QueueName, Omit<Queue, 'name'>>> = {
     retryBackoff: true,
     expireInSeconds: 300,
   },
-  'plan.nightly': { policy: 'singleton', retryLimit: 0, expireInSeconds: 600 },
-  'notify.schedule': { policy: 'singleton', retryLimit: 0, expireInSeconds: 600 },
-  'notify.dispatch': { policy: 'singleton', retryLimit: 0, expireInSeconds: 120 },
+  'plan.nightly': { policy: 'stately', retryLimit: 0, expireInSeconds: 600 },
+  'notify.schedule': { policy: 'stately', retryLimit: 0, expireInSeconds: 600 },
+  'notify.dispatch': { policy: 'stately', retryLimit: 0, expireInSeconds: 120 },
 };
 
 const Id = z.guid();

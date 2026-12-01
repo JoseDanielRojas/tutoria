@@ -10,7 +10,7 @@ export interface EventSubjectClassifier {
   }): Promise<{ subjectCode: string | null; confidence: number }>;
 }
 
-/** Claude-backed classifier (Haiku via the CLASSIFY role). */
+/** Claude-backed classifier (the CLASSIFY model role in packages/ai/src/models.ts). */
 export function aiEventClassifier(ai: AiClient): EventSubjectClassifier {
   return {
     async classify(input) {
