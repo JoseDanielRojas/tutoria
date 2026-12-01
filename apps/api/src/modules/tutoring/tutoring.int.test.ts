@@ -317,10 +317,10 @@ describe.skipIf(!TEST_DATABASE_URL)('§6 tutoring sessions', () => {
       .where('mastery_events.objective_id', '=', s.objectiveIds[0] ?? '')
       .execute();
     expect(events).toEqual([{ source: 'session_check', question_id: q4?.questionId }]);
-    expect(h.jobs.jobs).toContainEqual({
+    expect(h.jobs.sent).toContainEqual({
       queue: 'session.summarize',
       data: { familyId: fam.familyId, sessionId },
-      options: { singletonKey: sessionId },
+      singletonKey: sessionId,
     });
     const usage = await h.db
       .selectFrom('ai_usage')
@@ -389,9 +389,7 @@ describe.skipIf(!TEST_DATABASE_URL)('§6 tutoring sessions', () => {
     const ended = await h.request('POST', `/v1/sessions/${sessionId}/end`, { token: s.token });
     expect(ended.status).toBe(200);
     expect(SessionState.parse(ended.body).session.status).toBe('completed');
-    expect(
-      h.jobs.jobs.filter((j) => (j.data as { sessionId: string }).sessionId === sessionId),
-    ).toHaveLength(1);
+    expect(h.jobs.sent.filter((j) => j.data['sessionId'] === sessionId)).toHaveLength(1);
   });
 
   it('BE-TUT-02 repeating a clientTurnId replays the stored result without calling the model', async () => {

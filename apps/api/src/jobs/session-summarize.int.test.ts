@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { createAiClient } from '@tutoria/ai';
 import { noSleep } from '@tutoria/ai/testing';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { createDbUsageRepository } from '../modules/ai-usage/privileged/usage-repo.ts';
+import { dbUsageRepository } from '../modules/ai/privileged/usage-repo.ts';
 import { createStudent, onboardFamily } from '../testing/fixtures.ts';
 import { createHarness, TEST_DATABASE_URL, type Harness } from '../testing/harness.ts';
 import { structured, TutorTestTransport } from '../testing/tutor-ai.ts';
@@ -84,7 +84,7 @@ describe.skipIf(!TEST_DATABASE_URL)('job session.summarize (BE-AI-05)', () => {
     );
     const ai = createAiClient({
       transport,
-      usage: createDbUsageRepository(h.db, 'worker'),
+      usage: dbUsageRepository(h.db, 'worker'),
       sleep: noSleep,
     });
     const deps = { db: h.db, ai, logger: h.api.logger };
