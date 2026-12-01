@@ -17,6 +17,7 @@ Verified: the migrations apply cleanly on Postgres 16 and on the Supabase local 
 | DB-13 | Guardian PIN: `profiles.pin_hash` (argon2id, nullable, set by the API). PIN lockouts live in `pin_attempts (family_id, device_id, subject_kind 'student'\|'guardian', subject_id, failed_count, locked_until)`, unique per device+subject, service-only (RLS forced, no policies), cascade on family and device delete. Added by a new migration; the init migration is not edited. |
 | DB-14 | Student refresh tokens: `student_refresh_tokens (family_id, device_id, student_id, token_hash, expires_at, rotated_at, revoked_at)`, SHA-256 of an opaque random token, single use (rotation; reuse of a rotated token revokes the chain), revoked with the device, service-only (RLS forced, no policies), cascade on family, device and student delete. `pin_attempts` also carries generated `student_id`/`profile_id` columns so lockout rows cascade with their subject. |
 | DB-12 | Answer keys, rubrics and explanations are in `question_keys` (service-only). `questions.body` must be safe to send to the client. |
+| DB-15 | Server-only columns, enforced with column privileges on role `authenticated` (`20261201202355_server_only_columns.sql`): `session_messages.llm_content` cannot be selected, inserted or updated (so `select *` on `session_messages` is rejected: list columns); `answers` grading fields (`score`, `is_correct`, `feedback`, `grading`, `graded_by`, `graded_at`) cannot be inserted or updated, only read. The tutor pipeline and the graders write them through a service-role path filtered by `family_id`. A column added later to these tables needs an explicit grant. |
 | DB-20 | Curriculum is two-level: global `template_topics/template_objectives` (admin), and per-student `topics/learning_objectives`. **A learning objective is a "pilar".** |
 | DB-21 | `school_events` belong to the family; `school_event_students` targets students; `school_event_topics` lists evaluated topics. |
 | DB-22 | Coverage = per subject: objectives total / seen (`mastery.seen_in_session`) / assessed / mastered / to reinforce (`subject_coverage` view). |
@@ -91,7 +92,7 @@ schools, subjects, template_*, app_settings: global
 | question_keys, integration_secrets, ai_usage, pin_attempts, student_refresh_tokens | none | none | all |
 | subjects, schools, template_*, app_settings | read | read | all |
 
-Note: RLS protects **between families and between siblings**. A student's write is accepted only if every student-owned row it references (topic, objective, material, session, assessment, question, plan) is also the student's (`20261201200000_rls_hardening.sql`). It does not stop a student from writing their own rows; the API is the only client and enforces business rules.
+Note: RLS protects **between families and between siblings**. A student's write is accepted only if every student-owned row it references (topic, objective, material, session, assessment, question, plan) is also the student's (`20261201200000_rls_hardening.sql`). Server-only columns (DB-15) are not writable by guardians or students. It does not stop a student from writing their own rows; the API is the only client and enforces business rules.
 
 ## 5. Vector search
 
