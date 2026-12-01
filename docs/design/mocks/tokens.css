@@ -1,0 +1,99 @@
+/* TutorIA design tokens (mock source of truth until apps/app/src/theme exists).
+   World: streaming catalog wall. Dark navy ground, 2:3 poster covers, one amber focus,
+   everything out of focus dims. Subject color lives only in cover art. */
+:root {
+  /* ground and surfaces */
+  --ground: #0d1020;
+  --surface-1: #151a2e;
+  --surface-2: #1e2440;
+  --surface-3: #283057;
+  --line: #2c3354;
+
+  /* text */
+  --text: #f3f4f8;
+  --text-2: #a9b0c8;
+  --text-3: #7f88a6;
+
+  /* focus / primary action */
+  --accent: #ffb21e;
+  --accent-press: #f09d00;
+  --on-accent: #1a1200;
+
+  /* states (always paired with a shape or icon, never color alone) */
+  --ok: #3ddc97;
+  --on-ok: #06291a;
+  --reinforce: #ff8a5c;
+  --on-reinforce: #2a0f04;
+
+  /* subject art colors: cover art only, never UI chrome */
+  --subj-math: #ff6b4a;      --subj-math-deep: #3a1710;
+  --subj-spanish: #4da3ff;   --subj-spanish-deep: #0f2440;
+  --subj-social: #ffc145;    --subj-social-deep: #3a2a08;
+  --subj-science: #3ddc97;   --subj-science-deep: #0b3324;
+  --subj-english: #b07cff;   --subj-english-deep: #24133d;
+
+  /* type */
+  --display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --t-caption: 13px;
+  --t-secondary: 15px;
+  --t-body: 17px;
+  --t-lead: 20px;
+  --t-row: 22px;      /* row headings, display face */
+  --t-title: 34px;    /* screen titles, display face */
+  --t-hero: 56px;     /* cover titles, display face */
+
+  /* shape, space, motion */
+  --r-tile: 14px;
+  --r-control: 12px;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dim: 0.55;        /* opacity for out-of-focus ART and surfaces only, never text (AA) */
+  --lift: -4px;       /* translateY of the focused tile */
+  --tap: 44px;        /* minimum tap target (48dp on Android) */
+}
+
+* { box-sizing: border-box; }
+html { color-scheme: dark; }
+body {
+  margin: 0; background: var(--ground); color: var(--text);
+  font: var(--t-body)/1.5 var(--ui); -webkit-font-smoothing: antialiased;
+}
+::selection { background: var(--accent); color: var(--on-accent); }
+input, textarea { caret-color: var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+::-webkit-scrollbar { height: 6px; width: 6px; }
+::-webkit-scrollbar-thumb { background: var(--surface-3); border-radius: 3px; }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* shared: rows of tiles */
+.row-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s3); padding: 0 var(--s5) var(--s2); }
+.row-head h2 { font: 700 var(--t-row)/1 var(--display); margin: 0; letter-spacing: 0.01em; }
+.row-head span { color: var(--text-2); font-size: var(--t-caption); font-variant-numeric: tabular-nums; }
+.rail { display: flex; gap: var(--s3); overflow-x: auto; scroll-snap-type: x mandatory; padding: var(--s2) var(--s5) var(--s3); list-style: none; margin: 0; scrollbar-width: none; }
+.rail::-webkit-scrollbar { display: none; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--surface-2); color: var(--text); font-size: var(--t-caption); font-weight: 600; }
+.chip svg { width: 16px; height: 16px; }
+.chip--interest { background: var(--accent); color: var(--on-accent); }
+.chip--ok { background: var(--ok); color: var(--on-ok); }
+.chip--reinforce { background: var(--reinforce); color: var(--on-reinforce); }
+
+/* shared: poster cover */
+.cover-tile { position: relative; flex: 0 0 132px; scroll-snap-align: start; display: grid; gap: var(--s2); text-decoration: none; color: inherit;
+  transition: transform 0.4s var(--ease-out), opacity 0.4s var(--ease-out); }
+.cover-tile .art { aspect-ratio: 2 / 3; border-radius: var(--r-tile); overflow: hidden; box-shadow: 0 10px 24px rgb(0 0 0 / 0.45); }
+.cover-tile .art svg { display: block; width: 100%; height: 100%; }
+.cover-tile .name { font-size: var(--t-secondary); font-weight: 600; line-height: 1.25; }
+.cover-tile .sub { font-size: var(--t-caption); color: var(--text-2); }
+.cover-tile:hover, .cover-tile:focus-visible { transform: translateY(var(--lift)); }
+.mastery { height: 4px; border-radius: 2px; background: var(--surface-3); overflow: hidden; }
+.mastery i { display: block; height: 100%; background: var(--text); }
+
+@media (max-width: 767px) {
+  .row-head, .rail { padding-left: var(--s4); padding-right: var(--s4); }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}

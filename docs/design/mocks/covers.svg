@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <!-- TutorIA cover library (mock): subject × interest posters, 2:3, title lettered on the art.
+       Synthetic placeholders: the production library needs an illustrator. Subject colors: math #ff6b4a,
+       spanish #4da3ff, social #ffc145, science #3ddc97, english #b07cff. Ink #0d1020. -->
+
+  <!-- Matemáticas × fútbol -->
+  <symbol id="cv-fracciones" viewBox="0 0 120 180">
+    <rect width="120" height="180" fill="#ff6b4a"/>
+    <text x="8" y="34" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="25" fill="#0d1020" textLength="104" lengthAdjust="spacingAndGlyphs">Fracciones</text>
+    <rect y="146" width="120" height="34" fill="#1f8a5b"/>
+    <path d="M0 146h120M60 146v34M42 180a18 18 0 0 1 36 0" stroke="#bff0d6" stroke-width="2" fill="none"/>
+    <g transform="translate(62 100)">
+      <circle r="34" fill="#fff" stroke="#0d1020" stroke-width="2.5"/>
+      <path d="M0-9L8.56-2.78 5.29 7.28-5.29 7.28-8.56-2.78Z" fill="#0d1020"/>
+      <path d="M0-9v-8M8.56-2.78l7.6-2.47M5.29 7.28l4.7 6.47M-5.29 7.28l-4.7 6.47M-8.56-2.78l-7.6-2.47" stroke="#0d1020" stroke-width="2"/>
+      <g transform="translate(21.87 -7.11)"><path d="M0-6L5.71-1.85 3.53 4.85-3.53 4.85-5.71-1.85Z" fill="#0d1020"/></g>
+      <g transform="translate(13.52 18.61)"><path d="M0-6L5.71-1.85 3.53 4.85-3.53 4.85-5.71-1.85Z" fill="#0d1020"/></g>
+      <g transform="translate(-13.52 18.61)"><path d="M0-6L5.71-1.85 3.53 4.85-3.53 4.85-5.71-1.85Z" fill="#0d1020"/></g>
+      <path d="M0 0H-36A36 36 0 0 1 0-36Z" fill="#ff6b4a"/>
+      <path d="M0 0H-34M0 0V-34" stroke="#0d1020" stroke-width="2.5"/>
+    </g>
+    <g transform="translate(52 90)">
+      <path d="M0 0H-34A34 34 0 0 1 0-34Z" fill="#fff" stroke="#0d1020" stroke-width="2.5" stroke-linejoin="round"/>
+      <g transform="translate(-15 -15)"><path d="M0-6L5.71-1.85 3.53 4.85-3.53 4.85-5.71-1.85Z" fill="#0d1020"/></g>
+    </g>
+  </symbol>
+
+  <symbol id="cv-decimales" viewBox="0 0 120 180">
+    <rect width="120" height="180" fill="#ff6b4a"/>
+    <text font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="24" fill="#0d1020"><tspan x="10" y="32">Números</tspan><tspan x="10" y="56">decimales</tspan></text>
+    <rect x="14" y="70" width="92" height="56" rx="8" fill="#0d1020"/>
+    <text x="60" y="112" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="38" fill="#ffb21e">2,5</text>
+    <path d="M30 126v24M90 126v24" stroke="#0d1020" stroke-width="5"/>
+    <rect y="150" width="120" height="30" fill="#1f8a5b"/>
+    <circle cx="60" cy="165" r="9" fill="#fff" stroke="#0d1020" stroke-width="2.5"/>
+  </symbol>
+
+  <!-- Español × animales / fútbol -->
+  <symbol id="cv-sustantivos" viewBox="0 0 120 180">
+    <rect width="120" height="180" fill="#4da3ff"/>
+    <text font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="22" fill="#0d1020"><tspan x="8" y="30">Los</tspan><tspan x="8" y="52">sustantivos</tspan></text>
+    <path d="M18 66h84a8 8 0 0 1 8 8v26a8 8 0 0 1-8 8H50l-14 12v-12H18a8 8 0 0 1-8-8V74a8 8 0 0 1 8-8z" fill="#fff"/>
+    <text x="60" y="96" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="26" fill="#0d1020">rana</text>
+    <ellipse cx="60" cy="158" rx="38" ry="20" fill="#3ddc97"/>
+    <circle cx="44" cy="136" r="11" fill="#3ddc97"/><circle cx="76" cy="136" r="11" fill="#3ddc97"/>
+    <circle cx="44" cy="136" r="5" fill="#0d1020"/><circle cx="76" cy="136" r="5" fill="#0d1020"/>
+    <path d="M44 162q16 9 32 0" stroke="#0d1020" stroke-width="3" fill="none" stroke-linecap="round"/>
+  </symbol>
+
+  <symbol id="cv-silaba" viewBox="0 0 120 180">
+    <rect width="120" height="180" fill="#4da3ff"/>
+    <text font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="24" fill="#0d1020"><tspan x="10" y="32">La sílaba</tspan><tspan x="10" y="56">tónica</tspan></text>
+    <text x="60" y="114" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="30" fill="#0d1020">pe·<tspan fill="#fff">lo</tspan>·ta</text>
+    <path d="M62 86l5-9" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="60" cy="150" r="16" fill="#fff" stroke="#0d1020" stroke-width="3"/>
+    <path d="M60 141l7 5-3 8h-8l-3-8z" fill="#0d1020"/>
+  </symbol>
+
+  <!-- Ciencias × animales -->
+  <symbol id="cv-vertebrados" viewBox="0 0 120 180">
+    <rect width="120" height="180" fill="#3ddc97"/>
+    <text font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="22" fill="#0d1020"><tspan x="8" y="30">Animales</tspan><tspan x="8" y="52">vertebrados</tspan></text>
+    <path d="M24 116h74" stroke="#0d1020" stroke-width="5" stroke-linecap="round"/>
+    <path d="M36 116l-6-18M48 116l-5-21M60 116l-3-22M72 116l-2-20M84 116v-17M36 116l-6 18M48 116l-5 21M60 116l-3 22M72 116l-2 20M84 116v17" stroke="#0d1020" stroke-width="4" stroke-linecap="round"/>
+    <path d="M98 116l14-13v26z" fill="#0d1020"/>
+    <circle cx="18" cy="116" r="9" fill="#0d1020"/><circle cx="16" cy="113" r="2.5" fill="#3ddc97"/>
+  </symbol>
+
+  <symbol id="cv-agua" viewBox="0 0 120 180">
+    <rect width="120" height="180" fill="#3ddc97"/>
+    <text font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="24" fill="#0d1020"><tspan x="10" y="32">El ciclo</tspan><tspan x="10" y="56">del agua</tspan></text>
+    <path d="M28 96a18 18 0 0 1 30-18 20 20 0 0 1 36 8 14 14 0 0 1-2 28H32a14 14 0 0 1-4-18z" fill="#fff"/>
+    <path d="M40 122c0 7-5 9-5 14a5 5 0 0 0 10 0c0-5-5-7-5-14zM64 126c0 7-5 9-5 14a5 5 0 0 0 10 0c0-5-5-7-5-14zM88 120c0 7-5 9-5 14a5 5 0 0 0 10 0c0-5-5-7-5-14z" fill="#0d1020"/>
+    <path d="M0 160q30-12 60 0t60 0v20H0z" fill="#1d6fa3"/>
+  </symbol>
+
+  <!-- Estudios Sociales -->
+  <symbol id="cv-simbolos" viewBox="0 0 120 180">
+    <rect width="120" height="180" fill="#ffc145"/>
+    <text font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="24" fill="#0d1020"><tspan x="10" y="32">Símbolos</tspan><tspan x="10" y="56">patrios</tspan></text>
+    <g transform="translate(24 72)">
+      <rect width="80" height="52" fill="#002b7f"/><rect y="8.67" width="80" height="34.67" fill="#fff"/><rect y="17.33" width="80" height="17.33" fill="#ce1126"/>
+    </g>
+    <path d="M24 72v94" stroke="#0d1020" stroke-width="4" stroke-linecap="round"/>
+    <text x="68" y="154" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="20" fill="#0d1020">15 set.</text>
+  </symbol>
+</svg>

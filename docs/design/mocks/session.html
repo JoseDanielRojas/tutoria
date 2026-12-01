@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TutorIA · Sesión de tutoría (maqueta)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<style>
+  /* App shell on every size: bar + pillars fixed, conversation scrolls, answer docked. */
+  .app { height: 100dvh; display: grid; grid-template-rows: auto auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); }
+
+  /* ---------- Topic bar ---------- */
+  .bar { display: flex; align-items: center; gap: var(--s3); padding: var(--s3) var(--s5); background: var(--surface-1); }
+  .back { flex: 0 0 var(--tap); height: var(--tap); display: grid; place-items: center; background: transparent; border: 0; border-radius: 50%; }
+  .back:hover { background: var(--surface-2); }
+  .cover { flex: 0 0 auto; width: 48px; aspect-ratio: 2 / 3; border-radius: 8px; overflow: hidden; box-shadow: 0 6px 14px rgb(0 0 0 / 0.45); }
+  .cover svg { display: block; width: 100%; height: 100%; }
+  .bar-text { min-width: 0; flex: 1; }
+  .bar h1 { font: 800 var(--t-title)/1 var(--display); margin: 0; letter-spacing: -0.01em; }
+  .meta { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; margin-top: 4px; color: var(--text-2); font-size: var(--t-caption); }
+
+  /* ---------- Pillar row: the current tile is lifted and open, the rest recede ---------- */
+  .pillars { min-width: 0; padding-top: var(--s3); }
+  .pillars .rail { padding-top: var(--s2); padding-bottom: var(--s3); }
+  .tile { flex: 0 0 148px; scroll-snap-align: start; position: relative; min-height: 88px;
+    background: transparent; box-shadow: inset 0 0 0 2px var(--line); border-radius: var(--r-tile); padding: var(--s3);
+    display: flex; flex-direction: column; justify-content: space-between; }
+  .tile .n { font: 800 30px/1 var(--display); color: var(--text-2); }
+  .tile .t { font-size: var(--t-secondary); font-weight: 600; line-height: 1.25; color: var(--text-2); }
+  .tile .badge { position: absolute; top: var(--s3); right: var(--s3); width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; }
+  .tile--done { background: var(--surface-1); box-shadow: none; }
+  .tile--done .badge { background: var(--ok); color: var(--on-ok); }
+  .tile--done .n { color: var(--ok); }
+  .tile--now { flex-basis: 280px; background: var(--surface-2); box-shadow: 0 0 0 3px var(--accent), 0 16px 32px rgb(0 0 0 / 0.45);
+    transform: translateY(var(--lift)); animation: open-pillar 0.7s var(--ease-out) both; }
+  .tile--now .n { color: var(--accent); }
+  .tile .head { display: flex; flex-direction: column; gap: var(--s2); }
+  .tile--now .t { color: var(--text); font-size: var(--t-body); }
+  .tile .step { display: none; margin-top: 4px; font-size: var(--t-caption); color: var(--text-2); }
+  .tile--now .step { display: block; }
+  .steps { display: flex; gap: 4px; margin-top: var(--s2); }
+  .steps i { flex: 1; height: 4px; border-radius: 2px; background: var(--surface-3); }
+  .steps i.on { background: var(--accent); }
+  @keyframes open-pillar {
+    from { flex-basis: 148px; box-shadow: 0 0 0 0 var(--accent), 0 0 0 rgb(0 0 0 / 0); transform: none; }
+  }
+
+  /* ---------- Main ---------- */
+  .main { display: grid; grid-template-columns: minmax(0, 45fr) minmax(0, 55fr); gap: var(--s5); padding: 0 var(--s5) var(--s4); min-height: 0; }
+  .convo { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: var(--s3); min-height: 0; }
+  .msgs { overflow-y: auto; display: flex; flex-direction: column; gap: var(--s4); padding: var(--s2) var(--s1) var(--s2) 0; scrollbar-width: thin; }
+  .msg { max-width: 62ch; }
+  .msg .who { font-size: var(--t-caption); font-weight: 700; color: var(--text-2); margin-bottom: 4px; letter-spacing: 0.02em; }
+  .msg p { margin: 0; }
+  .msg--past p { color: var(--text-2); }
+  .msg--student { align-self: flex-end; background: var(--surface-1); padding: var(--s3) var(--s4); border-radius: 18px 18px 4px 18px; }
+  .msg--now { padding-top: var(--s2); }
+  .msg--now p { font-size: var(--t-lead); line-height: 1.45; }
+  .frac { font-variant-numeric: diagonal-fractions; font-weight: 700; color: var(--accent); }
+
+  /* answer + help, docked */
+  .dock { display: grid; gap: var(--s3); background: var(--surface-1); border-radius: var(--r-tile); padding: var(--s3); }
+  .tf { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); }
+  .tf button { min-height: 56px; border-radius: var(--r-control); border: 0; background: var(--surface-2);
+    font: 800 26px/1 var(--display); letter-spacing: 0.02em; transition: transform 0.25s var(--ease-out), box-shadow 0.25s var(--ease-out); }
+  .tf button[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--accent); background: var(--surface-3); transform: translateY(-2px); }
+  .why { display: grid; grid-template-columns: 1fr auto auto; gap: var(--s2); align-items: stretch; }
+  .why[hidden] { display: none; }
+  .why textarea { resize: none; min-height: 52px; border-radius: var(--r-control); border: 2px solid var(--line);
+    background: var(--ground); color: var(--text); font: var(--t-body)/1.4 var(--ui); padding: var(--s3); }
+  .why textarea::placeholder { color: var(--text-3); }
+  .why textarea:focus { outline: none; border-color: var(--accent); }
+  .mic, .send { width: 52px; border-radius: var(--r-control); border: 0; display: grid; place-items: center; }
+  .mic { background: var(--surface-2); }
+  .send { background: var(--accent); color: var(--on-accent); }
+  .send:hover { background: var(--accent-press); }
+  .send:disabled { background: var(--surface-3); color: var(--text-3); cursor: not-allowed; }
+  .help { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s2); }
+  .help button { min-height: 60px; display: grid; justify-items: center; align-content: center; gap: 4px; padding: var(--s2) var(--s1);
+    border-radius: var(--r-control); border: 0; background: transparent; color: var(--text); font-size: var(--t-caption); font-weight: 600; line-height: 1.15; text-align: center; }
+  .help button:hover { background: var(--surface-2); }
+  .help svg { width: 22px; height: 22px; color: var(--text-2); }
+
+  /* whiteboard */
+  .board { background: var(--surface-1); border-radius: var(--r-tile); padding: var(--s4); display: flex; flex-direction: column; gap: var(--s3); min-height: 0; overflow-y: auto; }
+  .board-head { display: flex; justify-content: space-between; align-items: center; gap: var(--s2); }
+  .board-head h2 { font: 700 var(--t-row)/1 var(--display); margin: 0; }
+  .board-head button { background: transparent; border: 0; color: var(--text-2); min-height: var(--tap); display: inline-flex; align-items: center; gap: 6px; font-size: var(--t-caption); }
+  .board-peek { font: 600 var(--t-caption)/1 var(--ui); color: var(--text-2); }
+  .board-toggle, .board-peek { display: none !important; }
+  .board-body { display: grid; gap: var(--s3); }
+  .page { margin: 0; border-radius: 10px; overflow: hidden; background: #f7f3ea; position: relative; }
+  .page svg { display: block; width: 100%; height: auto; }
+  .page figcaption { position: absolute; left: var(--s2); bottom: var(--s2); background: rgb(13 16 32 / 0.85); color: var(--text); font-size: var(--t-caption); padding: 4px 10px; border-radius: 999px; }
+  .compare { display: grid; grid-template-columns: 1fr auto 1fr; gap: var(--s3); align-items: center; }
+  .compare figure { margin: 0; display: grid; gap: 6px; justify-items: center; }
+  .compare figcaption { font: 800 26px/1 var(--display); }
+  .compare .eq { font: 800 34px/1 var(--display); color: var(--text-2); }
+  .synthetic { font-size: var(--t-caption); color: var(--text-2); margin: 0; }
+
+  /* ---------- Phone ---------- */
+  @media (max-width: 767px) {
+    .app { grid-template-rows: auto auto auto minmax(0, 1fr) auto; }
+    .main, .convo { display: contents; }
+    .bar { order: 1; padding: var(--s1) var(--s3); gap: var(--s2); }
+    .pillars { order: 2; padding-top: var(--s2); }
+    .board { order: 3; margin: 0 var(--s4) var(--s2); padding: var(--s1) var(--s3); overflow: visible; }
+    .msgs { order: 4; padding: var(--s2) var(--s4); }
+    .dock { order: 5; border-radius: var(--r-tile) var(--r-tile) 0 0; padding: var(--s3) var(--s4) calc(var(--s2) + env(safe-area-inset-bottom)); gap: var(--s2); box-shadow: 0 -12px 24px rgb(0 0 0 / 0.4); }
+    .cover { width: 32px; border-radius: 6px; }
+    .bar h1 { font-size: 24px; }
+    .meta .subj { display: none; }
+    .timer-head { display: none; }
+    /* strip: current tile open, the others as numbered stubs */
+    .pillars .row-head { display: none; }
+    .pillars .rail { padding: var(--s2) var(--s4); gap: var(--s2); }
+    .tile { flex: 0 0 48px; min-height: 64px; padding: var(--s2); align-items: center; justify-content: center; }
+    .tile .t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .tile .badge { top: -6px; right: -6px; width: 20px; height: 20px; }
+    .tile .n { font-size: 26px; }
+    .tile--now { flex: 1 0 200px; align-items: stretch; justify-content: space-between; transform: none; }
+    .tile--now .t { position: static; width: auto; height: auto; clip: auto; white-space: normal; font-size: var(--t-secondary); }
+    .tile--now .head { flex-direction: row; align-items: baseline; gap: var(--s2); }
+    .tile--now .n { font-size: 22px; }
+    .tile--now .step { display: none; }
+    @keyframes open-pillar { from { flex-basis: 48px; box-shadow: 0 0 0 0 var(--accent); } }
+    .board[data-collapsed="true"] .board-body { display: none; }
+    .board-toggle { display: inline-flex !important; }
+    .board[data-collapsed="true"] .board-peek { display: inline !important; }
+    .board[data-collapsed="true"] .board-zoom { display: none; }
+    .board-head h2 { font-size: 20px; }
+    .msg--now p { font-size: var(--t-body); }
+    .page svg { max-height: 160px; }
+    .compare, .synthetic { display: none; }
+    .tf button { min-height: 52px; font-size: 24px; }
+    .help button { min-height: 56px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .tile--now { animation: none; transform: none; } }
+</style>
+</head>
+<body>
+<!--
+THESIS: The lesson is a title on the student's own shelf: the topic cover names the class, the pillars are a row where only the current tile lifts and opens. Refuses the generic AI chat column and the grey school-platform frame.
+OWN-WORLD: Deep navy ground, 2:3 poster covers lettered on the art, one amber focus ring, out-of-focus tiles recede by surface (never by text opacity); condensed display titles in sentence case over system UI text; subject color lives only in cover art.
+STORY: The child sees their topic drawn with their own interest, sees which pillar is next, reads the whole current question, answers in the docked control, and can always ask for help or hear it again.
+FIRST VIEWPORT: Compact topic bar (cover, title, interest chip); pillar row with the current tile open; conversation scrolled to the current question; whiteboard right (tablet) or collapsed above (phone); answer and four help buttons docked at the bottom.
+FORM: Streaming catalog wall (dealt challenger, chosen by the user over the assigned "learning route"); seed key 5ac53541.
+FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
+-->
+<div class="app">
+
+  <header class="bar">
+    <button class="back" aria-label="Volver a Matemáticas">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <div class="cover" aria-hidden="true"><svg viewBox="0 0 120 180"><use href="covers.svg#cv-fracciones"/></svg></div>
+    <div class="bar-text">
+      <h1>Fracciones</h1>
+      <div class="meta">
+        <span class="chip chip--interest">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 5h-5L8 10z"/></svg>
+          con fútbol
+        </span>
+        <span class="subj">Matemáticas · 4.º grado</span>
+      </div>
+    </div>
+  </header>
+
+  <section class="pillars" aria-labelledby="pillars-title">
+    <div class="row-head">
+      <h2 id="pillars-title">Pilares de este tema</h2>
+      <span>1 de 4 comprendido<span class="timer-head"> · 6 de 15 min</span></span>
+    </div>
+    <ol class="rail">
+      <li class="tile tile--done">
+        <span class="badge" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span>
+        <span class="n">1</span>
+        <span class="t">Qué es una fracción <span class="sr">(comprendido)</span></span>
+      </li>
+      <li class="tile tile--now" aria-current="step">
+        <span class="head"><span class="n">2</span> <span class="t">Fracciones equivalentes</span></span>
+        <span class="step">Ahora: explícame con tus palabras</span>
+        <span class="steps" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span>
+      </li>
+      <li class="tile"><span class="n">3</span><span class="t">Comparar fracciones</span></li>
+      <li class="tile"><span class="n">4</span><span class="t">Sumar con igual denominador</span></li>
+    </ol>
+  </section>
+
+  <main class="main">
+    <section class="convo" aria-label="Conversación">
+      <div class="msgs" aria-live="polite">
+        <div class="msg msg--past">
+          <div class="who">TutorIA</div>
+          <p>Mira la página 45 de tu libro: la pelota partida en 2 y la partida en 4. ¿Cuánto pintaron en cada una?</p>
+        </div>
+        <div class="msg msg--student msg--past">
+          <p>En una la mitad y en la otra 2 pedazos</p>
+        </div>
+        <div class="msg msg--now" id="now">
+          <div class="who">TutorIA</div>
+          <p>¡Bien visto, Sofía! Ahora piensa en el partido del sábado: tu equipo tuvo la pelota <span class="frac">1/2</span> del tiempo, y tu amigo dice que fue <span class="frac">2/4</span>. ¿Es lo mismo?</p>
+        </div>
+      </div>
+
+      <form class="dock" aria-label="Tu respuesta" onsubmit="return false">
+        <div class="tf" role="group" aria-label="¿Es lo mismo?">
+          <button type="button" aria-pressed="false">Sí</button>
+          <button type="button" aria-pressed="false">No</button>
+        </div>
+        <div class="why" hidden>
+          <label class="sr" for="why">¿Por qué?</label>
+          <textarea id="why" rows="1" placeholder="Porque…"></textarea>
+          <button type="button" class="mic" aria-label="Dictar la respuesta">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+          </button>
+          <button type="submit" class="send" aria-label="Enviar respuesta" disabled>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+        <div class="help" role="group" aria-label="Ayuda">
+          <button type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/></svg>No entendí</button>
+          <button type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z"/></svg>Dame una pista</button>
+          <button type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4"/></svg>Otro ejemplo</button>
+          <button type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg>Repetir en voz alta</button>
+        </div>
+      </form>
+    </section>
+
+    <aside class="board" aria-labelledby="board-title" data-collapsed="true">
+      <div class="board-head">
+        <h2 id="board-title">Pizarra <span class="board-peek">· Tu libro, pág. 45</span></h2>
+        <button type="button" class="board-toggle" aria-expanded="false" aria-controls="board-body">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          <span>Ver</span>
+        </button>
+        <button type="button" class="board-zoom" aria-label="Ampliar la página del libro">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M11 8v6M8 11h6"/></svg>
+          Ampliar
+        </button>
+      </div>
+      <div class="board-body" id="board-body">
+        <figure class="page">
+          <!-- Synthetic stand-in for the student's photographed book page -->
+          <svg viewBox="0 0 400 260" role="img" aria-label="Página 45 del libro: dos círculos, uno partido en 2 y otro en 4, con la mitad pintada">
+            <rect width="400" height="260" fill="#f7f3ea"/>
+            <text x="24" y="38" font-family="Georgia, serif" font-size="20" font-weight="700" fill="#2a2a2a">Fracciones equivalentes</text>
+            <path d="M24 50h352" stroke="#c9c1ae"/>
+            <g transform="translate(110 140)"><circle r="56" fill="#fff" stroke="#2a2a2a" stroke-width="2.5"/><path d="M0 -56A56 56 0 0 1 0 56Z" fill="#7cc4f2"/><path d="M0 -56V56" stroke="#2a2a2a" stroke-width="2.5"/></g>
+            <g transform="translate(290 140)"><circle r="56" fill="#fff" stroke="#2a2a2a" stroke-width="2.5"/><path d="M0 0V-56A56 56 0 0 1 56 0ZM0 0H56A56 56 0 0 1 0 56Z" fill="#7cc4f2"/><path d="M0 -56V56M-56 0H56" stroke="#2a2a2a" stroke-width="2.5"/></g>
+            <text x="110" y="226" text-anchor="middle" font-family="Georgia, serif" font-size="18" fill="#2a2a2a">1/2</text>
+            <text x="290" y="226" text-anchor="middle" font-family="Georgia, serif" font-size="18" fill="#2a2a2a">2/4</text>
+            <text x="376" y="248" text-anchor="end" font-family="Georgia, serif" font-size="13" fill="#6b6455">45</text>
+          </svg>
+          <figcaption>Tu libro · pág. 45</figcaption>
+        </figure>
+        <div class="compare" aria-label="Comparación: un medio y dos cuartos">
+          <figure><svg width="72" height="72" viewBox="-40 -40 80 80" aria-hidden="true"><circle r="34" fill="none" stroke="#a9b0c8" stroke-width="3"/><path d="M0 -34A34 34 0 0 1 0 34Z" fill="#ffb21e"/><path d="M0 -34V34" stroke="#0d1020" stroke-width="3"/></svg><figcaption>1/2</figcaption></figure>
+          <span class="eq" aria-hidden="true">?</span>
+          <figure><svg width="72" height="72" viewBox="-40 -40 80 80" aria-hidden="true"><circle r="34" fill="none" stroke="#a9b0c8" stroke-width="3"/><path d="M0 0V-34A34 34 0 0 1 34 0ZM0 0H34A34 34 0 0 1 0 34Z" fill="#ffb21e"/><path d="M0 -34V34M-34 0H34" stroke="#0d1020" stroke-width="3"/></svg><figcaption>2/4</figcaption></figure>
+        </div>
+        <p class="synthetic">Maqueta: la página del libro es una ilustración de ejemplo; en la app será la foto real del estudiante.</p>
+      </div>
+    </aside>
+  </main>
+</div>
+<script>
+  // Mock-only interactions.
+  const tf = document.querySelectorAll('.tf button');
+  const whyRow = document.querySelector('.why');
+  const why = document.getElementById('why');
+  const send = document.querySelector('.send');
+  tf.forEach(b => b.addEventListener('click', () => {
+    tf.forEach(o => o.setAttribute('aria-pressed', String(o === b)));
+    whyRow.hidden = false;            // FE-ANS-02: "¿Por qué?" appears after choosing
+    why.focus();
+    sync();
+  }));
+  why.addEventListener('input', sync);
+  function sync() {
+    const picked = [...tf].some(b => b.getAttribute('aria-pressed') === 'true');
+    send.disabled = !(picked && why.value.trim().length > 0);
+  }
+  const board = document.querySelector('.board');
+  const toggle = document.querySelector('.board-toggle');
+  toggle.addEventListener('click', () => {
+    const open = board.dataset.collapsed === 'true';
+    board.dataset.collapsed = String(!open);
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.querySelector('span').textContent = open ? 'Ocultar' : 'Ver';
+  });
+  // Anchor the conversation to the start of the current tutor message.
+  const msgs = document.querySelector('.msgs');
+  const now = document.getElementById('now');
+  requestAnimationFrame(() => { msgs.scrollTop = now.offsetTop - msgs.offsetTop - 8; });
+</script>
+</body>
+</html>
