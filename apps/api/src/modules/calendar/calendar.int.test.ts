@@ -8,13 +8,13 @@ import {
   SchoolEventList,
   SchoolTerm,
   SchoolTermList,
+  UploadTicket,
   type Student,
 } from '@tutoria/contracts';
 import { sql } from 'kysely';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { runCalendarSync, runCalendarSyncDue } from '../../jobs/calendar-sync.ts';
 import { InMemoryJobQueue } from '../../lib/jobs.ts';
-import { InMemoryUploads } from '../../lib/uploads.ts';
 import {
   createStudent,
   onboardFamily,
@@ -55,7 +55,6 @@ function ics(events: { uid: string; start: string; summary: string }[]): string 
 describe.skipIf(!TEST_DATABASE_URL)('M2 calendar [BE-CAL-01..04]', () => {
   let h: Harness;
   let jobs: InMemoryJobQueue;
-  let uploads: InMemoryUploads;
   let famA: OnboardedFamily;
   let famB: OnboardedFamily;
   let sofia: Student;
@@ -64,8 +63,7 @@ describe.skipIf(!TEST_DATABASE_URL)('M2 calendar [BE-CAL-01..04]', () => {
 
   beforeAll(async () => {
     jobs = new InMemoryJobQueue();
-    uploads = new InMemoryUploads();
-    h = await createHarness({ deps: { jobs, uploads } });
+    h = await createHarness({ deps: { jobs } });
     await sql`insert into subjects (code, name_es, name_en) values
       ('math', 'Matemáticas', 'Math'), ('science', 'Ciencias', 'Science')
       on conflict (code) do nothing`.execute(h.db);
@@ -314,13 +312,27 @@ describe.skipIf(!TEST_DATABASE_URL)('M2 calendar [BE-CAL-01..04]', () => {
       expect(r).toMatchObject({ created: 1, updated: 3 });
     });
 
-    it('BE-CAL-04 imports from an upload id; unknown uploads are rejected', async () => {
-      const uploadId = '7e1b6a52-0f7d-4f4e-9a55-2d1f0b7f3c11';
-      uploads.put(
-        famA.familyId,
-        uploadId,
-        ics([{ uid: 'u1@x', start: '20270405T140000Z', summary: 'Examen de Matemáticas' }]),
-      );
+    it('BE-CAL-04 BE-ING-01 imports from an upload id; unknown uploads are rejected', async () => {
+      // The file goes through POST /v1/uploads (purpose calendar_import) like any upload.
+      const file = ics([
+        { uid: 'u1@x', start: '20270405T140000Z', summary: 'Examen de Matemáticas' },
+      ]);
+      const ticket = await h.request('POST', '/v1/uploads', {
+        token: famA.token,
+        body: {
+          purpose: 'calendar_import',
+          contentType: 'text/calendar',
+          sizeBytes: Buffer.byteLength(file),
+        },
+      });
+      expect(ticket.status).toBe(201);
+      const { uploadId } = UploadTicket.parse(ticket.body);
+      const notYet = await h.request('POST', '/v1/calendar-imports', {
+        token: famA.token,
+        body: { format: 'ics', uploadId },
+      });
+      expect(notYet.status).toBe(400);
+      h.storage.put(`imports/${famA.familyId}/${uploadId}.ics`, file, 'text/calendar');
       const ok = await h.request('POST', '/v1/calendar-imports', {
         token: famA.token,
         body: { format: 'ics', uploadId },

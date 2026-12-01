@@ -11,7 +11,7 @@ import { localDateOf } from '@tutoria/engine';
 import { sql } from 'kysely';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { runPlanGenerate, runPlanNightly } from '../../jobs/plan-generate.ts';
-import { RecordingJobQueue } from '../../lib/jobs.ts';
+import { InMemoryJobQueue } from '../../lib/jobs.ts';
 import {
   createStudent,
   onboardFamily,
@@ -38,7 +38,7 @@ const localMinutes = (iso: string) => {
 
 describe.skipIf(!TEST_DATABASE_URL)('M8 planner [BE-PLN-01..06]', () => {
   let h: Harness;
-  let jobs: RecordingJobQueue;
+  let jobs: InMemoryJobQueue;
   let famA: OnboardedFamily;
   let famB: OnboardedFamily;
   let sofia: Student;
@@ -48,7 +48,7 @@ describe.skipIf(!TEST_DATABASE_URL)('M8 planner [BE-PLN-01..06]', () => {
   let planId: string;
 
   beforeAll(async () => {
-    jobs = new RecordingJobQueue();
+    jobs = new InMemoryJobQueue();
     h = await createHarness({ deps: { jobs } });
     h.clock.now = MONDAY_NOON_UTC;
     await sql`insert into subjects (code, name_es, name_en) values ('math', 'Matemáticas', 'Math')
