@@ -397,6 +397,19 @@ export interface Notifications {
   type: string;
 }
 
+export interface PinAttempts {
+  device_id: string;
+  failed_count: Generated<number>;
+  family_id: string;
+  id: Generated<string>;
+  locked_until: Timestamp | null;
+  profile_id: Generated<string | null>;
+  student_id: Generated<string | null>;
+  subject_id: string;
+  subject_kind: string;
+  updated_at: Generated<Timestamp>;
+}
+
 export interface ProcessedEmails {
   category: string;
   connection_id: string;
@@ -422,6 +435,7 @@ export interface Profiles {
   id: Generated<string>;
   is_family_owner: Generated<boolean>;
   locale: Generated<string>;
+  pin_hash: string | null;
   role: AppRole;
   updated_at: Generated<Timestamp>;
 }
@@ -708,6 +722,7 @@ export interface DB {
   misconceptions: Misconceptions;
   notification_preferences: NotificationPreferences;
   notifications: Notifications;
+  pin_attempts: PinAttempts;
   processed_emails: ProcessedEmails;
   profiles: Profiles;
   push_tokens: PushTokens;
