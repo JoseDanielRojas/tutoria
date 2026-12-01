@@ -499,6 +499,32 @@ select pg_temp.expect_denied($$
 select pg_temp.assert((select count(score) + count(*) from answers) > 0,
                       'guardian A reads answers including grading columns');
 
+-- DB-16 PIN hashes are server-only: guardians read has_pin, never pin_hash (own, other
+-- adults' or their children's), and cannot write it.
+select pg_temp.assert((select count(*) from profiles where has_pin is not null) > 0
+                      and (select count(*) from students where has_pin is not null) = 2,
+                      'guardian A reads has_pin on profiles and students [DB-16]');
+select pg_temp.expect_denied($$ select pin_hash from profiles $$,
+  'guardian A read profiles.pin_hash [DB-16]');
+select pg_temp.expect_denied($$ select * from profiles $$,
+  'guardian A read profiles with select * (includes pin_hash) [DB-16]');
+select pg_temp.expect_denied($$ select count(*) from profiles where pin_hash is not null $$,
+  'guardian A filtered on profiles.pin_hash [DB-16]');
+select pg_temp.expect_denied($$ select pin_hash from students $$,
+  'guardian A read students.pin_hash [DB-16]');
+select pg_temp.expect_denied($$ select * from students $$,
+  'guardian A read students with select * (includes pin_hash) [DB-16]');
+select pg_temp.expect_denied($$
+  update profiles set pin_hash = 'x' where auth_user_id = '00000000-0000-0000-0000-0000000000a1' $$,
+  'guardian A wrote profiles.pin_hash [DB-16]');
+select pg_temp.expect_denied($$
+  update students set pin_hash = 'x' where id = '5a100000-0000-0000-0000-000000000000' $$,
+  'guardian A wrote students.pin_hash [DB-16]');
+select pg_temp.expect_denied($$
+  insert into students (family_id, display_name, birth_date, grade, level, pin_hash)
+  values ('0000000a-0000-0000-0000-000000000000', 'X', '2016-01-01', 4, 'primary', 'x') $$,
+  'guardian A inserted a student with a pin_hash [DB-16]');
+
 -- BE-AUTH-01 onboarding (guardian_self_insert): a guardian may insert only its own
 -- guardian profile, in the family of its claims.
 select pg_temp.expect_denied($$
@@ -548,6 +574,12 @@ select pg_temp.expect_denied($$
   insert into profiles (auth_user_id, family_id, role, display_name, email)
   values ('00000000-0000-0000-0000-0000000000a1', '0000000a-0000-0000-0000-000000000000', 'guardian', 'X', 'x@example.com') $$,
   'student inserted a guardian profile [BE-AUTH-01]');
+select pg_temp.expect_denied($$ select pin_hash from students $$,
+  'student read her own students.pin_hash [DB-16]');
+select pg_temp.expect_denied($$ select * from students $$,
+  'student read students with select * (includes pin_hash) [DB-16]');
+select pg_temp.assert((select count(*) from students where has_pin is not null) = 1,
+                      'student reads her own has_pin [DB-16]');
 
 -- Student write tables: her own activity is accepted...
 insert into materials (id, family_id, student_id, topic_id, kind, uploaded_by_role)
@@ -735,6 +767,13 @@ update answers set score = 1, is_correct = true, feedback = 'Bien', graded_at = 
 where id = pg_temp.id('42', 'a1');
 select pg_temp.assert((select count(llm_content) from session_messages where id = pg_temp.id('31', 'a1')) = 1,
                       'service role reads llm_content');
+-- DB-16 the service role (modules/auth/privileged) reads and writes the PIN hashes.
+update students set pin_hash = 'argon2-fixture' where id = '5a100000-0000-0000-0000-000000000000';
+select pg_temp.assert((select count(pin_hash) from students where id = '5a100000-0000-0000-0000-000000000000') = 1
+                      and (select has_pin from students where id = '5a100000-0000-0000-0000-000000000000'),
+                      'service role reads students.pin_hash and has_pin follows it [DB-16]');
+select pg_temp.assert((select count(*) from profiles where pin_hash is null) > 0,
+                      'service role reads profiles.pin_hash [DB-16]');
 reset role;
 
 -- DB-13 DB-14 deleting a student or a device removes its lockout and token rows (real deletion)

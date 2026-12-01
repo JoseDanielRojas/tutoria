@@ -1,6 +1,5 @@
 import type { GuardianMe, MeResponse, SetupStatus, StudentMe } from '@tutoria/contracts';
 import { withUserContext } from '@tutoria/db';
-import { sql } from 'kysely';
 import type { ApiDeps } from '../../deps.ts';
 import type { AuthContext, GuardianAuth, StudentAuth } from '../../lib/auth/context.ts';
 import { AppError } from '../../lib/errors.ts';
@@ -64,14 +63,7 @@ export async function guardianMeTx(
 ): Promise<GuardianMe> {
   const profile = await tx
     .selectFrom('profiles')
-    .select([
-      'id',
-      'display_name',
-      'email',
-      'locale',
-      'is_family_owner',
-      sql<boolean>`pin_hash is not null`.as('has_pin'),
-    ])
+    .select(['id', 'display_name', 'email', 'locale', 'is_family_owner', 'has_pin'])
     .where('id', '=', auth.profileId)
     .executeTakeFirst();
   const family = await tx

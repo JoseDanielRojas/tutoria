@@ -25,10 +25,10 @@ export async function pairDevice(
   const result = await withUserContext(api.db, auth.claims, async (tx) => {
     const profile = await tx
       .selectFrom('profiles')
-      .select('pin_hash')
+      .select('has_pin')
       .where('id', '=', auth.profileId)
       .executeTakeFirst();
-    if (!profile?.pin_hash) {
+    if (!profile?.has_pin) {
       throw new AppError('CONFLICT', undefined, 'Guardian PIN not set', {
         reason: 'guardian_pin_missing',
       });
