@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import type { ApiDeps } from './deps.ts';
 import type { AppEnv } from './lib/hono-env.ts';
+import { assessmentRoutes } from './modules/assessments/routes.ts';
 import { consentRoutes } from './modules/consents/routes.ts';
 import { curriculumRoutes } from './modules/curriculum/routes.ts';
 import { deviceRoutes } from './modules/devices/routes.ts';
@@ -30,5 +31,6 @@ export function v1Routes(api: ApiDeps): Hono<AppEnv> {
   v1.route('/', materialRoutes(api));
   v1.route('/', curriculumRoutes(api));
   v1.route('/', tutoringRoutes(api));
+  v1.route('/', assessmentRoutes(api));
   return v1;
 }

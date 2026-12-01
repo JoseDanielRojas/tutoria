@@ -49,8 +49,9 @@ export type ConsentRequiredDetails = z.infer<typeof ConsentRequiredDetails>;
 
 /**
  * `details` of a `CONFLICT` error when a precondition is missing (BE-AUTH-04) or a tutoring
- * session cannot take the request (§6): it is not active, another turn is still running, a
- * `clientTurnId` was reused with another input, or the topic has no learning objectives.
+ * session or assessment cannot take the request (§6, BE-GRD-05): it is not active, another turn
+ * is still running, a `clientTurnId` was reused with another input, the topic (or the exam's
+ * topics) has no learning objectives, or the assessment is closed.
  */
 export const ConflictDetails = z.object({
   reason: z.enum([
@@ -61,6 +62,12 @@ export const ConflictDetails = z.object({
     'turn_in_progress',
     'client_turn_id_reused',
     'topic_without_objectives',
+    /** The assessment was already submitted (BE-GRD-05). */
+    'assessment_closed',
+    /** A practice question was already answered with another answer (BE-GRD-05). */
+    'already_answered',
+    /** The mock exam's timer ran out (BE-GRD-05). */
+    'time_expired',
   ]),
 });
 export type ConflictDetails = z.infer<typeof ConflictDetails>;

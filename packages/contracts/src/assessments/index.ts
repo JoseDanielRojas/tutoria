@@ -7,21 +7,7 @@
 // cannot reach the app.
 import { z } from 'zod';
 import { Id, IsoDateTime } from '../m1/common.ts';
-
-/** DB `question_type`. */
-export const QuestionType = z.enum([
-  'single_choice',
-  'multiple_choice',
-  'true_false_justify',
-  'short_answer',
-  'open_answer',
-  'fill_blanks',
-  'ordering',
-  'matching',
-  'math_procedure',
-  'photo_answer',
-]);
-export type QuestionType = z.infer<typeof QuestionType>;
+import { QuestionType } from '../tutoring/ui-components.ts';
 
 /** DB `assessment_mode`: practice (feedback per question) or mock exam (results at submit). */
 export const AssessmentMode = z.enum(['practice', 'mock_exam']);

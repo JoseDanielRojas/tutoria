@@ -4,3 +4,5 @@ export { SUPPORTED_LOCALES, DEFAULT_LOCALE } from './locales.ts';
 export type { Locale } from './locales.ts';
 export { translate, resolveLocale } from './messages.ts';
 export type { MessageKey } from './messages.ts';
+export { achievementNotificationText } from './achievements.ts';
+export type { AchievementKind } from './achievements.ts';

@@ -3,6 +3,7 @@
 import { z } from 'zod';
 import { MasteryStatus } from '../assessments/index.ts';
 import { Id, IsoDate, IsoDateTime } from '../m1/common.ts';
+import { SessionStatus } from '../tutoring/turns.ts';
 
 /** Coverage per subject (DB-22 `subject_coverage`). */
 export const SubjectProgress = z.object({
@@ -127,9 +128,6 @@ export const AlertsResponse = z.object({
   ),
 });
 export type AlertsResponse = z.infer<typeof AlertsResponse>;
-
-/** DB `session_status`. */
-export const SessionStatus = z.enum(['active', 'paused', 'completed', 'abandoned']);
 
 /** `GET /v1/students/:id/conversations?limit&before` (guardian, audit logged, BE-SAF-05). */
 export const ConversationListQuery = z
