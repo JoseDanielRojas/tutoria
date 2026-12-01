@@ -6,7 +6,7 @@
 
 ## 1. Before writing code
 
-1. Read, in this order: `CLAUDE.md` (root) → `specs/frontend.md` → the feature spec (`specs/features/Mxx-.../spec.md`, `design.md`, `tasks.md`) → the schemas you will use in `packages/contracts`.
+1. Read, in this order: `CLAUDE.md` (root) → `specs/frontend.md` → `DESIGN.md` (visual system and its named rules; `PRODUCT.md` for product context) → the feature spec (`specs/features/Mxx-.../spec.md`, `design.md`, `tasks.md`) → the schemas you will use in `packages/contracts`.
 2. **No spec, no screen.** If the screen, flow or state you are asked for is not in a spec, stop and propose the spec change first.
 3. Cite requirement IDs (`FE-SES-07`, `M5-R04`…) in the commit, the PR description and test names: `it('FE-SES-07 reuses clientTurnId on retry', …)`.
 4. One task from `tasks.md` per PR; tick it in the same PR.
@@ -46,7 +46,9 @@ src/
 ```
 
 - Routes (`app/`) are thin: they compose components and call hooks from `features/`. No `fetch` and no business logic in a route.
-- `*.native.tsx` / `*.web.tsx` files live **only** in `src/platform/` (FE-X-09). Everything else is the same code on every platform.
+- Device capabilities (`camera`, `speech`, `secure-store`) are split as `*.native.tsx` / `*.web.tsx` **only** in `src/platform/` (FE-X-09).
+- The platform is **adaptive** (`PRODUCT.md`): the TutorIA identity is the same everywhere, but navigation chrome, controls, gestures and type follow each OS (iOS HIG, Material 3, web). When a component must differ per OS, use `Component.ios.tsx` / `Component.android.tsx` / `Component.web.tsx` next to a shared `Component.shared.tsx` (logic and props); never branch with scattered `Platform.OS` checks inside one component.
+- Minimum tap target: 44 pt on iOS, 48 dp on Android. Honor system Back, edge-swipe back, Reduce Motion and Dynamic Type / font scale.
 - Named exports, no `default` (except where Expo Router or Next.js require it for routes and pages).
 
 ## 5. Data and network
