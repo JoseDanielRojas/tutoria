@@ -43,7 +43,7 @@ describe.skipIf(!TEST_DATABASE_URL)('BE-AUTH-02 / BE-AUTH-03 students', () => {
         grade: 4,
         level: 'primary',
         avatar: 'avatar-03',
-        interests: ['fútbol'],
+        interests: ['soccer'],
         preferences: { moreVisual: true },
         primaryLanguage: 'es',
         weeklyGoalMinutes: 120,
@@ -108,6 +108,11 @@ describe.skipIf(!TEST_DATABASE_URL)('BE-AUTH-02 / BE-AUTH-03 students', () => {
       { consents: [{ type: 'minor_profile', version: '0.1', granted: true }] },
     ],
     ['extra field', { surname: 'Rojas' }],
+    ['no interests', { interests: [] }],
+    ['interest not in INTEREST_IDS', { interests: ['fútbol'] }],
+    ['more than 3 interests', { interests: ['soccer', 'space', 'art', 'dance'] }],
+    ['duplicate interests', { interests: ['soccer', 'soccer'] }],
+    ['interestOther over 40 chars', { interestOther: 'x'.repeat(41) }],
   ])('BE-AUTH-02 rejects %s with VALIDATION', async (_name, overrides) => {
     const res = await h.request('POST', '/v1/students', {
       token: famA.token,
@@ -115,6 +120,33 @@ describe.skipIf(!TEST_DATABASE_URL)('BE-AUTH-02 / BE-AUTH-03 students', () => {
     });
     expect(res.status).toBe(400);
     expect(res.body).toMatchObject({ error: { code: 'VALIDATION' } });
+  });
+
+  it('BE-AUTH-02 M01-R05 DB-18 stores interests and interestOther; PATCH replaces and clears', async () => {
+    const s = await createStudent(h, famA.token, {
+      displayName: 'Ana',
+      interests: ['dinosaurs', 'space'],
+      interestOther: ' volcanes ',
+    });
+    expect(s).toMatchObject({ interests: ['dinosaurs', 'space'], interestOther: 'volcanes' });
+    const patched = await h.request('PATCH', `/v1/students/${s.id}`, {
+      token: famA.token,
+      body: { interests: ['music'], interestOther: null },
+    });
+    expect(patched.status).toBe(200);
+    expect(Student.parse(patched.body)).toMatchObject({
+      interests: ['music'],
+      interestOther: null,
+    });
+    // The DB check rejects unknown ids and more than 3 even without the API (DB-18).
+    for (const interests of [['fútbol'], ['soccer', 'space', 'art', 'dance']]) {
+      await expect(
+        h.db.updateTable('students').set({ interests }).where('id', '=', s.id).execute(),
+      ).rejects.toThrow(/students_interests_known/);
+    }
+    await expect(
+      h.db.updateTable('students').set({ interest_other: '' }).where('id', '=', s.id).execute(),
+    ).rejects.toThrow(/students_interest_other_length/);
   });
 
   it('DB-01 family isolation: lists, reads and writes only own students', async () => {

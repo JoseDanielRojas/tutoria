@@ -107,6 +107,16 @@ describe.skipIf(!TEST_DATABASE_URL)('BE-GRD-01..07 assessments', () => {
     expect(h.logs.join('\n')).not.toContain('RESPUESTA_SECRETA');
   });
 
+  it('BE-GRD-05 M01-R05 question generation gets interest labels, not ids', async () => {
+    const t = await topic(1);
+    const before = h.ai.requests.length;
+    const res = await create({ topicId: t.topicId, mode: 'practice' });
+    expect(res.status).toBe(201);
+    const sent = JSON.stringify(h.ai.requests.slice(before).map((r) => r.messages));
+    expect(sent).toContain('Fútbol');
+    expect(sent).not.toContain('soccer');
+  });
+
   it('BE-GRD-05 practice returns feedback per answer and updates mastery (BE-GRD-04)', async () => {
     const t = await topic(1);
     const a = Assessment.parse((await create({ topicId: t.topicId, mode: 'practice' })).body);

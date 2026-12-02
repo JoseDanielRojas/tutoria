@@ -131,7 +131,7 @@ describe.skipIf(!TEST_DATABASE_URL)('§6 tutoring sessions', () => {
     // Families cascade; the subject is global.
   });
 
-  it('BE-TUT-01..05 BE-ENG-10 BE-ENG-14 BE-ENG-15 a full pillar flow from diagnose to understood', async () => {
+  it('BE-TUT-01..05 BE-ENG-10 BE-ENG-14 BE-ENG-15 M01-R05 a full pillar flow from diagnose to understood', async () => {
     const s = await learner(['Sumar fracciones con igual denominador']);
     const opened = await openSession(s.token, s.studentId, s.topicId);
     expect(opened.status).toBe(201);
@@ -162,6 +162,10 @@ describe.skipIf(!TEST_DATABASE_URL)('§6 tutoring sessions', () => {
     );
     const t1 = await turn(s.token, sessionId, { kind: 'start' });
     expect(t1.status).toBe(200);
+    // M01-R05: the tutor context carries the interest label, not the id.
+    const tutorRequest = JSON.stringify(ai.callsOf('tutor')[0]);
+    expect(tutorRequest).toContain('Interests: Fútbol');
+    expect(tutorRequest).not.toContain('soccer');
     expect(t1.events[0]?.event).toBe('turn.accepted');
     expect(of(t1.events, 'pillar.updated')[0]?.data).toMatchObject({
       status: 'in_progress',

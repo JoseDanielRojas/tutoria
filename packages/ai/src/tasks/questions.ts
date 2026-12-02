@@ -4,6 +4,7 @@
 import { z } from 'zod';
 import type { AiClient } from '../claude/client.ts';
 import type { BudgetPolicy } from '../features.ts';
+import { promptSafeInterestOther } from '../interests.ts';
 import { loadPrompt, type SchoolLevel } from '../prompts.ts';
 import type { AskQuestionInput } from '../tools/tutor-tools.ts';
 import { AnswerKey, QuestionType } from '../tools/tutor-tools.ts';
@@ -50,6 +51,13 @@ export interface QuestionGenerationInput {
   topic: { title: string };
   objectives: Array<{ id: string; title: string; description?: string | null }>;
   slots: readonly QuestionSlotRequest[];
+  /**
+   * Interest labels for example themes (`interestLabels()` from the student's ids, M01-R05),
+   * never raw ids. Omitted or empty: no interests are sent.
+   */
+  interests?: readonly string[];
+  /** Guardian-typed extra interest: example wording only, cleaned before it is sent. */
+  interestOther?: string | null;
 }
 
 /** A validated question ready to store: `AskQuestionInput` plus where it goes. */
@@ -167,6 +175,7 @@ export async function generateAssessmentQuestions(
   input: QuestionGenerationInput,
 ): Promise<ValidQuestion[]> {
   if (input.slots.length === 0) return [];
+  const interestOther = promptSafeInterestOther(input.interestOther);
   const request = JSON.stringify({
     level: input.level,
     grade: input.grade,
@@ -178,6 +187,8 @@ export async function generateAssessmentQuestions(
       ...(o.description ? { description: o.description } : {}),
     })),
     slots: input.slots,
+    ...(input.interests && input.interests.length > 0 ? { studentInterests: input.interests } : {}),
+    ...(interestOther === null ? {} : { studentOtherInterest: interestOther }),
   });
   const { data } = await ai.callStructured(
     {

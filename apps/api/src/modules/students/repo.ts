@@ -1,4 +1,4 @@
-import { AvatarId, type Student, type StudentPreferences } from '@tutoria/contracts';
+import { AvatarId, InterestId, type Student, type StudentPreferences } from '@tutoria/contracts';
 import type { DB } from '@tutoria/db';
 import { sql, type Transaction } from 'kysely';
 
@@ -29,6 +29,7 @@ export async function listStudents(tx: Tx, id?: string): Promise<Student[]> {
       'school_name',
       'primary_language',
       'interests',
+      'interest_other',
       'preferences',
       'avatar',
       'weekly_goal_minutes',
@@ -53,7 +54,9 @@ export async function listStudents(tx: Tx, id?: string): Promise<Student[]> {
     schoolId: r.school_id,
     schoolName: r.school_name,
     primaryLanguage: r.primary_language,
-    interests: r.interests,
+    // DB-18 keeps only known ids; the filter is a guard, not a migration path.
+    interests: r.interests.flatMap((i) => InterestId.safeParse(i).data ?? []),
+    interestOther: r.interest_other,
     preferences: preferencesFrom(r.preferences),
     avatar: AvatarId.safeParse(r.avatar).data ?? null,
     weeklyGoalMinutes: r.weekly_goal_minutes,
