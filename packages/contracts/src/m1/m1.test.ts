@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { ErrorCode, PinIncorrectDetails, PinLockedDetails, RateLimitedDetails } from '../errors.ts';
 import {
   AVATAR_IDS,
+  INTEREST_IDS,
   ConsentList,
   ConsentRequest,
   CreateStudentRequest,
@@ -65,7 +66,8 @@ const student = {
   schoolId: null,
   schoolName: 'Escuela Los Ángeles',
   primaryLanguage: 'es',
-  interests: ['fútbol'],
+  interests: ['soccer'],
+  interestOther: null,
   preferences: { moreVisual: true },
   avatar: 'avatar-03',
   weeklyGoalMinutes: null,
@@ -127,11 +129,65 @@ describe('M1 contracts (FE task 0a, BE-AUTH-01..12)', () => {
       grade: 4,
       level: 'primary',
       avatar: 'avatar-07',
+      interests: ['space'],
       consents: [{ type: 'minor_profile', version: '1.0', granted: true }],
     };
     expect(CreateStudentRequest.safeParse(body).success).toBe(true);
     expect(CreateStudentRequest.safeParse({ ...body, avatar: 'photo.jpg' }).success).toBe(false);
     expect(CreateStudentRequest.safeParse({ ...body, nationalId: '1-234' }).success).toBe(false);
+  });
+
+  it('BE-AUTH-02 M01-R05 INTEREST_IDS has the 12 reviewed ids in order', () => {
+    expect(INTEREST_IDS).toEqual([
+      'soccer',
+      'animals',
+      'space',
+      'dinosaurs',
+      'music',
+      'art',
+      'video-games',
+      'cooking',
+      'nature',
+      'robots',
+      'dance',
+      'superheroes',
+    ]);
+  });
+
+  it('BE-AUTH-02 M01-R05 CreateStudentRequest takes 1-3 distinct interest ids and interestOther', () => {
+    const body = {
+      displayName: 'Sofía',
+      birthDate: '2016-03-01',
+      grade: 4,
+      level: 'primary',
+      avatar: 'avatar-07',
+      consents: [{ type: 'minor_profile', version: '1.0', granted: true }],
+    };
+    const ok = (v: object): boolean => CreateStudentRequest.safeParse({ ...body, ...v }).success;
+    expect(ok({ interests: ['soccer'] })).toBe(true);
+    expect(ok({ interests: ['soccer', 'space', 'video-games'] })).toBe(true);
+    expect(ok({})).toBe(false);
+    expect(ok({ interests: [] })).toBe(false);
+    expect(ok({ interests: ['soccer', 'space', 'art', 'dance'] })).toBe(false);
+    expect(ok({ interests: ['soccer', 'soccer'] })).toBe(false);
+    expect(ok({ interests: ['fútbol'] })).toBe(false);
+    const parsed = CreateStudentRequest.parse({
+      ...body,
+      interests: ['robots'],
+      interestOther: '  volcanes  ',
+    });
+    expect(parsed.interestOther).toBe('volcanes');
+    expect(ok({ interests: ['robots'], interestOther: '   ' })).toBe(false);
+    expect(ok({ interests: ['robots'], interestOther: 'x'.repeat(41) })).toBe(false);
+  });
+
+  it('BE-AUTH-02 M01-R05 UpdateStudentRequest applies the interest rules only when sent', () => {
+    expect(UpdateStudentRequest.safeParse({ grade: 5 }).success).toBe(true);
+    expect(UpdateStudentRequest.safeParse({ interests: ['music'] }).success).toBe(true);
+    expect(UpdateStudentRequest.safeParse({ interests: [] }).success).toBe(false);
+    expect(UpdateStudentRequest.safeParse({ interests: ['art', 'art'] }).success).toBe(false);
+    expect(UpdateStudentRequest.safeParse({ interestOther: null }).success).toBe(true);
+    expect(Student.safeParse({ ...student, interests: ['unknown'] }).success).toBe(false);
   });
 
   it('BE-AUTH-02 CreateStudentRequest takes an optional PIN', () => {
@@ -141,6 +197,7 @@ describe('M1 contracts (FE task 0a, BE-AUTH-01..12)', () => {
       grade: 4,
       level: 'primary',
       avatar: 'avatar-07',
+      interests: ['space'],
       consents: [{ type: 'minor_profile', version: '1.0', granted: true }],
     };
     expect(CreateStudentRequest.safeParse({ ...body, pin: '2468' }).success).toBe(true);
@@ -154,6 +211,7 @@ describe('M1 contracts (FE task 0a, BE-AUTH-01..12)', () => {
       grade: 4,
       level: 'primary',
       avatar: 'avatar-07',
+      interests: ['space'],
       consents: [{ type: 'minor_profile', version: '1.0', granted: true }],
     };
     expect(CreateStudentRequest.safeParse({ ...body, schoolId: student.id }).success).toBe(true);

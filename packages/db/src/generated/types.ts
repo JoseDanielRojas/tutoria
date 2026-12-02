@@ -588,6 +588,7 @@ export interface Students {
   family_id: string;
   grade: number;
   id: Generated<string>;
+  interest_other: string | null;
   interests: Generated<string[]>;
   level: SchoolLevel;
   max_notifications_per_day: Generated<number>;
