@@ -1,6 +1,25 @@
-import { PlaceholderScreen } from '@/components/ui/PlaceholderScreen';
+import { useRouter } from 'expo-router';
+import * as WebBrowser from 'expo-web-browser';
+import { useTranslation } from 'react-i18next';
 
-// Route-guard target (M01-R03); the screen is M01 task 6.
+import { useGuard } from '@/features/guard/RouteGuard';
+import { AddStudent } from '@/features/students/AddStudent';
+
+// Onboarding step 4 (M01-R05). No "Atrás": the family exists now, so the earlier steps are done.
 export default function OnboardingStudent() {
-  return <PlaceholderScreen titleKey="onboarding.student.title" />;
+  const { t } = useTranslation();
+  const router = useRouter();
+  const { refresh } = useGuard();
+  return (
+    <AddStudent
+      step="student"
+      title={t('onboarding.student.title')}
+      body={t('onboarding.student.body')}
+      onCreated={() => {
+        router.replace('/onboarding/done');
+        refresh();
+      }}
+      openDocument={(url) => void WebBrowser.openBrowserAsync(url)}
+    />
+  );
 }

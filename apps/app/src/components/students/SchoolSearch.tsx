@@ -37,10 +37,13 @@ export function SchoolSearch({
   value,
   onChange,
   api,
+  error,
 }: {
   value: SchoolValue;
   onChange: (value: SchoolValue) => void;
   api: SchoolsApi;
+  /** Shown under the typed school name (e.g. left empty). */
+  error?: string | undefined;
 }) {
   const { t } = useTranslation();
   const [query, setQuery] = useState('');
@@ -105,6 +108,7 @@ export function SchoolSearch({
         <TextField
           label={t('studentForm.school.manualLabel')}
           hint={t('studentForm.school.manualHint')}
+          error={error}
           value={value.name}
           onChangeText={(name) => onChange({ kind: 'manual', name })}
           maxLength={SCHOOL_NAME_MAX}

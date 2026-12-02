@@ -144,10 +144,58 @@ export const en: Shape<Messages> = {
     },
     student: {
       title: 'First student',
+      body: 'Tell us about your child. You can add more students later.',
+    },
+    done: {
+      title: 'All set',
     },
   },
   studentForm: {
+    sections: {
+      who: 'Who they are',
+      studies: 'What they study',
+      likes: 'What they like',
+      learns: 'How they learn best',
+    },
+    name: {
+      label: 'Name or nickname',
+      hint: 'First name or nickname only, no surnames.',
+      required: 'Write the name or nickname.',
+    },
+    birthDate: {
+      label: 'Date of birth',
+      required: 'Choose the date of birth.',
+    },
+    grade: {
+      label: 'Grade',
+      option: '{{grade}}',
+      optionLong: 'Grade {{grade}}',
+      required: 'Choose the grade.',
+    },
+    level: {
+      label: 'Level',
+      hint: 'We set it from the grade. You can change it.',
+      primary: 'Primary',
+      secondary: 'Secondary',
+      advanced: 'Advanced',
+    },
+    language: {
+      label: 'Main language',
+      es: 'Spanish',
+      en: 'English',
+    },
+    subjects: {
+      label: 'Subjects',
+      hint: 'Choose the subjects we will help with.',
+    },
+    preferences: {
+      moreExamples: 'More examples',
+      moreVisual: 'More visual',
+      shortSessions: 'Short sessions',
+    },
+    review: 'Please check the marked fields.',
     school: {
+      manualRequired: 'Write the school name or search the list again.',
       label: 'School',
       hint: 'Type at least 2 letters of the name.',
       results: 'Search results',
@@ -166,10 +214,14 @@ export const en: Shape<Messages> = {
       label: 'What they like',
       hint: 'Choose 1 to 3. We use them for the covers and the examples in lessons.',
       max: 'Choose up to 3',
+      required: 'Choose at least one.',
+      otherLabel: 'Something else (optional)',
+      otherHint: 'We only use it in lesson examples.',
     },
     avatar: {
       label: 'Their avatar',
       option: 'Avatar {{number}}',
+      required: 'Choose an avatar.',
     },
     pin: {
       title: 'Their PIN',
@@ -180,6 +232,33 @@ export const en: Shape<Messages> = {
       mismatch: 'The two PINs do not match.',
       show: 'Show PIN',
       hide: 'Hide PIN',
+      invalid: 'Check the PIN.',
+    },
+  },
+  studentConsents: {
+    title: 'Permissions',
+    body: 'We need your permission to create the profile and prepare the lessons.',
+    loadError: 'We could not load the permissions.',
+    nameFallback: 'your child',
+    documents: {
+      minorProfile: {
+        title: 'Profile of a minor',
+        summary:
+          'I allow Frankie TutorIA to create the profile of {{name}} with their name or nickname, date of birth, grade and interests. You can delete it at any time.',
+        accept: 'I allow the profile of {{name}}',
+      },
+      aiProcessing: {
+        title: 'Use of artificial intelligence',
+        summary:
+          'Frankie TutorIA uses artificial intelligence to prepare the lessons of {{name}} from photos of their material. We do not use their data to train models.',
+        accept: 'I allow AI in the lessons of {{name}}',
+      },
+    },
+  },
+  guardianStudents: {
+    new: {
+      title: 'New student',
+      save: 'Save',
     },
   },
   dateField: {
