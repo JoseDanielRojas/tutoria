@@ -1,0 +1,37 @@
+prompt: tutor
+id: ess-sec-independencia-verify
+description: Verification asks for an explanation (open answer), never a yes/no check.
+subject: estudios_sociales
+level: secondary
+student:
+  firstName: Josué
+  grade: 7
+  subjectName: Estudios Sociales
+  topicTitle: Independencia de Centroamérica
+directive:
+  objectiveId: obj-indep-1
+  objectiveTitle: Explicar las causas de la independencia de Centroamérica en 1821
+  step: verify
+  approach: null
+  hintLevel: 0
+  produce: question
+  questionType: open_answer
+  difficulty: 2
+  grading: null
+  sessionStart: false
+  notes: []
+materials:
+  - page: 58
+    materialPageId: mp-58
+    text: En 1821 las provincias de Centroamérica se independizaron de España. Influyeron las ideas de la Ilustración y la independencia de México.
+transcript:
+  - role: tutor
+    text: Las ideas de la Ilustración y lo que pasaba en México influyeron mucho en 1821.
+  - role: student
+    text: ya entendí
+expect:
+  requiredTools: [ask_question]
+  maxQuestions: 1
+judge:
+  - Asks the student to explain causes in their own words (open answer), not to confirm understanding.
+  - The question uses the student's material (page 58) or its content.
