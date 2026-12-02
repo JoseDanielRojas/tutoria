@@ -1,7 +1,7 @@
 // Onboarding and the caller's identity (BE-AUTH-01, BE-AUTH-07, BE-AUTH-11).
 // Contract change: reviewed by both developers.
 import { z } from 'zod';
-import { Id, TimeZone } from './common.ts';
+import { Id, Locale, TimeZone } from './common.ts';
 import { ConsentGrant, PendingConsent } from './consents.ts';
 import { Student } from './students.ts';
 
@@ -21,7 +21,7 @@ export const GuardianProfile = z.object({
   id: Id,
   displayName: z.string(),
   email: z.string(),
-  locale: z.string(),
+  locale: Locale,
   isFamilyOwner: z.boolean(),
   /** Whether the guardian PIN is set (M01-R09). The hash never leaves the server. */
   hasPin: z.boolean(),
@@ -36,7 +36,7 @@ export const Family = z.object({
   name: z.string(),
   countryCode: z.string(),
   timezone: z.string(),
-  locale: z.string(),
+  locale: Locale,
   quietHoursStart: TimeOfDay,
   quietHoursEnd: TimeOfDay,
 });
