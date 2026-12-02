@@ -11,13 +11,17 @@
     "start:worker": "tsx src/worker.ts",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:integration": "vitest run --config vitest.integration.config.ts"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.11",
+    "@node-rs/argon2": "^2.2.2",
     "@tutoria/contracts": "workspace:*",
     "@tutoria/db": "workspace:*",
     "hono": "^4.13.23",
+    "jose": "^6.2.19",
+    "kysely": "^0.29.9",
     "pg-boss": "^12.40.0",
     "pino": "^10.4.0",
     "tsx": "^4.23.15",
