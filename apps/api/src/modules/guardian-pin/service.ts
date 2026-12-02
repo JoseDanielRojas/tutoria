@@ -4,7 +4,7 @@ import type { ApiDeps } from '../../deps.ts';
 import type { GuardianAuth } from '../../lib/auth/context.ts';
 import { AppError } from '../../lib/errors.ts';
 import { hashPin, verifyPin } from '../../lib/pin.ts';
-import { assertPinAccepted } from '../auth/pin-result.ts';
+import { assertPinAccepted, wrongPin } from '../auth/pin-result.ts';
 import {
   checkPinWithLockout,
   clearLockouts,
@@ -29,7 +29,7 @@ async function ownPinHash(tx: Tx, auth: GuardianAuth): Promise<string | null> {
 /**
  * `PUT /v1/me/pin` [BE-AUTH-09]. First set needs only the session. A change needs `currentPin`
  * (limited to 5 tries per 15 min per guardian) or a sign-in ≤ 5 min ago ("Olvidé mi PIN").
- * Clears the guardian's lockouts on every device.
+ * A wrong `currentPin` is `PIN_INCORRECT`. Clears the guardian's lockouts on every device.
  */
 export async function setGuardianPin(
   api: ApiDeps,
@@ -52,7 +52,7 @@ export async function setGuardianPin(
       }
       if (!(await verifyPin(existing, body.currentPin))) {
         api.logger.info({ profileId: auth.profileId }, 'guardian pin change rejected');
-        throw new AppError('UNAUTHORIZED', undefined, 'Wrong PIN');
+        throw wrongPin(limit.remaining);
       }
       await api.rateLimiter.reset(limitKey);
     } else {
