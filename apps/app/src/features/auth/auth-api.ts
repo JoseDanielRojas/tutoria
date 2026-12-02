@@ -28,6 +28,10 @@ export interface AuthApi {
   signInWithProvider(provider: OAuthProvider): Promise<AuthResult>;
   /** Finishes an OAuth or magic-link redirect that came back with `?code=`. */
   completeRedirect(code: string): Promise<AuthResult>;
+  /** Whether a guardian session is stored (read by the root guard, M01-R03). */
+  hasSession(): Promise<boolean>;
+  /** Calls `listener` when the guardian signs in or out. Returns the unsubscribe function. */
+  onSessionChange(listener: (signedIn: boolean) => void): () => void;
 }
 
 /** Supabase's minimum is 6; we ask for 8 (shown as a hint on sign-up). */

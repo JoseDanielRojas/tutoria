@@ -38,6 +38,8 @@ export function supabaseAuth(client: SupabaseClient | null): AuthApi {
       sendMagicLink: unavailable,
       signInWithProvider: unavailable,
       completeRedirect: unavailable,
+      hasSession: async () => false,
+      onSessionChange: () => () => undefined,
     };
   }
 
@@ -86,5 +88,17 @@ export function supabaseAuth(client: SupabaseClient | null): AuthApi {
     },
 
     completeRedirect,
+
+    async hasSession() {
+      const { data } = await client.auth.getSession();
+      return data.session !== null;
+    },
+
+    onSessionChange(listener) {
+      const { data } = client.auth.onAuthStateChange((_event, session) =>
+        listener(session !== null),
+      );
+      return () => data.subscription.unsubscribe();
+    },
   };
 }

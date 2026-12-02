@@ -1,0 +1,86 @@
+import type { Href } from 'expo-router';
+
+/**
+ * What the root guard knows about this device and user (M01-R03). Built from the stored device
+ * secret, the guardian session and `GET /v1/me`.
+ */
+export type GuardState =
+  | { status: 'loading' }
+  | { status: 'error' }
+  | { status: 'signedOut' }
+  /** A device secret is stored: the device is in student mode (M01-R10, M01-R11). */
+  | { status: 'studentDevice' }
+  | { status: 'guardian'; me: GuardianSnapshot };
+
+/**
+ * The part of the guardian `GET /v1/me` (`GuardianMe` in `packages/contracts`, #8) the guard
+ * reads. Task 1 maps the contract type to this.
+ */
+export interface GuardianSnapshot {
+  hasFamily: boolean;
+  studentCount: number;
+}
+
+export interface ResolveOptions {
+  /** Development builds keep the shell's student preview reachable (`/student`). */
+  devStudentPreview?: boolean;
+}
+
+const WELCOME: Href = '/welcome';
+const FAMILY_STEP: Href = '/onboarding/family';
+const STUDENT_STEP: Href = '/onboarding/student';
+const GUARDIAN_HOME: Href = '/guardian';
+const PICK_PROFILE: Href = '/student/pick-profile';
+
+const AUTH_ROUTES = ['/welcome', '/sign-in', '/sign-up', '/callback'];
+/** Before the family exists: family step, then account consents (which create it). */
+const FAMILY_STEPS = ['/onboarding/family', '/onboarding/consents'];
+const DONE = '/onboarding/done';
+
+function under(pathname: string, prefix: string): boolean {
+  return pathname === prefix || pathname.startsWith(`${prefix}/`);
+}
+
+/**
+ * Where the app must go from `pathname`, or `null` to stay. Pure: the root layout applies it.
+ *
+ * 1. Device in student mode → student area only (`/student/pick-profile`); guardian mode needs
+ *    `student/exit` first (task 11).
+ * 2. No session → auth screens (`/welcome`).
+ * 3. Guardian without family → family step; family without students → student step (M01-R03).
+ * 4. Otherwise the guardian home; auth and onboarding screens send the guardian there.
+ */
+export function resolveRoute(
+  state: GuardState,
+  pathname: string,
+  options: ResolveOptions = {},
+): Href | null {
+  const stay = (allowed: boolean, target: Href) => (allowed ? null : target);
+
+  switch (state.status) {
+    case 'loading':
+    case 'error':
+      return null;
+
+    case 'studentDevice':
+      return stay(
+        under(pathname, '/student') && pathname !== '/student/setup-guardian-pin',
+        PICK_PROFILE,
+      );
+
+    case 'signedOut':
+      if (options.devStudentPreview && under(pathname, '/student')) return null;
+      return stay(AUTH_ROUTES.includes(pathname), WELCOME);
+
+    case 'guardian': {
+      const { hasFamily, studentCount } = state.me;
+      if (!hasFamily) return stay(FAMILY_STEPS.includes(pathname), FAMILY_STEP);
+      if (studentCount === 0) return stay(pathname === STUDENT_STEP, STUDENT_STEP);
+      if (pathname === DONE || under(pathname, '/guardian')) return null;
+      // Student mode starts from the guardian (task 9) and the shell preview stays in development.
+      if (pathname === '/student/setup-guardian-pin') return null;
+      if (options.devStudentPreview && under(pathname, '/student')) return null;
+      return GUARDIAN_HOME;
+    }
+  }
+}
