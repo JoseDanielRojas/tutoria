@@ -4,6 +4,7 @@
 import { randomUUID } from 'node:crypto';
 import {
   budgetLevel,
+  interestLabels,
   isAiError,
   runTutorTurn,
   screenStudentMessage,
@@ -483,7 +484,9 @@ export async function runTurn(api: ApiDeps, ctx: TurnContext, emit: Emit): Promi
         level: ctx.student.level,
         subjectName: ctx.topic.subjectName,
         topicTitle: ctx.topic.title,
-        interests: ctx.student.interests,
+        // Labels in the family's content locale, never raw ids (M01-R05).
+        interests: interestLabels(ctx.student.interests, ctx.locale),
+        interestOther: ctx.student.interestOther,
         preferences: ctx.student.preferences,
         previousSummaries: context.summaries,
         misconceptions: context.misconceptions,
