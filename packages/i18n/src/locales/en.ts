@@ -5,7 +5,7 @@ type Shape<T> = { [K in keyof T]: T[K] extends string ? string : Shape<T[K]> };
 // English is kept ready (scope §11); every key must exist in es-CR first.
 export const en: Shape<Messages> = {
   app: {
-    name: 'TutorIA',
+    name: 'Frankie TutorIA',
   },
   common: {
     loading: 'Loading…',

@@ -1,7 +1,7 @@
 // UI strings in Spanish (Costa Rica). Students are addressed with "tú", guardians with "usted".
 export const esCR = {
   app: {
-    name: 'TutorIA',
+    name: 'Frankie TutorIA',
   },
   common: {
     loading: 'Cargando…',
