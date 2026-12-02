@@ -113,7 +113,8 @@ export async function createStudent(
         school_id: body.schoolId ?? null,
         school_name: body.schoolId == null ? (body.schoolName ?? null) : null,
         primary_language: body.primaryLanguage ?? 'es',
-        interests: body.interests ?? [],
+        interests: body.interests,
+        interest_other: body.interestOther ?? null,
         preferences: JSON.stringify(body.preferences ?? {}),
         avatar: body.avatar,
         weekly_goal_minutes: body.weeklyGoalMinutes ?? null,
@@ -166,6 +167,7 @@ export function updateStudent(
       ...(body.schoolName == null ? {} : { school_id: null }),
       ...(body.primaryLanguage === undefined ? {} : { primary_language: body.primaryLanguage }),
       ...(body.interests === undefined ? {} : { interests: body.interests }),
+      ...(body.interestOther === undefined ? {} : { interest_other: body.interestOther }),
       ...(body.preferences === undefined ? {} : { preferences: JSON.stringify(body.preferences) }),
       ...(body.avatar === undefined ? {} : { avatar: body.avatar }),
       ...(body.weeklyGoalMinutes === undefined
