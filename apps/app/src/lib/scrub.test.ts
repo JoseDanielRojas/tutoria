@@ -1,0 +1,45 @@
+import { scrubBreadcrumb, scrubEvent } from './scrub';
+
+describe('FE-X-08 / M01-R18 monitoring scrubbing', () => {
+  it('M01-AC12 keeps only the user id', () => {
+    const out = scrubEvent({
+      user: { id: 'p_1', email: 'ana@example.com', username: 'Ana', ip_address: '1.2.3.4' },
+    });
+    expect(out.user).toEqual({ id: 'p_1' });
+  });
+
+  it('M01-AC12 drops request bodies, cookies, query strings and auth headers', () => {
+    const out = scrubEvent({
+      request: {
+        url: 'https://api/v1/students',
+        data: { displayName: 'Sofía', birthDate: '2016-03-01', pin: '1234' },
+        cookies: 'sid=1',
+        query_string: 'q=Sofía',
+        headers: { Authorization: 'Bearer x', 'Content-Type': 'application/json' },
+      },
+    });
+    expect(out.request).toEqual({
+      url: 'https://api/v1/students',
+      headers: { 'Content-Type': 'application/json' },
+    });
+  });
+
+  it('M01-AC12 removes extra context entirely', () => {
+    const out = scrubEvent({ extra: { studentName: 'Sofía', text: 'mi respuesta' } });
+    expect(out.extra).toBeUndefined();
+  });
+
+  it('M01-AC12 breadcrumbs keep ids and drop content', () => {
+    const crumb = scrubBreadcrumb({
+      category: 'ui.click',
+      message: 'Sofía tapped Enviar',
+      data: { sessionId: 's_1', text: '2/4 es igual', email: 'a@b.c', status: 200 },
+    });
+    expect(crumb).toEqual({ category: 'ui.click', data: { sessionId: 's_1', status: 200 } });
+  });
+
+  it('keeps navigation route messages', () => {
+    const crumb = scrubBreadcrumb({ category: 'navigation', message: '/session/s_1' });
+    expect(crumb.message).toBe('/session/s_1');
+  });
+});
