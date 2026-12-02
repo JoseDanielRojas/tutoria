@@ -1,7 +1,7 @@
 # Database spec
 
 Status: Draft for review · Owner: Developer B · Source of truth: `supabase/migrations/20261201000000_init.sql`
-Verified: the migration applies cleanly on Postgres 16 and on the Supabase local stack with Postgres 17 (17.12, `supabase/config.toml`), and `supabase/tests/rls_isolation.sql` passes (family isolation, sibling isolation, answer keys hidden, no-claims = no rows). Student hard-delete cascade verified.
+Verified: the migrations apply cleanly on Postgres 16 and on the Supabase local stack with Postgres 17 (17.12, `supabase/config.toml`). `supabase/tests/rls_isolation.sql` covers every table in `public` (DB-05): it fails if a table lacks enabled+forced RLS, if a table has no expectation in the test, or if a view is not `security_invoker`; with fixtures for two families and two siblings in every table it checks, for a guardian, a student, no claims and an admin claim without a family, exact visible row counts per the §4 matrix, no cross-family or sibling rows, inserts/updates/deletes of other families' or siblings' rows rejected, answer keys and secrets not readable, and student rows that point at a sibling's data rejected. Student hard-delete cascade verified.
 
 ## 1. Principles
 
@@ -84,16 +84,16 @@ schools, subjects, template_*, app_settings: global
 |---|---|---|---|
 | families, school_terms, school_events | read/write | read | all |
 | students | read/write all in family | read self | all |
-| profiles | read family adults, update self | none | all |
+| profiles | read family adults, update self, insert own guardian profile in own family (onboarding, `guardian_self_insert`) | none | all |
 | consents, devices, calendar/email connections, processed_emails, safety_alerts | read/write | none | all |
 | topics, objectives, mastery*, misconceptions, achievements, plans, questions, availability | read/write | read own | all |
 | materials, chunks, sessions, messages, pillars, assessments, items, answers, study_tasks | read/write | read/write own | all |
 | notifications | read/write | read own | all |
 | audit_log, data_requests | read | none | all |
-| question_keys, integration_secrets, ai_usage | none | none | all |
+| question_keys, integration_secrets, ai_usage, pin_attempts, student_refresh_tokens | none | none | all |
 | subjects, schools, template_*, app_settings | read | read | all |
 
-Note: RLS protects **between families and between siblings**. It does not stop a student from writing their own rows; the API is the only client and enforces business rules.
+Note: RLS protects **between families and between siblings**. A student's write is accepted only if every student-owned row it references (topic, objective, material, session, assessment, question, plan) is also the student's (`20261201200000_rls_hardening.sql`). It does not stop a student from writing their own rows; the API is the only client and enforces business rules.
 
 ## 5. Vector search
 
