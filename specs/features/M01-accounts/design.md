@@ -64,11 +64,11 @@ Route guard (root layout): resolves the mode from local state + `GET /v1/me`:
 Sections on one scrolling screen with sticky "Guardar":
 1. *Quién es:* name or nickname (hint "Solo nombre o apodo"), birth date (native date picker), grade (1.º-12.º), level chip auto-set from grade (1.º-6.º primaria, 7.º+ secundaria; avanzado chosen by the guardian), school, primary language.
    - **School** (`SchoolSearch`): a search field that queries `GET /v1/schools?q=` from 2 characters (debounced 300 ms, up to 20 results, accents ignored by the API). The last row is always "No está en la lista", which turns the field into free text (`schoolName`, 1-120 characters). Picking a school sends `schoolId` and clears `schoolName`; typing a name does the opposite.
-2. *Qué estudia:* subjects as chips (multi-select).
+2. *Qué estudia:* subjects as chips (multi-select), from a global subject catalog. The section is hidden while the catalog is unavailable; `subjectIds` is optional.
 3. *Lo que le gusta:* 12 interest chips from `INTEREST_IDS`, each with its 16px line icon: Fútbol, Animales, El espacio, Dinosaurios, Música, Dibujo y arte, Videojuegos, Cocina, Naturaleza, Robots y tecnología, Baile, Superhéroes. The guardian picks 1 to 3; at 3 the other chips are disabled with the hint "Elija hasta 3". An "Otro" text field (optional, 40 characters) is used only for the tutor's examples, never for covers. Copy: "Usamos sus gustos para las portadas y los ejemplos de las clases."
 4. *Cómo aprende mejor:* three toggles (más ejemplos, más visual, sesiones cortas).
 5. *Su avatar:* grid of the illustrated set (3 columns phone, 6 tablet), selected tile lifted with amber ring (Lift-Not-Line).
-6. *Su PIN:* PIN pad entry twice with match check; "Lo usará para entrar en modo estudiante".
+6. *Su PIN:* two masked numeric fields ("PIN", "Repita el PIN"; digits only, 4-6) with a match check, shown after the first save attempt; "Lo usará para entrar en modo estudiante". The large `PinPad` is for students entering student mode (task 10), not for the guardian's form.
 
 ### Setup checklist (guardian home)
 - A panel above the rows: title "Completa la configuración", "2 de 4 listo", four rows with icon, label, state (check badge or "Pendiente") and chevron.
@@ -136,5 +136,6 @@ Query keys: `['me']`, `['students']`, `['student', id]`, `['schools', q]`, `['de
 ## Risks
 - Contracts are in #8 but not merged → build against mocks in `src/api/mocks/` validated by the #8 schemas.
 - `INTEREST_IDS` is not in the contract yet → the form uses the proposed 12 ids behind a local constant until #8 adds them.
+- No endpoint lists the global subjects before a student exists (only `GET /v1/students/:id/subjects`) → the form reads them through a `StudentsApi.listSubjects()` interface and hides the section until **[B]** adds a catalog endpoint (proposed: `GET /v1/subjects` → `{ subjects: [{ id, name }] }`, name in the guardian's locale).
 - Avatar and interest illustrations depend on the illustrator; ship with 12 avatar placeholders and placeholder covers from the cover world.
 - Web token storage strategy is undecided and blocks student mode on web.
