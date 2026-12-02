@@ -37,8 +37,9 @@ async function sessionResponse(
 
 /**
  * `POST /v1/student-sessions` [BE-AUTH-05]: device secret + student PIN → 15 min access token
- * and a refresh token. Wrong PIN → `UNAUTHORIZED` (same answer whatever the PIN length);
- * 5 wrong → `PIN_LOCKED` for 15 min per student + device; revoked device → `DEVICE_REVOKED`.
+ * and a refresh token. Wrong PIN → `PIN_INCORRECT` (same answer whatever the PIN length);
+ * 5 wrong → `PIN_LOCKED` for 15 min per student + device; unknown, wrong-secret or revoked
+ * device → `DEVICE_REVOKED`.
  */
 export async function startStudentSession(
   api: ApiDeps,
@@ -46,10 +47,11 @@ export async function startStudentSession(
 ): Promise<StudentSessionResponse> {
   const now = api.now();
   const device = await findDevice(api.db, body.deviceId);
-  if (!device || !opaqueSecretMatches(body.deviceSecret, device.secretHash)) {
-    throw new AppError('UNAUTHORIZED');
+  // An unknown device, a wrong secret and a revoked device all mean "this device is not linked"
+  // for the app (M01-R14): same code, so the answer reveals nothing about which one it was.
+  if (!device || !opaqueSecretMatches(body.deviceSecret, device.secretHash) || device.revoked) {
+    throw new AppError('DEVICE_REVOKED');
   }
-  if (device.revoked) throw new AppError('DEVICE_REVOKED');
 
   const student = await findStudentPin(api.db, device.familyId, body.studentId);
   if (!student) throw new AppError('NOT_FOUND');
