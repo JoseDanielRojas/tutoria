@@ -9,6 +9,7 @@ import {
   toolUseBlock,
 } from '../testing/fakes.ts';
 import type { TutorToolCall } from '../tools/tutor-tools.ts';
+import { interestLabels } from '../interests.ts';
 import { InMemoryUsageRepository } from '../usage.ts';
 import { runTutorTurn, type StudentContext, type TutorDirective } from './tutor.ts';
 
@@ -21,7 +22,8 @@ const context: StudentContext = {
   level: 'primary',
   subjectName: 'Matemáticas',
   topicTitle: 'Fracciones equivalentes',
-  interests: ['fútbol'],
+  interests: interestLabels(['soccer']),
+  interestOther: 'volcanes',
   preferences: [],
   previousSummaries: ['Repasó fracciones propias.'],
   misconceptions: [],
