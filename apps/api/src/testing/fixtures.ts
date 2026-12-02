@@ -48,7 +48,7 @@ export const studentBody = (overrides: Record<string, unknown> = {}) => ({
   grade: 4,
   level: 'primary',
   avatar: 'avatar-03',
-  interests: ['fútbol'],
+  interests: ['soccer'],
   preferences: { moreVisual: true },
   consents: STUDENT_CONSENTS,
   ...overrides,
