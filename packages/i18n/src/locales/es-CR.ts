@@ -117,6 +117,26 @@ export const esCR = {
     },
     consents: {
       title: 'Permisos de la cuenta',
+      body: 'Lea y acepte cada documento para crear la cuenta de su familia.',
+      version: 'v{{version}}',
+      readFull: 'Leer completo',
+      readFullHint: 'Abre el documento completo',
+      loadError: 'No pudimos cargar los documentos.',
+      // DRAFT: summaries pending review by Jose (product owner) and legal counsel.
+      documents: {
+        terms: {
+          title: 'Términos y condiciones',
+          summary:
+            'Frankie TutorIA es un tutor de apoyo para estudiar en casa. Usted administra la cuenta de su familia y los perfiles de sus hijos, y puede cerrarla cuando quiera.',
+          accept: 'Acepto los términos y condiciones',
+        },
+        privacyPolicy: {
+          title: 'Política de privacidad',
+          summary:
+            'Guardamos solo lo necesario para las clases: el nombre o apodo de cada estudiante, su grado y las fotos del material que usted suba. Las fotos son privadas y usted puede borrar los datos de su familia cuando quiera.',
+          accept: 'Acepto la política de privacidad',
+        },
+      },
     },
     student: {
       title: 'Primer estudiante',

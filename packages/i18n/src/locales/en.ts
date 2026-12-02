@@ -121,6 +121,26 @@ export const en: Shape<Messages> = {
     },
     consents: {
       title: 'Account consents',
+      body: 'Read and accept each document to create your family account.',
+      version: 'v{{version}}',
+      readFull: 'Read in full',
+      readFullHint: 'Opens the full document',
+      loadError: 'We could not load the documents.',
+      // DRAFT: summaries pending review by Jose (product owner) and legal counsel.
+      documents: {
+        terms: {
+          title: 'Terms and conditions',
+          summary:
+            'Frankie TutorIA is a study helper for home. You manage your family account and your children’s profiles, and you can close it whenever you want.',
+          accept: 'I accept the terms and conditions',
+        },
+        privacyPolicy: {
+          title: 'Privacy policy',
+          summary:
+            'We keep only what lessons need: each student’s first name or nickname, their grade and the photos of material you upload. Photos are private and you can delete your family’s data whenever you want.',
+          accept: 'I accept the privacy policy',
+        },
+      },
     },
     student: {
       title: 'First student',

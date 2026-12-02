@@ -14,6 +14,10 @@ export interface OnboardingFrameProps {
   children: ReactNode;
   onContinue: () => void;
   continueLoading?: boolean;
+  /** Never-Dim-Text: a disabled "Continuar" moves to the Track Navy fill (Button). */
+  continueDisabled?: boolean;
+  /** A submit error, shown right above "Continuar" where the guardian is looking. */
+  footerNotice?: ReactNode;
   /** Omitted on the family step: the account step before it cannot be redone. */
   onBack?: () => void;
 }
@@ -26,6 +30,8 @@ export function OnboardingFrame({
   children,
   onContinue,
   continueLoading = false,
+  continueDisabled = false,
+  footerNotice,
   onBack,
 }: OnboardingFrameProps) {
   const { t } = useTranslation();
@@ -49,10 +55,12 @@ export function OnboardingFrame({
             </View>
             {children}
             <View className="mt-auto gap-s3 pt-s4">
+              {footerNotice}
               <Button
                 label={t('onboarding.continue')}
                 onPress={onContinue}
                 loading={continueLoading}
+                disabled={continueDisabled}
               />
               {onBack ? (
                 <Button variant="text" label={t('onboarding.back')} onPress={onBack} />
