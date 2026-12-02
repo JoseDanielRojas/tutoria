@@ -14,6 +14,7 @@ import { I18nextProvider } from 'react-i18next';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AuthProvider } from '@/features/auth/AuthProvider';
+import { RouteGuard } from '@/features/guard/RouteGuard';
 import { i18n } from '@/lib/i18n';
 import { initMonitoring } from '@/lib/sentry';
 import { colors } from '@/theme/tokens';
@@ -40,9 +41,14 @@ export default function RootLayout() {
       <AuthProvider>
         <SafeAreaProvider>
           <StatusBar style="light" />
-          <Stack
-            screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.ground } }}
-          />
+          <RouteGuard>
+            <Stack
+              screenOptions={{
+                headerShown: false,
+                contentStyle: { backgroundColor: colors.ground },
+              }}
+            />
+          </RouteGuard>
         </SafeAreaProvider>
       </AuthProvider>
     </I18nextProvider>

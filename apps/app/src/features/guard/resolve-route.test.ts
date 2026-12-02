@@ -1,0 +1,68 @@
+import { resolveRoute, type GuardState } from './resolve-route';
+
+const guardian = (hasFamily: boolean, studentCount: number): GuardState => ({
+  status: 'guardian',
+  me: { hasFamily, studentCount },
+});
+
+describe('M01-R03 root route guard decisions', () => {
+  it('M01-R03 waits while loading or after an error (no redirect)', () => {
+    expect(resolveRoute({ status: 'loading' }, '/guardian')).toBeNull();
+    expect(resolveRoute({ status: 'error' }, '/guardian')).toBeNull();
+  });
+
+  it('M01-R03 a signed-out user only reaches the auth screens', () => {
+    const out: GuardState = { status: 'signedOut' };
+    for (const path of ['/welcome', '/sign-in', '/sign-up', '/callback']) {
+      expect(resolveRoute(out, path)).toBeNull();
+    }
+    expect(resolveRoute(out, '/')).toBe('/welcome');
+    expect(resolveRoute(out, '/guardian')).toBe('/welcome');
+    expect(resolveRoute(out, '/onboarding/family')).toBe('/welcome');
+    expect(resolveRoute(out, '/student')).toBe('/welcome');
+  });
+
+  it('M01-R03 a guardian without a family resumes at the family step', () => {
+    expect(resolveRoute(guardian(false, 0), '/sign-in')).toBe('/onboarding/family');
+    expect(resolveRoute(guardian(false, 0), '/guardian')).toBe('/onboarding/family');
+    expect(resolveRoute(guardian(false, 0), '/onboarding/family')).toBeNull();
+    expect(resolveRoute(guardian(false, 0), '/onboarding/consents')).toBeNull();
+    expect(resolveRoute(guardian(false, 0), '/onboarding/student')).toBe('/onboarding/family');
+  });
+
+  it('M01-AC02 a family without students resumes at the student step', () => {
+    expect(resolveRoute(guardian(true, 0), '/')).toBe('/onboarding/student');
+    expect(resolveRoute(guardian(true, 0), '/onboarding/family')).toBe('/onboarding/student');
+    expect(resolveRoute(guardian(true, 0), '/guardian')).toBe('/onboarding/student');
+    expect(resolveRoute(guardian(true, 0), '/onboarding/student')).toBeNull();
+  });
+
+  it('M01-R03 a finished onboarding goes to the guardian home', () => {
+    const done = guardian(true, 2);
+    expect(resolveRoute(done, '/')).toBe('/guardian');
+    expect(resolveRoute(done, '/welcome')).toBe('/guardian');
+    expect(resolveRoute(done, '/onboarding/student')).toBe('/guardian');
+    expect(resolveRoute(done, '/onboarding/done')).toBeNull();
+    expect(resolveRoute(done, '/guardian/settings')).toBeNull();
+    expect(resolveRoute(done, '/student/setup-guardian-pin')).toBeNull();
+    expect(resolveRoute(done, '/student')).toBe('/guardian');
+  });
+
+  it('M01-R14 a device in student mode stays in the student area', () => {
+    const device: GuardState = { status: 'studentDevice' };
+    expect(resolveRoute(device, '/')).toBe('/student/pick-profile');
+    expect(resolveRoute(device, '/guardian')).toBe('/student/pick-profile');
+    expect(resolveRoute(device, '/welcome')).toBe('/student/pick-profile');
+    expect(resolveRoute(device, '/student/pick-profile')).toBeNull();
+    expect(resolveRoute(device, '/student/plan')).toBeNull();
+    expect(resolveRoute(device, '/student/setup-guardian-pin')).toBe('/student/pick-profile');
+  });
+
+  it('keeps the shell student preview in development builds only', () => {
+    expect(
+      resolveRoute({ status: 'signedOut' }, '/student', { devStudentPreview: true }),
+    ).toBeNull();
+    expect(resolveRoute(guardian(true, 1), '/student', { devStudentPreview: true })).toBeNull();
+    expect(resolveRoute({ status: 'signedOut' }, '/student')).toBe('/welcome');
+  });
+});

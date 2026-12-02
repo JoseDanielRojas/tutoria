@@ -86,6 +86,17 @@ export const en: Shape<Messages> = {
       unknown: 'Something went wrong. Try again.',
     },
   },
+  onboarding: {
+    family: {
+      title: 'Your family',
+    },
+    student: {
+      title: 'First student',
+    },
+  },
+  studentMode: {
+    pickProfile: 'Who is going to study?',
+  },
   placeholder: {
     body: 'This screen is built in its own task.',
   },

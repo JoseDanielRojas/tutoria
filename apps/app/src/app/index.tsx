@@ -1,6 +1,5 @@
-import { Redirect } from 'expo-router';
-
-// Shell entry. The real route guard (session, onboarding step, student mode) is M01 task 3.
+// `/` has no screen of its own: the root guard sends it to welcome, onboarding, the guardian home
+// or the student profile picker (M01-R03).
 export default function Index() {
-  return <Redirect href="/welcome" />;
+  return null;
 }

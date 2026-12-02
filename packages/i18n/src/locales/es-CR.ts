@@ -82,6 +82,17 @@ export const esCR = {
       unknown: 'Algo salió mal. Vuelva a intentarlo.',
     },
   },
+  onboarding: {
+    family: {
+      title: 'Su familia',
+    },
+    student: {
+      title: 'Primer estudiante',
+    },
+  },
+  studentMode: {
+    pickProfile: '¿Quién va a estudiar?',
+  },
   placeholder: {
     body: 'Esta pantalla se construye en su propia tarea.',
   },
