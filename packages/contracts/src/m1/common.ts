@@ -75,6 +75,16 @@ export const AVATAR_IDS = [
 export const AvatarId = z.enum(AVATAR_IDS);
 export type AvatarId = z.infer<typeof AvatarId>;
 
+/**
+ * UI/content locales. Mirrors `SUPPORTED_LOCALES` in `packages/i18n` (change both together).
+ * The DB default for `profiles.locale` and `families.locale` is `es-CR`; the API maps any other
+ * stored value to `DEFAULT_LOCALE`.
+ */
+export const LOCALES = ['es-CR', 'en'] as const;
+export const Locale = z.enum(LOCALES);
+export type Locale = z.infer<typeof Locale>;
+export const DEFAULT_LOCALE: Locale = 'es-CR';
+
 export const SchoolLevel = z.enum(['primary', 'secondary', 'advanced']);
 export type SchoolLevel = z.infer<typeof SchoolLevel>;
 
