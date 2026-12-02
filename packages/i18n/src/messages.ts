@@ -1,15 +1,19 @@
 // Server-generated user-facing text (tutor protocol messages, notifications). Spanish first.
-// The safety protocol text is a reviewed static template (BE-SAF-02): never model-generated.
-// Changing it needs review by both developers and whoever approves child-safety wording.
+// The safety protocol text is a static template (BE-SAF-02): never model-generated.
+// DRAFT: it has NOT had the professional review scope §10 requires and must not be shown to
+// pilot families until that review closes. Changing it needs review by both developers and the
+// professional who approves child-safety wording.
 import { DEFAULT_LOCALE, type Locale } from './locales.ts';
 
 const ES = {
-  /** BE-SAF-02: approved protocol message (warm, help resources, no investigation). */
+  /**
+   * BE-SAF-02: DRAFT protocol message pending professional review (scope §10). Warm, help
+   * resources, no investigation. It does not tell the child the family was notified.
+   */
   'tutor.safety.protocol':
     'Gracias por contarme cómo te sientes. Lo que sientes es importante y no tienes que pasarlo solo o sola. ' +
-    'Habla con una persona adulta de confianza, como tu mamá, tu papá, tu encargado o alguien de tu escuela. ' +
-    'Si necesitas ayuda ahora, puedes llamar gratis a la línea del PANI al 1147 o al 911. ' +
-    'Ya le avisamos a tu familia para que te pueda acompañar.',
+    'Habla con una persona adulta de confianza. ' +
+    'Si necesitas ayuda ahora, puedes llamar gratis a la línea del PANI al 1147 o al 911.',
   /** BE-SAF-03 */
   'tutor.safety.personalData':
     'Recuerda no compartir datos personales aquí, como tu dirección, tu teléfono o el nombre de tu escuela. ¡Sigamos con la lección!',
@@ -36,9 +40,8 @@ export type MessageKey = keyof typeof ES;
 const EN: Record<MessageKey, string> = {
   'tutor.safety.protocol':
     'Thank you for telling me how you feel. What you feel matters and you do not have to go through it alone. ' +
-    'Talk to an adult you trust, like a parent, your guardian or someone at your school. ' +
-    'If you need help now, you can call the PANI line for free at 1147 or 911. ' +
-    'We have let your family know so they can be with you.',
+    'Talk to an adult you trust. ' +
+    'If you need help now, you can call the PANI line for free at 1147 or 911.',
   'tutor.safety.personalData':
     'Remember not to share personal data here, like your address, phone number or school name. Let us continue with the lesson!',
   'tutor.refusal.redirect': 'Let us get back to the lesson. Shall we continue with today’s topic?',

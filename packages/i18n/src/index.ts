@@ -13,3 +13,5 @@ export type {
   NotificationTextParams,
   ServerNotificationType,
 } from './notifications.ts';
+export { INTEREST_LABEL_IDS, interestText, interestMessage } from './interests.ts';
+export type { InterestLabelId, InterestText } from './interests.ts';

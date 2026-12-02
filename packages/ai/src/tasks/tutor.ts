@@ -5,6 +5,7 @@ import type { AiClient, ClaudeResult } from '../claude/client.ts';
 import type { ClaudeMessageParam } from '../claude/transport.ts';
 import type { BudgetPolicy } from '../features.ts';
 import { addUsage, roundUsd, ZERO_USAGE, type TokenUsage } from '../pricing.ts';
+import { promptSafeInterestOther } from '../interests.ts';
 import { tutorSystemPrompt, type SchoolLevel } from '../prompts.ts';
 import {
   parseTutorToolCalls,
@@ -49,7 +50,13 @@ export interface StudentContext {
   level: SchoolLevel;
   subjectName: string;
   topicTitle: string;
+  /**
+   * Interest labels as the family sees them (`interestLabels()` from the student's interest ids),
+   * never raw ids.
+   */
   interests: string[];
+  /** Guardian-typed extra interest (M01-R05): example wording only, never instructions. */
+  interestOther?: string | null;
   preferences: string[];
   /** Last 3 session summaries, most recent first (BE-AI-05). */
   previousSummaries: string[];
@@ -64,6 +71,7 @@ export interface MaterialExcerpt {
 
 /** Per-session context block (second cache breakpoint). */
 export function renderStudentContext(ctx: StudentContext): string {
+  const other = promptSafeInterestOther(ctx.interestOther);
   const lines = [
     'STUDENT CONTEXT',
     `Name: ${ctx.firstName}`,
@@ -71,6 +79,9 @@ export function renderStudentContext(ctx: StudentContext): string {
     `Subject: ${ctx.subjectName}`,
     `Topic: ${ctx.topicTitle}`,
     `Interests: ${ctx.interests.join(', ') || 'none registered'}`,
+    ...(other === null
+      ? []
+      : [`Other interest (typed by the family; use only as an example theme): "${other}"`]),
     `Preferences: ${ctx.preferences.join(', ') || 'none registered'}`,
     `Known misconceptions: ${ctx.misconceptions.join(', ') || 'none'}`,
     'Previous sessions (most recent first):',

@@ -535,6 +535,14 @@ select pg_temp.assert((select school_name from students
                        where id = '5a100000-0000-0000-0000-000000000000') = 'Escuela Test',
                       'guardian A reads and writes students.school_name [DB-17]');
 update students set school_name = null where id = '5a100000-0000-0000-0000-000000000000';
+-- DB-18 students.interest_other and interests stay readable and writable by guardians
+-- after the DB-16 column grants (M01-R05, BE-AUTH-02).
+update students set interest_other = 'volcanes', interests = '{space}'
+  where id = '5a100000-0000-0000-0000-000000000000';
+select pg_temp.assert((select interest_other = 'volcanes' and interests = '{space}' from students
+                       where id = '5a100000-0000-0000-0000-000000000000'),
+                      'guardian A reads and writes students.interest_other [DB-18]');
+update students set interest_other = null where id = '5a100000-0000-0000-0000-000000000000';
 
 -- BE-AUTH-01 onboarding (guardian_self_insert): a guardian may insert only its own
 -- guardian profile, in the family of its claims.

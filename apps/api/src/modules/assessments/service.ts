@@ -1,7 +1,7 @@
 // Assessments (specs/backend.md §4 Assessments, §7 BE-GRD-01..07, §8 BE-ENG-01..05).
 // Reads and access checks run under the caller's claims (RLS); writes that touch server-only
 // data (question keys, grading fields, mastery) go through ./privileged/store.ts.
-import { generateAssessmentQuestions, type QuestionSlotRequest } from '@tutoria/ai';
+import { generateAssessmentQuestions, interestLabels, type QuestionSlotRequest } from '@tutoria/ai';
 import type {
   AnswerInput,
   AnswerResponse,
@@ -22,6 +22,7 @@ import {
   startDifficulty,
   type AchievementCandidate,
 } from '@tutoria/engine';
+import { resolveLocale } from '@tutoria/i18n';
 import type { ApiDeps } from '../../deps.ts';
 import type { AuthContext, StudentAuth } from '../../lib/auth/context.ts';
 import { AppError } from '../../lib/errors.ts';
@@ -50,6 +51,7 @@ import {
   listItems,
   type AssessmentRow,
   type ItemRow,
+  type StudentProfileRow,
   type Tx,
 } from './repo.ts';
 import { uploadsPhotoResolver } from '../uploads/privileged/answer-photos.ts';
@@ -244,6 +246,7 @@ export async function createAssessment(
       description: o.description,
     })),
     slots: toGenerate,
+    ...interestWording(ctx.profile),
   });
   const bySlot = new Map(generated.map((g) => [g.slot, g]));
   const items: Array<
@@ -544,6 +547,21 @@ export async function submitAssessment(
 }
 
 /**
+ * M01-R05: interest labels (in the family's content locale, never ids) and the free-text extra
+ * interest for question wording. Generated questions belong to one student (`questions.student_id`),
+ * so a theme never reaches a sibling with different interests.
+ */
+function interestWording(profile: StudentProfileRow): {
+  interests: string[];
+  interestOther: string | null;
+} {
+  return {
+    interests: interestLabels(profile.interests, resolveLocale(profile.familyLocale)),
+    interestOther: profile.interestOther,
+  };
+}
+
+/**
  * BE-GRD-05: a wrong answer schedules a similar question later: a new `questions` row (origin
  * `bank`, same objective, one level easier) that BE-GRD-07 reuses in the next assessment.
  * Best effort: a failure is logged (ids only) and never fails the submit.
@@ -551,7 +569,7 @@ export async function submitAssessment(
 async function scheduleSimilarQuestions(
   api: ApiDeps,
   auth: StudentAuth,
-  profile: { level: 'primary' | 'secondary' | 'advanced'; grade: number },
+  profile: StudentProfileRow,
   items: readonly ItemRow[],
 ): Promise<void> {
   const wrong = items.filter((i) => i.graded && !i.graded.correct).slice(0, MAX_SIMILAR_QUESTIONS);
@@ -595,6 +613,7 @@ async function scheduleSimilarQuestions(
         difficulty: nextDifficulty(clampDifficulty(w.difficulty), false),
         similarTo: QuestionBody.parse(w.body).stem,
       })),
+      ...interestWording(profile),
     });
     await storeBankQuestions(
       api.db,

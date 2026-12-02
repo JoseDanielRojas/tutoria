@@ -3,6 +3,7 @@
 // decides when to show them (mock exam results only after submit, BE-GRD-05).
 import {
   AnswerInput,
+  InterestId,
   type AssessmentMode,
   type AssessmentStatus,
   type QuestionType,
@@ -129,6 +130,11 @@ export interface StudentProfileRow {
   grade: number;
   timezone: string;
   weeklyGoalMinutes: number | null;
+  /** Known interest ids (DB-18); question generation gets their i18n labels (M01-R05). */
+  interests: InterestId[];
+  /** Guardian-typed extra interest: prompt wording only, never logged. */
+  interestOther: string | null;
+  familyLocale: string;
 }
 
 export async function findStudentProfile(
@@ -138,7 +144,15 @@ export async function findStudentProfile(
   const row = await tx
     .selectFrom('students as s')
     .innerJoin('families as f', 'f.id', 's.family_id')
-    .select(['s.level', 's.grade', 'f.timezone', 's.weekly_goal_minutes'])
+    .select([
+      's.level',
+      's.grade',
+      'f.timezone',
+      's.weekly_goal_minutes',
+      's.interests',
+      's.interest_other',
+      'f.locale',
+    ])
     .where('s.id', '=', studentId)
     .executeTakeFirst();
   return row
@@ -147,6 +161,9 @@ export async function findStudentProfile(
         grade: row.grade,
         timezone: row.timezone,
         weeklyGoalMinutes: row.weekly_goal_minutes,
+        interests: row.interests.flatMap((i) => InterestId.safeParse(i).data ?? []),
+        interestOther: row.interest_other,
+        familyLocale: row.locale,
       }
     : undefined;
 }
