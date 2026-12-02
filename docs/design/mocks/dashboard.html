@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Frankie TutorIA · Panel de padres (maqueta)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<style>
+  .shell { min-height: 100dvh; display: grid; grid-template-columns: 88px minmax(0, 1fr); }
+  .content { min-width: 0; padding-bottom: var(--s7); max-width: 1200px; }
+
+  .nav { position: sticky; top: 0; height: 100dvh; display: flex; flex-direction: column; align-items: center; gap: var(--s1);
+    padding: var(--s5) 0; background: var(--surface-1); }
+  .nav a { width: 76px; min-height: 60px; display: grid; justify-items: center; align-content: center; gap: 4px;
+    color: var(--text-2); text-decoration: none; font-size: var(--t-caption); font-weight: 600; border-radius: var(--r-control); }
+  .nav a svg { width: 24px; height: 24px; }
+  .nav a[aria-current="page"] { color: var(--text); }
+  .nav a[aria-current="page"] svg { color: var(--accent); }
+  .nav .logo { font: 800 22px/1 var(--display); margin-bottom: var(--s4); }
+  .nav .logo b { color: var(--accent); }
+  .nav .logo small { display: block; font: 800 15px/1.2 var(--display); }
+  .nav .settings { margin-top: auto; }
+
+  .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--s4); padding: var(--s5) var(--s5) var(--s4); }
+  .top h1 { font: 800 var(--t-title)/1 var(--display); margin: 0 0 4px; }
+  .top p { margin: 0; color: var(--text-2); font-size: var(--t-secondary); }
+  .switch { display: inline-flex; background: var(--surface-1); border-radius: 999px; padding: 4px; gap: 4px; }
+  .switch button { min-height: var(--tap); padding: 0 var(--s4); border-radius: 999px; border: 0; background: transparent; color: var(--text-2);
+    font-weight: 600; font-size: var(--t-secondary); display: inline-flex; align-items: center; gap: var(--s2); }
+  .switch button[aria-pressed="true"] { background: var(--surface-3); color: var(--text); }
+  .avatar { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 800 15px/1 var(--display); background: var(--text); color: var(--ground); }
+
+  section { margin-bottom: var(--s6); }
+
+  /* review row: alert tiles with their cover */
+  .alert { flex: 0 0 360px; scroll-snap-align: start; display: grid; grid-template-columns: 72px 1fr; gap: var(--s3);
+    background: var(--surface-1); border-radius: var(--r-tile); padding: var(--s3); }
+  .alert .art { aspect-ratio: 2 / 3; border-radius: 10px; overflow: hidden; }
+  .alert .art svg { display: block; width: 100%; height: 100%; }
+  .alert h3 { margin: var(--s1) 0 var(--s2); font: 700 22px/1.05 var(--display); }
+  .alert .chip { margin-bottom: var(--s2); }
+  .alert p { margin: 0 0 var(--s2); color: var(--text-2); font-size: var(--t-secondary); line-height: 1.4; }
+  .alert .link { background: transparent; border: 0; padding: 0; min-height: var(--tap); color: var(--accent); font-weight: 700; font-size: var(--t-secondary); display: inline-flex; align-items: center; gap: 4px; }
+
+  /* coverage table */
+  .coverage { margin: 0 var(--s5); display: grid; gap: 0; background: var(--surface-1); border-radius: var(--r-tile); padding: var(--s2) var(--s4); }
+  .cov-row { display: grid; grid-template-columns: 170px minmax(0, 1fr) auto; gap: var(--s4); align-items: center; padding: var(--s3) 0; border-bottom: 1px solid var(--line); }
+  .cov-row:last-child { border-bottom: 0; }
+  .cov-row .subj { font-weight: 700; display: flex; align-items: center; gap: var(--s2); }
+  .bar { display: flex; height: 14px; border-radius: 7px; overflow: hidden; background: var(--surface-3); }
+  .bar .m { background: var(--text); }
+  .bar .a { background: repeating-linear-gradient(135deg, var(--text-2) 0 3px, transparent 3px 6px); }
+  .bar .s { box-shadow: inset 0 0 0 2px var(--text-3); border-radius: 0 7px 7px 0; }
+  .cov-row .nums { color: var(--text-2); font-size: var(--t-caption); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+  .legend { display: flex; flex-wrap: wrap; gap: var(--s4); padding: var(--s3) var(--s5) 0; color: var(--text-2); font-size: var(--t-caption); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 18px; height: 10px; border-radius: 3px; display: inline-block; }
+  .legend .m { background: var(--text); }
+  .legend .a { background: repeating-linear-gradient(135deg, var(--text-2) 0 3px, transparent 3px 6px); }
+  .legend .s { box-shadow: inset 0 0 0 2px var(--text-3); }
+
+  /* week: minutes per day + one goal line */
+  .week { margin: 0 var(--s5); background: var(--surface-1); border-radius: var(--r-tile); padding: var(--s4); display: grid; gap: var(--s4); }
+  .daybars { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--s2); align-items: end; height: 120px; }
+  .daybars li { display: grid; justify-items: center; gap: 4px; align-content: end; height: 100%; }
+  .bar-v { width: 100%; max-width: 40px; height: calc(var(--m) * 2.4px); min-height: 3px; border-radius: 6px 6px 2px 2px; background: var(--text); }
+  .daybars b { font: 700 var(--t-secondary)/1 var(--ui); font-variant-numeric: tabular-nums; }
+  .daybars span:last-child { font-size: var(--t-caption); color: var(--text-2); font-weight: 700; }
+  .daybars .today .bar-v { background: transparent; box-shadow: inset 0 0 0 2px var(--accent); }
+  .daybars .today span:last-child { color: var(--accent); }
+  .daybars .future .bar-v { background: var(--surface-3); }
+  .daybars .future b { color: var(--text-2); }
+  .goal-line { display: grid; gap: var(--s2); color: var(--text-2); font-size: var(--t-secondary); }
+  .goal-line strong { color: var(--text); }
+  .goal-line .mastery { height: 6px; border-radius: 3px; }
+  .goal-line .mastery i { background: var(--accent); }
+
+  .ach { flex: 0 0 300px; display: grid; grid-template-columns: 56px 1fr; gap: var(--s3); align-items: center; background: var(--surface-1); border-radius: var(--r-tile); padding: var(--s3); }
+  .ach .art { aspect-ratio: 2 / 3; border-radius: 8px; overflow: hidden; }
+  .ach .art svg { display: block; width: 100%; height: 100%; }
+  .ach p { margin: 0; font-size: var(--t-secondary); }
+  .ach small { color: var(--text-2); font-size: var(--t-caption); }
+
+  @media (max-width: 767px) {
+    .shell { grid-template-columns: minmax(0, 1fr); }
+    .nav { position: fixed; inset: auto 0 0 0; top: auto; height: auto; flex-direction: row; justify-content: space-around;
+      padding: var(--s2) var(--s1) calc(var(--s2) + env(safe-area-inset-bottom)); z-index: 5; box-shadow: 0 -10px 24px rgb(0 0 0 / 0.4); }
+    .nav .logo, .nav .settings { display: none; }
+    .nav a { width: auto; flex: 1; font-size: 12px; }
+    .content { padding-bottom: 96px; }
+    .top { padding: var(--s5) var(--s4) var(--s4); }
+    .switch { width: 100%; } .switch button { flex: 1; justify-content: center; }
+    .alert { flex-basis: 300px; }
+    .coverage { margin: 0 var(--s4); padding: var(--s1) var(--s3); }
+    .cov-row { grid-template-columns: 1fr auto; gap: var(--s2) var(--s3); }
+    .cov-row { grid-template-columns: minmax(0, 1fr); }
+    .cov-row .nums { text-align: left; white-space: normal; }
+    .legend { padding: var(--s3) var(--s4) 0; }
+    .week { margin: 0 var(--s4); }
+  }
+</style>
+</head>
+<body>
+<!--
+THESIS: The guardian's view is the same shelf, seen from above: what needs attention first, then coverage per subject, then the week. Refuses the hero-metric KPI dashboard and the grey school report card.
+OWN-WORLD: Deep navy ground, the child's covers reused as the identity of every topic, one amber action color; states carried by pattern (solid, hatched, outline) as well as tone.
+STORY: Ana sees in seconds which topic needs reinforcement and how ready Sofía is for Thursday's exam, checks coverage per subject, and switches to Mateo.
+FIRST VIEWPORT: Greeting + student switch; the "Para revisar" row with two alert tiles; coverage per subject begins.
+FORM: Streaming catalog wall (user-chosen challenger), guardian density; seed key 5ac53541.
+FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
+-->
+
+<div class="shell">
+  <nav class="nav" aria-label="Principal">
+    <div class="logo">Frankie<small>Tutor<b>IA</b></small></div>
+    <a href="#" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Inicio</a>
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendario</a>
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Material</a>
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Plan</a>
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Reportes</a>
+    <a href="#" class="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Ajustes</a>
+  </nav>
+
+  <main class="content">
+    <div class="top">
+      <div>
+        <h1>Buenas tardes, Ana</h1>
+        <p>Así va la semana de Sofía.</p>
+      </div>
+      <div class="switch" role="group" aria-label="Estudiante">
+        <button type="button" aria-pressed="true"><span class="avatar" aria-hidden="true">S</span>Sofía · 4.º</button>
+        <button type="button" aria-pressed="false"><span class="avatar" aria-hidden="true">M</span>Mateo · 7.º</button>
+      </div>
+    </div>
+
+    <section aria-labelledby="review-title">
+      <div class="row-head"><h2 id="review-title">Para revisar</h2><span>2 avisos</span></div>
+      <ol class="rail">
+        <li class="alert">
+          <div class="art" aria-hidden="true"><svg><use href="covers.svg#cv-silaba"/></svg></div>
+          <div>
+            <h3>La sílaba tónica</h3>
+            <span class="chip chip--reinforce">A reforzar</span>
+            <p>Después de 3 explicaciones distintas todavía le cuesta. Quedó un repaso para el viernes.</p>
+            <button class="link" type="button">Ver la conversación</button>
+          </div>
+        </li>
+        <li class="alert">
+          <div class="art" aria-hidden="true"><svg><use href="covers.svg#cv-simbolos"/></svg></div>
+          <div>
+            <h3>Los símbolos patrios</h3>
+            <span class="chip">Examen en 7 días</span>
+            <p>2 de 5 pilares listos. El plan le propone una sesión diaria y un simulacro el martes.</p>
+            <button class="link" type="button">Ver el plan</button>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="cov-title">
+      <div class="row-head"><h2 id="cov-title">Cubrimiento por materia</h2><span>objetivos del temario</span></div>
+      <div class="coverage">
+        <div class="cov-row">
+          <span class="subj">Matemáticas</span>
+          <div class="bar" role="img" aria-label="12 objetivos: 4 dominados, 2 evaluados, 3 vistos"><span class="m" style="width:33%"></span><span class="a" style="width:17%"></span><span class="s" style="width:25%"></span></div>
+          <span class="nums">4 dominados · 2 evaluados · 3 vistos / 12</span>
+        </div>
+        <div class="cov-row">
+          <span class="subj">Español</span>
+          <div class="bar" role="img" aria-label="10 objetivos: 1 dominado, 3 evaluados, 2 vistos"><span class="m" style="width:10%"></span><span class="a" style="width:30%"></span><span class="s" style="width:20%"></span></div>
+          <span class="nums">1 dominado · 3 evaluados · 2 vistos / 10</span>
+        </div>
+        <div class="cov-row">
+          <span class="subj">Estudios Sociales</span>
+          <div class="bar" role="img" aria-label="5 objetivos: 0 dominados, 2 evaluados, 1 visto"><span class="a" style="width:40%"></span><span class="s" style="width:20%"></span></div>
+          <span class="nums">0 dominados · 2 evaluados · 1 visto / 5</span>
+        </div>
+        <div class="cov-row">
+          <span class="subj">Ciencias</span>
+          <div class="bar" role="img" aria-label="8 objetivos: 2 dominados, 1 evaluado, 2 vistos"><span class="m" style="width:25%"></span><span class="a" style="width:12.5%"></span><span class="s" style="width:25%"></span></div>
+          <span class="nums">2 dominados · 1 evaluado · 2 vistos / 8</span>
+        </div>
+      </div>
+      <div class="legend" aria-hidden="true">
+        <span><i class="m"></i>Dominado</span><span><i class="a"></i>Evaluado</span><span><i class="s"></i>Visto en clase</span>
+      </div>
+    </section>
+
+    <section aria-labelledby="week-title">
+      <div class="row-head"><h2 id="week-title">Esta semana</h2></div>
+      <div class="week">
+        <ol class="daybars" aria-label="Minutos de estudio por día">
+          <li><span class="bar-v" style="--m:15"></span><b>15</b><span>L</span></li>
+          <li><span class="bar-v" style="--m:10"></span><b>10</b><span>K</span></li>
+          <li><span class="bar-v" style="--m:15"></span><b>15</b><span>M</span></li>
+          <li class="today"><span class="bar-v" style="--m:0"></span><b>0</b><span>J</span></li>
+          <li class="future"><span class="bar-v" style="--m:0"></span><b>&ndash;</b><span>V</span></li>
+          <li class="future"><span class="bar-v" style="--m:0"></span><b>&ndash;</b><span>S</span></li>
+          <li class="future"><span class="bar-v" style="--m:0"></span><b>&ndash;</b><span>D</span></li>
+        </ol>
+        <div class="goal-line">
+          <span><strong>40 de 90 min</strong> esta semana · 3 días seguidos · 4 sesiones</span>
+          <div class="mastery" role="img" aria-label="Meta semanal: 40 de 90 minutos"><i style="width:44%"></i></div>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="ach-title">
+      <div class="row-head"><h2 id="ach-title">Logros recientes</h2></div>
+      <ol class="rail">
+        <li class="ach"><div class="art" aria-hidden="true"><svg><use href="covers.svg#cv-decimales"/></svg></div><div><p>Sofía dominó <strong>Números decimales</strong></p><small>Martes · 2 evaluaciones con más de 80 %</small></div></li>
+      </ol>
+    </section>
+    <p style="color:var(--text-3);font-size:var(--t-caption);padding:0 var(--s5)">Maqueta: datos y portadas de ejemplo.</p>
+  </main>
+</div>
+</body>
+</html>

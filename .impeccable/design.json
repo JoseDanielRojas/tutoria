@@ -1,0 +1,642 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-01T18:50:34.114751+00:00",
+  "title": "Design System: Frankie TutorIA",
+  "extensions": {
+    "colorMeta": {
+      "ground": {
+        "role": "neutral",
+        "displayName": "Night Ground",
+        "canonical": "#0d1020",
+        "tonalRamp": [
+          "#12162c",
+          "#202850",
+          "#2f3a74",
+          "#4252a3",
+          "#6775c1",
+          "#929cd3",
+          "#bec4e4",
+          "#e6e8f5"
+        ]
+      },
+      "surface-1": {
+        "role": "neutral",
+        "displayName": "Shelf Navy",
+        "canonical": "#151a2e",
+        "tonalRamp": [
+          "#13182a",
+          "#232c4d",
+          "#333f70",
+          "#48599e",
+          "#6c7cbc",
+          "#96a1cf",
+          "#c0c7e2",
+          "#e6e9f4"
+        ]
+      },
+      "surface-2": {
+        "role": "neutral",
+        "displayName": "Raised Navy",
+        "canonical": "#1e2440",
+        "tonalRamp": [
+          "#14172a",
+          "#242b4c",
+          "#343f6f",
+          "#49589c",
+          "#6d7bbb",
+          "#97a1ce",
+          "#c0c6e2",
+          "#e7e9f4"
+        ]
+      },
+      "surface-3": {
+        "role": "neutral",
+        "displayName": "Track Navy",
+        "canonical": "#283057",
+        "tonalRamp": [
+          "#13172a",
+          "#232a4d",
+          "#333e70",
+          "#48579d",
+          "#6c7abc",
+          "#96a0cf",
+          "#c0c6e2",
+          "#e7e9f4"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Rule",
+        "canonical": "#2c3354",
+        "tonalRamp": [
+          "#151828",
+          "#272d4a",
+          "#38416b",
+          "#4f5b97",
+          "#727eb5",
+          "#9ba3ca",
+          "#c3c8df",
+          "#e8eaf3"
+        ]
+      },
+      "stage": {
+        "role": "neutral",
+        "displayName": "Stage Black",
+        "canonical": "#070914",
+        "tonalRamp": [
+          "#10142d",
+          "#1d2553",
+          "#2a3679",
+          "#3c4daa",
+          "#6070c7",
+          "#8e99d7",
+          "#bbc2e7",
+          "#e5e7f6"
+        ]
+      },
+      "text": {
+        "role": "neutral",
+        "displayName": "Paper White",
+        "canonical": "#f3f4f8",
+        "tonalRamp": [
+          "#171a27",
+          "#292f47",
+          "#3c4567",
+          "#556191",
+          "#7883b0",
+          "#9ea6c7",
+          "#c5cadd",
+          "#e8eaf2"
+        ]
+      },
+      "text-2": {
+        "role": "neutral",
+        "displayName": "Fog",
+        "canonical": "#a9b0c8",
+        "tonalRamp": [
+          "#181b25",
+          "#2c3144",
+          "#404864",
+          "#5a658c",
+          "#7c87ab",
+          "#a2a9c3",
+          "#c7ccdb",
+          "#e9ebf1"
+        ]
+      },
+      "text-3": {
+        "role": "neutral",
+        "displayName": "Dusk",
+        "canonical": "#7f88a6",
+        "tonalRamp": [
+          "#191c24",
+          "#2e3342",
+          "#434a60",
+          "#5e6887",
+          "#818aa7",
+          "#a5abc0",
+          "#c9cdd9",
+          "#eaebf0"
+        ]
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Marquee Amber",
+        "canonical": "#ffb21e",
+        "tonalRamp": [
+          "#3d2800",
+          "#704a00",
+          "#a36b00",
+          "#e69700",
+          "#ffb629",
+          "#ffcb66",
+          "#ffe0a3",
+          "#fff3db"
+        ]
+      },
+      "accent-press": {
+        "role": "primary",
+        "displayName": "Pressed Amber",
+        "canonical": "#f09d00",
+        "tonalRamp": [
+          "#3d2800",
+          "#704900",
+          "#a36b00",
+          "#e69600",
+          "#ffb529",
+          "#ffca66",
+          "#ffdfa3",
+          "#fff3db"
+        ]
+      },
+      "on-accent": {
+        "role": "primary",
+        "displayName": "On-Amber Ink",
+        "canonical": "#1a1200",
+        "tonalRamp": [
+          "#3d2a00",
+          "#704e00",
+          "#a37100",
+          "#e69f00",
+          "#ffbd29",
+          "#ffd066",
+          "#ffe3a3",
+          "#fff4db"
+        ]
+      },
+      "ok": {
+        "role": "secondary",
+        "displayName": "Mastered Mint",
+        "canonical": "#3ddc97",
+        "tonalRamp": [
+          "#093421",
+          "#115f3d",
+          "#198a59",
+          "#23c27d",
+          "#4ade9e",
+          "#7de8ba",
+          "#b1f1d5",
+          "#e1faef"
+        ]
+      },
+      "on-ok": {
+        "role": "secondary",
+        "displayName": "On-Mint Ink",
+        "canonical": "#06291a",
+        "tonalRamp": [
+          "#083522",
+          "#0e623e",
+          "#158e5a",
+          "#1dc87f",
+          "#44e49f",
+          "#7aebbb",
+          "#aff3d6",
+          "#e0faef"
+        ]
+      },
+      "reinforce": {
+        "role": "secondary",
+        "displayName": "Reinforce Coral",
+        "canonical": "#ff8a5c",
+        "tonalRamp": [
+          "#3d1100",
+          "#702000",
+          "#a32e00",
+          "#e64100",
+          "#ff6529",
+          "#ff9166",
+          "#ffbda3",
+          "#ffe5db"
+        ]
+      },
+      "on-reinforce": {
+        "role": "secondary",
+        "displayName": "On-Coral Ink",
+        "canonical": "#2a0f04",
+        "tonalRamp": [
+          "#381405",
+          "#66250a",
+          "#95350e",
+          "#d24b14",
+          "#ec6f3b",
+          "#f29873",
+          "#f7c1ab",
+          "#fce7de"
+        ]
+      },
+      "subj-math": {
+        "role": "tertiary",
+        "displayName": "Math Vermilion",
+        "canonical": "#ff6b4a",
+        "tonalRamp": [
+          "#3d0b00",
+          "#701400",
+          "#a31e00",
+          "#e62a00",
+          "#ff5029",
+          "#ff8266",
+          "#ffb4a3",
+          "#ffe2db"
+        ]
+      },
+      "subj-math-deep": {
+        "role": "tertiary",
+        "displayName": "Math Vermilion Deep",
+        "canonical": "#3a1710",
+        "tonalRamp": [
+          "#30130d",
+          "#582318",
+          "#803323",
+          "#b44732",
+          "#d16b57",
+          "#de9687",
+          "#ebc0b7",
+          "#f7e6e3"
+        ]
+      },
+      "subj-spanish": {
+        "role": "tertiary",
+        "displayName": "Spanish Sky",
+        "canonical": "#4da3ff",
+        "tonalRamp": [
+          "#001e3d",
+          "#003670",
+          "#004fa3",
+          "#006fe6",
+          "#2990ff",
+          "#66b0ff",
+          "#a3d0ff",
+          "#dbedff"
+        ]
+      },
+      "subj-spanish-deep": {
+        "role": "tertiary",
+        "displayName": "Spanish Sky Deep",
+        "canonical": "#0f2440",
+        "tonalRamp": [
+          "#0c1c32",
+          "#15335b",
+          "#1f4a84",
+          "#2c69ba",
+          "#518ad6",
+          "#83ace2",
+          "#b5cdee",
+          "#e2ecf8"
+        ]
+      },
+      "subj-social": {
+        "role": "tertiary",
+        "displayName": "Social Marigold",
+        "canonical": "#ffc145",
+        "tonalRamp": [
+          "#3d2900",
+          "#704b00",
+          "#a36d00",
+          "#e69900",
+          "#ffb829",
+          "#ffcc66",
+          "#ffe0a3",
+          "#fff3db"
+        ]
+      },
+      "subj-social-deep": {
+        "role": "tertiary",
+        "displayName": "Social Marigold Deep",
+        "canonical": "#3a2a08",
+        "tonalRamp": [
+          "#362707",
+          "#63470e",
+          "#8f6814",
+          "#ca921c",
+          "#e5b143",
+          "#ecc779",
+          "#f4deae",
+          "#fbf2e0"
+        ]
+      },
+      "subj-science": {
+        "role": "tertiary",
+        "displayName": "Science Mint",
+        "canonical": "#3ddc97",
+        "tonalRamp": [
+          "#093421",
+          "#115f3d",
+          "#198a59",
+          "#23c27d",
+          "#4ade9e",
+          "#7de8ba",
+          "#b1f1d5",
+          "#e1faef"
+        ]
+      },
+      "subj-science-deep": {
+        "role": "tertiary",
+        "displayName": "Science Mint Deep",
+        "canonical": "#0b3324",
+        "tonalRamp": [
+          "#0b3224",
+          "#145c41",
+          "#1d865f",
+          "#29bd85",
+          "#4fd9a5",
+          "#81e4bf",
+          "#b3efd9",
+          "#e2f9f0"
+        ]
+      },
+      "subj-english": {
+        "role": "tertiary",
+        "displayName": "English Violet",
+        "canonical": "#b07cff",
+        "tonalRamp": [
+          "#18003d",
+          "#2d0070",
+          "#4100a3",
+          "#5b00e6",
+          "#7e29ff",
+          "#a366ff",
+          "#c8a3ff",
+          "#e9dbff"
+        ]
+      },
+      "subj-english-deep": {
+        "role": "tertiary",
+        "displayName": "English Violet Deep",
+        "canonical": "#24133d",
+        "tonalRamp": [
+          "#1c0f2f",
+          "#321b56",
+          "#49277c",
+          "#6737af",
+          "#895ccc",
+          "#ab8adb",
+          "#cdb9e9",
+          "#ebe4f7"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "hero": {
+        "displayName": "Hero",
+        "purpose": "Featured cover title on the student home; one per view."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Screen titles; 24-30px on phone."
+      },
+      "action": {
+        "displayName": "Action",
+        "purpose": "Big touch answers and the primary Continuar button; display numerals share the face."
+      },
+      "row": {
+        "displayName": "Row",
+        "purpose": "Row headings above rails."
+      },
+      "lead": {
+        "displayName": "Lead",
+        "purpose": "Current tutor question; subtitles in the explanation player."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Conversation and descriptions, max 62ch."
+      },
+      "secondary": {
+        "displayName": "Secondary",
+        "purpose": "Tile names, button labels."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Metadata, chips, nav labels; the size floor."
+      }
+    },
+    "shadows": [
+      {
+        "name": "cover-drop",
+        "value": "0 10px 24px rgb(0 0 0 / 0.45)",
+        "purpose": "Every 2:3 cover in a rail."
+      },
+      {
+        "name": "cover-featured",
+        "value": "0 20px 40px rgb(0 0 0 / 0.55)",
+        "purpose": "Featured Continuar cover (tilted -2deg)."
+      },
+      {
+        "name": "lifted-focus",
+        "value": "0 0 0 3px #ffb21e, 0 16px 32px rgb(0 0 0 / 0.45)",
+        "purpose": "Current pillar tile."
+      },
+      {
+        "name": "focus-ring",
+        "value": "0 0 0 3px #ffb21e",
+        "purpose": "Next task tile, selected answer option."
+      },
+      {
+        "name": "docked-edge",
+        "value": "0 -10px 24px rgb(0 0 0 / 0.4)",
+        "purpose": "Phone bottom bar and answer dock."
+      },
+      {
+        "name": "primary-glow",
+        "value": "0 10px 24px rgb(255 178 30 / 0.25)",
+        "purpose": "Primary Continuar button only."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "All lifts, opens and recedes."
+      },
+      {
+        "name": "lift",
+        "value": "translateY(-4px) over 0.4s",
+        "purpose": "Focused or current tile rise."
+      },
+      {
+        "name": "recede",
+        "value": "opacity 0.55 on art and surfaces only, 0.4s",
+        "purpose": "Out-of-focus rows; never text."
+      },
+      {
+        "name": "open-pillar",
+        "value": "flex-basis 148px to 280px over 0.7s",
+        "purpose": "Current pillar tile opening."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "all transitions and animations off",
+        "purpose": "Reduce Motion: state stays, movement goes."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone",
+        "value": "< 768px"
+      },
+      {
+        "name": "tablet",
+        "value": "768-1199px"
+      },
+      {
+        "name": "desktop",
+        "value": ">= 1200px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Continuar / Enviar: the one amber action per view.",
+      "html": "<button class=\"ds-btn-primary\">Continuar <svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></button>",
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;gap:12px;min-height:60px;padding:0 32px;border:0;border-radius:12px;background:#ffb21e;color:#1a1200;font:800 26px/1 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.03em;box-shadow:0 10px 24px rgb(255 178 30 / .25);cursor:pointer;transition:background .2s}.ds-btn-primary:hover,.ds-btn-primary:active{background:#f09d00}.ds-btn-primary:focus-visible{outline:3px solid #ffb21e;outline-offset:3px}"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Secondary action (Subir material): pill with a 2px Rule border.",
+      "html": "<button class=\"ds-btn-outline\"><svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 16V4M7 9l5-5 5 5M4 20h16\"/></svg>Subir material</button>",
+      "css": ".ds-btn-outline{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid #2c3354;background:transparent;color:#f3f4f8;font:600 15px/1 system-ui,sans-serif;cursor:pointer}.ds-btn-outline:hover{background:#1e2440}.ds-btn-outline:focus-visible{outline:3px solid #ffb21e;outline-offset:3px}"
+    },
+    {
+      "name": "Answer Option",
+      "kind": "button",
+      "refersTo": "answer-option",
+      "description": "Large touch answer; selected = surface step + amber ring + 2px rise.",
+      "html": "<div class=\"ds-tf\"><button class=\"ds-opt\" aria-pressed=\"true\">Verdadero</button><button class=\"ds-opt\" aria-pressed=\"false\">Falso</button></div>",
+      "css": ".ds-tf{display:grid;grid-template-columns:1fr 1fr;gap:12px;background:#151a2e;padding:12px;border-radius:14px}.ds-opt{min-height:56px;border:0;border-radius:12px;background:#1e2440;color:#f3f4f8;font:800 26px/1 'Barlow Condensed',sans-serif;letter-spacing:.02em;cursor:pointer;transition:transform .25s cubic-bezier(.16,1,.3,1),box-shadow .25s}.ds-opt:hover{background:#283057}.ds-opt[aria-pressed=true]{background:#283057;box-shadow:0 0 0 3px #ffb21e;transform:translateY(-2px)}.ds-opt:focus-visible{outline:3px solid #ffb21e;outline-offset:3px}"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "text-input",
+      "description": "Answer field: sits one step below its panel; amber border on focus.",
+      "html": "<textarea class=\"ds-input\" placeholder=\"Explícame por qué…\" aria-label=\"Tu respuesta\"></textarea>",
+      "css": ".ds-input{width:100%;min-height:52px;resize:none;border-radius:12px;border:2px solid #2c3354;background:#0d1020;color:#f3f4f8;font:17px/1.4 system-ui,sans-serif;padding:12px;caret-color:#ffb21e}.ds-input::placeholder{color:#7f88a6}.ds-input:focus{outline:none;border-color:#ffb21e}"
+    },
+    {
+      "name": "Chips",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Neutral, interest (amber), ok and reinforce chips; states always carry a word.",
+      "html": "<span class=\"ds-chip ds-chip--interest\">con fútbol</span> <span class=\"ds-chip\">Matemáticas</span> <span class=\"ds-chip ds-chip--ok\">Dominado</span> <span class=\"ds-chip ds-chip--re\">A reforzar</span>",
+      "css": ".ds-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#1e2440;color:#f3f4f8;font:600 13px/1.2 system-ui,sans-serif}.ds-chip--interest{background:#ffb21e;color:#1a1200}.ds-chip--ok{background:#3ddc97;color:#06291a}.ds-chip--re{background:#ff8a5c;color:#2a0f04}"
+    },
+    {
+      "name": "Cover Tile",
+      "kind": "card",
+      "refersTo": "cover-tile",
+      "description": "2:3 lettered subject x interest poster with mastery track; lifts on focus.",
+      "html": "<a class=\"ds-cover\" href=\"#\"><div class=\"ds-art\"><svg viewBox=\"0 0 120 180\"><rect width=\"120\" height=\"180\" fill=\"#ff6b4a\"/><text x=\"8\" y=\"34\" font-family=\"Barlow Condensed,sans-serif\" font-weight=\"800\" font-size=\"25\" fill=\"#0d1020\">Fracciones</text><circle cx=\"62\" cy=\"104\" r=\"30\" fill=\"#fff\" stroke=\"#0d1020\" stroke-width=\"2.5\"/></svg></div><div class=\"ds-mastery\"><i style=\"width:62%\"></i></div><span class=\"ds-cover-name\">Fracciones</span></a>",
+      "css": ".ds-cover{display:grid;gap:8px;width:132px;color:#f3f4f8;text-decoration:none;transition:transform .4s cubic-bezier(.16,1,.3,1)}.ds-cover:hover,.ds-cover:focus-visible{transform:translateY(-4px)}.ds-cover:focus-visible{outline:3px solid #ffb21e;outline-offset:3px;border-radius:14px}.ds-art{aspect-ratio:2/3;border-radius:14px;overflow:hidden;box-shadow:0 10px 24px rgb(0 0 0 / .45)}.ds-art svg{display:block;width:100%;height:100%}.ds-mastery{height:4px;border-radius:2px;background:#283057;overflow:hidden}.ds-mastery i{display:block;height:100%;background:#f3f4f8}.ds-cover-name{font:600 15px/1.25 system-ui,sans-serif}"
+    },
+    {
+      "name": "Pillar Row",
+      "kind": "custom",
+      "refersTo": "pillar-tile-now",
+      "description": "Session progress through the pillar cycle: done (mint check), current (lifted, amber ring, open), pending (outline).",
+      "html": "<div class=\"ds-pillars\"><div class=\"ds-pt ds-pt--done\"><span class=\"ds-b\"><svg viewBox=\"0 0 24 24\" width=\"14\" height=\"14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" aria-hidden=\"true\"><path d=\"M5 12l5 5 9-10\"/></svg></span><b>1</b><span>Diagnóstico</span></div><div class=\"ds-pt ds-pt--now\"><b>2</b><span>Te lo explico</span><div class=\"ds-steps\"><i class=\"on\"></i><i></i><i></i></div></div><div class=\"ds-pt\"><b>3</b><span>Verificación</span></div></div>",
+      "css": ".ds-pillars{display:flex;gap:12px;align-items:flex-start;padding:8px 0}.ds-pt{position:relative;flex:0 0 148px;min-height:88px;padding:12px;border-radius:14px;box-shadow:inset 0 0 0 2px #2c3354;display:flex;flex-direction:column;justify-content:space-between;color:#a9b0c8;font:600 15px/1.25 system-ui,sans-serif}.ds-pt b{font:800 30px/1 'Barlow Condensed',sans-serif}.ds-pt--done{background:#151a2e;box-shadow:none}.ds-pt--done b{color:#3ddc97}.ds-b{position:absolute;top:12px;right:12px;width:26px;height:26px;border-radius:50%;background:#3ddc97;color:#06291a;display:grid;place-items:center}.ds-pt--now{flex-basis:280px;background:#1e2440;color:#f3f4f8;box-shadow:0 0 0 3px #ffb21e,0 16px 32px rgb(0 0 0 / .45);transform:translateY(-4px)}.ds-pt--now b{color:#ffb21e}.ds-steps{display:flex;gap:4px;margin-top:8px}.ds-steps i{flex:1;height:4px;border-radius:2px;background:#283057}.ds-steps i.on{background:#ffb21e}"
+    },
+    {
+      "name": "Navigation Rail",
+      "kind": "nav",
+      "refersTo": "nav-item",
+      "description": "Tablet/desktop rail (bottom tab bar on phone); active = Paper White label + amber icon.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Principal\"><div class=\"ds-logo\">Tutor<b>IA</b></div><a href=\"#\" aria-current=\"page\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 11l8-7 8 7v9h-5v-6H9v6H4z\"/></svg>Hoy</a><a href=\"#\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/></svg>Plan</a></nav>",
+      "css": ".ds-nav{display:flex;flex-direction:column;align-items:center;gap:8px;width:88px;padding:24px 0;background:#151a2e}.ds-logo{font:800 22px/1 'Barlow Condensed',sans-serif;color:#f3f4f8;margin-bottom:16px}.ds-logo b{color:#ffb21e}.ds-nav a{width:72px;min-height:64px;display:grid;justify-items:center;align-content:center;gap:4px;color:#a9b0c8;text-decoration:none;font:600 13px/1.2 system-ui,sans-serif;border-radius:12px}.ds-nav a svg{width:26px;height:26px}.ds-nav a:hover{background:#1e2440}.ds-nav a[aria-current=page]{color:#f3f4f8}.ds-nav a[aria-current=page] svg{color:#ffb21e}.ds-nav a:focus-visible{outline:3px solid #ffb21e;outline-offset:3px}"
+    },
+    {
+      "name": "Coverage Bar",
+      "kind": "custom",
+      "refersTo": "container-panel",
+      "description": "Guardian coverage per subject: solid mastered, hatched assessed, outlined seen.",
+      "html": "<div class=\"ds-cov\" role=\"img\" aria-label=\"12 objetivos: 4 dominados, 2 evaluados, 3 vistos\"><span class=\"m\" style=\"width:33%\"></span><span class=\"a\" style=\"width:17%\"></span><span class=\"s\" style=\"width:25%\"></span></div>",
+      "css": ".ds-cov{display:flex;height:14px;width:320px;border-radius:7px;overflow:hidden;background:#283057}.ds-cov .m{background:#f3f4f8}.ds-cov .a{background:repeating-linear-gradient(135deg,#a9b0c8 0 3px,transparent 3px 6px)}.ds-cov .s{box-shadow:inset 0 0 0 2px #7f88a6;border-radius:0 7px 7px 0}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Catalog Wall",
+    "overview": "Frankie TutorIA looks like a streaming catalog that belongs to one child. A deep navy ground holds finite rows of 2:3 poster covers. Each cover is a topic drawn as subject × the child's interest (\"Fracciones · con fútbol\"). One amber ring marks what has focus. The focused tile or row lifts, and everything else recedes by surface, art opacity and size, never by dimming text. Titles are set in a condensed display face in sentence case. Everything you read sits in the platform's own system UI face. The session, the student home and the guardian dashboard are the same shelf seen from different distances: the student browses it, the session opens one title, and the guardian looks at it from above.\n\nDensity is calm. Rows are finite, nothing autoplays, and there are no leaderboards. Progress is shown as mastery under covers, pillar tiles and coverage bars, never as speed or rank. Subject color belongs to the cover art. The UI chrome stays neutral navy plus amber, so the child's titles are the only saturated objects on screen. The direction rejects the grey school-platform grid of links, the chat-first column, and the hero-metric KPI dashboard.\n\nThe identity stays constant across iOS, Android and web. Navigation chrome, type rendering, targets and gestures adapt to each OS (platform: adaptive).",
+    "keyCharacteristics": [
+      "Deep navy ground with three tonal surface steps. Depth comes from surface plus lift, not borders.",
+      "2:3 lettered poster covers (subject × interest) as the identity of every topic, used everywhere a topic appears.",
+      "One amber accent for focus, the primary action and \"now\" markers.",
+      "Barlow Condensed 700-800 for titles, numerals and big answer controls, in sentence case. System UI for all running text.",
+      "States are carried by shape or pattern as well as tone: check badge, outline vs fill, solid/hatched/outline bars.",
+      "Finite rows, horizontal rails with snap, no autoplay, no ranking."
+    ],
+    "rules": [
+      {
+        "name": "The Art-Only Subject Color Rule",
+        "body": "Subject hues appear inside cover art and illustration only. UI chrome is navy plus amber. If a button, chip, bar or label takes a subject hue, the rule is broken.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Amber Rule",
+        "body": "Amber means \"here, now, or go\": focus, the primary action, the current item. Each view has at most one amber-filled primary action. Amber is never used for decoration, borders at rest, or help icons.",
+        "section": "colors"
+      },
+      {
+        "name": "The Never-Dim-Text Rule",
+        "body": "Out-of-focus things recede through surface step, size and art opacity (0.55 on art and surfaces only). Text is never reduced in opacity. Secondary text uses the Fog token, which meets AA.",
+        "section": "colors"
+      },
+      {
+        "name": "The Sentence-Case Poster Rule",
+        "body": "The display face is set in sentence case at 700-800 for titles, numerals and large answer controls. It is never used in all caps and never for running text.",
+        "section": "typography"
+      },
+      {
+        "name": "The Native Reading Rule",
+        "body": "Anything read as a sentence uses the platform UI face and scales with Dynamic Type or the font-scale setting (3 steps). Display sizes scale with it too.",
+        "section": "typography"
+      },
+      {
+        "name": "The Lift-Not-Line Rule",
+        "body": "The current item is shown by lift: +1 surface step, a 3px amber ring and a 4px rise. It is never shown by a thicker border or a coloured background. With Reduce Motion the rise and the open animation are removed, and the ring and surface step remain.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** give every topic its 2:3 subject × interest cover from the fixed illustration library, wherever the topic appears (rails, session bar, alerts, exam row, achievements). Never generate a cover per child.",
+      "**Do** carry every state with a shape or word as well as tone: check badge, outline vs fill, solid/hatched/outline bars, chip text.",
+      "**Do** mark the current item with lift: +1 surface step, a 3px amber ring and a 4px rise.",
+      "**Do** keep subject hues inside cover art. Use navy plus amber for all chrome.",
+      "**Do** set titles and numerals in Barlow Condensed 700-800, sentence case. Set all running text in the platform UI face, scaling with Dynamic Type or font scale.",
+      "**Do** keep tap targets at least 44pt (iOS) or 48dp (Android), and give every icon-only control an accessible label.",
+      "**Do** address students with \"tú\" and guardians with \"usted\".",
+      "**Do** honor Reduce Motion: remove lift, open and loop animations, and keep state visible."
+    ],
+    "donts": [
+      "**Don't** dim text with opacity to show \"out of focus\". Recede by surface, size and art opacity only.",
+      "**Don't** put a subject color on a button, chip, nav item, bar or label.",
+      "**Don't** use amber for decoration, resting borders or help icons, and don't show two amber-filled primary actions in one view.",
+      "**Don't** build endless rows, autoplay the next item, or rank students (no leaderboards, no speed rewards).",
+      "**Don't** show the teacher avatar during assessments or verification questions.",
+      "**Don't** set the display face in all caps or use it for paragraphs. Don't ship a system display fallback in the native build."
+    ]
+  }
+}
