@@ -1,0 +1,67 @@
+import type { ReactNode } from 'react';
+import { ActivityIndicator, Pressable, Text } from 'react-native';
+
+import { colors } from '@/theme/tokens';
+
+type Variant = 'primary' | 'outline' | 'text';
+
+const CONTAINER: Record<Variant, string> = {
+  // One Amber Rule: at most one primary per view.
+  primary: 'min-h-[60px] rounded-control bg-accent active:bg-accent-press',
+  outline: 'min-h-tap rounded-full border-2 border-line active:bg-surface-2',
+  text: 'min-h-tap',
+};
+
+const LABEL: Record<Variant, string> = {
+  primary: 'font-display text-action text-on-accent',
+  outline: 'text-secondary font-semibold text-text',
+  text: 'text-secondary font-semibold text-text',
+};
+
+export interface ButtonProps {
+  label: string;
+  onPress: () => void;
+  variant?: Variant;
+  disabled?: boolean;
+  loading?: boolean;
+  icon?: ReactNode;
+  accessibilityHint?: string;
+}
+
+export function Button({
+  label,
+  onPress,
+  variant = 'primary',
+  disabled = false,
+  loading = false,
+  icon,
+  accessibilityHint,
+}: ButtonProps) {
+  const inactive = disabled || loading;
+  // Never-Dim-Text: a disabled primary moves to the Track Navy fill instead of fading.
+  const off = disabled && !loading && variant === 'primary';
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityHint={accessibilityHint}
+      accessibilityState={{ disabled: inactive, busy: loading }}
+      disabled={inactive}
+      onPress={onPress}
+      className={`flex-row items-center justify-center gap-s2 px-s4 ${
+        off ? 'min-h-[60px] rounded-control bg-surface-3' : CONTAINER[variant]
+      }`}
+    >
+      {loading ? (
+        <ActivityIndicator color={variant === 'primary' ? colors['on-accent'] : colors.text} />
+      ) : (
+        <>
+          {icon}
+          <Text className={off ? 'font-display text-action text-text-2' : LABEL[variant]}>
+            {label}
+          </Text>
+        </>
+      )}
+    </Pressable>
+  );
+}

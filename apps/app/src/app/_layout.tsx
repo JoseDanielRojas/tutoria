@@ -13,6 +13,7 @@ import { useEffect } from 'react';
 import { I18nextProvider } from 'react-i18next';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { AuthProvider } from '@/features/auth/AuthProvider';
 import { i18n } from '@/lib/i18n';
 import { initMonitoring } from '@/lib/sentry';
 import { colors } from '@/theme/tokens';
@@ -36,12 +37,14 @@ export default function RootLayout() {
 
   return (
     <I18nextProvider i18n={i18n}>
-      <SafeAreaProvider>
-        <StatusBar style="light" />
-        <Stack
-          screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.ground } }}
-        />
-      </SafeAreaProvider>
+      <AuthProvider>
+        <SafeAreaProvider>
+          <StatusBar style="light" />
+          <Stack
+            screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.ground } }}
+          />
+        </SafeAreaProvider>
+      </AuthProvider>
     </I18nextProvider>
   );
 }
