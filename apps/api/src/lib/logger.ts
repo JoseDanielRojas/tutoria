@@ -29,6 +29,8 @@ export const REDACTED_KEYS: readonly string[] = [
   'prompt',
   'completion',
   'question',
+  // Free-text extra interest typed by a guardian (M01-R05, DB-18).
+  'interestOther',
   // Personal data.
   'email',
   'name',
