@@ -17,8 +17,18 @@ export const ErrorCode = z.enum([
   'AI_UNAVAILABLE',
   /** 429, `details: PinLockedDetails` (BE-AUTH-05, BE-AUTH-10). */
   'PIN_LOCKED',
-  /** 401, the device secret or student refresh token belongs to a revoked device (BE-AUTH-05/06). */
+  /**
+   * 401, the device is not linked to a family any more: unknown `deviceId`, wrong `deviceSecret`,
+   * or a revoked device or student refresh token (BE-AUTH-05/06). The app clears its stored
+   * device secret and shows the unlinked screen (M01-R14).
+   */
   'DEVICE_REVOKED',
+  /**
+   * 422, a wrong PIN (student session login, guardian PIN verify, guardian PIN change with a
+   * wrong `currentPin`). `details: PinIncorrectDetails`. Never used for session problems, so the
+   * app does not refresh or sign out on it (BE-AUTH-05, BE-AUTH-09, BE-AUTH-10).
+   */
+  'PIN_INCORRECT',
   /** 403, changing the guardian PIN without `currentPin` needs a sign-in ≤ 5 min ago (BE-AUTH-09). */
   'RECENT_AUTH_REQUIRED',
   'INTERNAL',
@@ -39,6 +49,14 @@ export type ErrorResponse = z.infer<typeof ErrorResponse>;
 /** `details` of a `PIN_LOCKED` error: seconds until the lockout ends [BE-X-04]. */
 export const PinLockedDetails = z.object({ retryAfterSeconds: z.number().int().positive() });
 export type PinLockedDetails = z.infer<typeof PinLockedDetails>;
+
+/** `details` of a `PIN_INCORRECT` error: wrong tries left before `PIN_LOCKED` [BE-X-04]. */
+export const PinIncorrectDetails = z.object({ attemptsRemaining: z.number().int().nonnegative() });
+export type PinIncorrectDetails = z.infer<typeof PinIncorrectDetails>;
+
+/** `details` of a `RATE_LIMITED` error (also sent as the `Retry-After` header) [BE-X-07]. */
+export const RateLimitedDetails = z.object({ retryAfterSeconds: z.number().int().positive() });
+export type RateLimitedDetails = z.infer<typeof RateLimitedDetails>;
 
 /** `details` of a `CONSENT_REQUIRED` error [BE-X-05]. */
 export const ConsentRequiredDetails = z.object({
