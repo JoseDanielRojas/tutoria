@@ -140,10 +140,58 @@ export const esCR = {
     },
     student: {
       title: 'Primer estudiante',
+      body: 'Cuéntenos sobre su hijo o hija. Después puede agregar más estudiantes.',
+    },
+    done: {
+      title: 'Todo listo',
     },
   },
   studentForm: {
+    sections: {
+      who: 'Quién es',
+      studies: 'Qué estudia',
+      likes: 'Lo que le gusta',
+      learns: 'Cómo aprende mejor',
+    },
+    name: {
+      label: 'Nombre o apodo',
+      hint: 'Solo nombre o apodo, sin apellidos.',
+      required: 'Escriba el nombre o apodo.',
+    },
+    birthDate: {
+      label: 'Fecha de nacimiento',
+      required: 'Elija la fecha de nacimiento.',
+    },
+    grade: {
+      label: 'Grado',
+      option: '{{grade}}.º',
+      optionLong: '{{grade}}.º grado',
+      required: 'Elija el grado.',
+    },
+    level: {
+      label: 'Nivel',
+      hint: 'Lo elegimos según el grado. Puede cambiarlo.',
+      primary: 'Primaria',
+      secondary: 'Secundaria',
+      advanced: 'Avanzado',
+    },
+    language: {
+      label: 'Idioma principal',
+      es: 'Español',
+      en: 'Inglés',
+    },
+    subjects: {
+      label: 'Materias',
+      hint: 'Elija las materias en las que le vamos a ayudar.',
+    },
+    preferences: {
+      moreExamples: 'Más ejemplos',
+      moreVisual: 'Más visual',
+      shortSessions: 'Sesiones cortas',
+    },
+    review: 'Revise los datos marcados.',
     school: {
+      manualRequired: 'Escriba el nombre de la escuela o vuelva a buscar en la lista.',
       label: 'Escuela o colegio',
       hint: 'Escriba al menos 2 letras del nombre.',
       results: 'Resultados de la búsqueda',
@@ -162,10 +210,14 @@ export const esCR = {
       label: 'Lo que le gusta',
       hint: 'Elija de 1 a 3. Usamos sus gustos para las portadas y los ejemplos de las clases.',
       max: 'Elija hasta 3',
+      required: 'Elija al menos un gusto.',
+      otherLabel: 'Otro gusto (opcional)',
+      otherHint: 'Solo lo usamos en los ejemplos de las clases.',
     },
     avatar: {
       label: 'Su avatar',
       option: 'Avatar {{number}}',
+      required: 'Elija un avatar.',
     },
     pin: {
       title: 'Su PIN',
@@ -176,6 +228,34 @@ export const esCR = {
       mismatch: 'Los dos PIN no coinciden.',
       show: 'Mostrar PIN',
       hide: 'Ocultar PIN',
+      invalid: 'Revise el PIN.',
+    },
+  },
+  studentConsents: {
+    title: 'Autorizaciones',
+    body: 'Necesitamos su permiso para crear el perfil y preparar las clases.',
+    loadError: 'No pudimos cargar las autorizaciones.',
+    nameFallback: 'su hijo o hija',
+    // DRAFT: summaries pending review by Jose (product owner) and legal counsel.
+    documents: {
+      minorProfile: {
+        title: 'Perfil de menor de edad',
+        summary:
+          'Autorizo a Frankie TutorIA a crear el perfil de {{name}} con su nombre o apodo, fecha de nacimiento, grado y gustos. Usted puede borrarlo cuando quiera.',
+        accept: 'Autorizo el perfil de {{name}}',
+      },
+      aiProcessing: {
+        title: 'Uso de inteligencia artificial',
+        summary:
+          'Frankie TutorIA usa inteligencia artificial para preparar las clases de {{name}} con las fotos de su material. No usamos sus datos para entrenar modelos.',
+        accept: 'Autorizo el uso de IA en las clases de {{name}}',
+      },
+    },
+  },
+  guardianStudents: {
+    new: {
+      title: 'Nuevo estudiante',
+      save: 'Guardar',
     },
   },
   dateField: {

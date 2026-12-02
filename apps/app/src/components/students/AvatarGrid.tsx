@@ -18,10 +18,12 @@ export function AvatarGrid({
   label,
   selected,
   onSelect,
+  error,
 }: {
   label: string;
   selected: AvatarId | null;
   onSelect: (avatar: AvatarId) => void;
+  error?: string | undefined;
 }) {
   const { t } = useTranslation();
   const reduceMotion = useReduceMotion();
@@ -79,6 +81,11 @@ export function AvatarGrid({
           );
         })}
       </View>
+      {error ? (
+        <Text accessibilityLiveRegion="polite" className="text-caption text-text">
+          {error}
+        </Text>
+      ) : null}
     </View>
   );
 }

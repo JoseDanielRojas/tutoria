@@ -23,6 +23,7 @@ export function ChipMultiSelect<T extends string>({
   onChange,
   max,
   maxHint,
+  error,
 }: {
   label: string;
   hint?: string;
@@ -32,6 +33,7 @@ export function ChipMultiSelect<T extends string>({
   max?: number;
   /** Shown once `max` chips are selected. */
   maxHint?: string;
+  error?: string | undefined;
 }) {
   const full = max !== undefined && selected.length >= max;
 
@@ -81,6 +83,11 @@ export function ChipMultiSelect<T extends string>({
           );
         })}
       </View>
+      {error ? (
+        <Text accessibilityLiveRegion="polite" className="text-caption text-text">
+          {error}
+        </Text>
+      ) : null}
       {full && maxHint ? (
         <Text accessibilityLiveRegion="polite" className="text-caption text-text-2">
           {maxHint}

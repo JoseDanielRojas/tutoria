@@ -8,11 +8,14 @@ import { Button } from '@/components/ui/Button';
 import { OnboardingProgress, type OnboardingStep } from './OnboardingProgress';
 
 export interface OnboardingFrameProps {
-  step: OnboardingStep;
+  /** Onboarding step for the progress track; omitted when the same form opens outside onboarding. */
+  step?: OnboardingStep;
   title: string;
   body?: string;
   children: ReactNode;
   onContinue: () => void;
+  /** Defaults to "Continuar". */
+  continueLabel?: string;
   continueLoading?: boolean;
   /** Never-Dim-Text: a disabled "Continuar" moves to the Track Navy fill (Button). */
   continueDisabled?: boolean;
@@ -29,6 +32,7 @@ export function OnboardingFrame({
   body,
   children,
   onContinue,
+  continueLabel,
   continueLoading = false,
   continueDisabled = false,
   footerNotice,
@@ -46,7 +50,7 @@ export function OnboardingFrame({
           contentContainerClassName="grow px-s4 pb-s6 pt-s4"
         >
           <View className="w-full grow gap-s5 tablet:mx-auto tablet:w-[480px]">
-            <OnboardingProgress current={step} />
+            {step ? <OnboardingProgress current={step} /> : null}
             <View className="gap-s2">
               <Text accessibilityRole="header" className="font-display text-title text-text">
                 {title}
@@ -57,7 +61,7 @@ export function OnboardingFrame({
             <View className="mt-auto gap-s3 pt-s4">
               {footerNotice}
               <Button
-                label={t('onboarding.continue')}
+                label={continueLabel ?? t('onboarding.continue')}
                 onPress={onContinue}
                 loading={continueLoading}
                 disabled={continueDisabled}

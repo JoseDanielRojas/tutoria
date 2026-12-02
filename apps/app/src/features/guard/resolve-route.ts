@@ -75,7 +75,11 @@ export function resolveRoute(
     case 'guardian': {
       const { hasFamily, studentCount } = state.me;
       if (!hasFamily) return stay(FAMILY_STEPS.includes(pathname), FAMILY_STEP);
-      if (studentCount === 0) return stay(pathname === STUDENT_STEP, STUDENT_STEP);
+      // The done screen opens right after the first student is created, before `refresh()`
+      // reports it, so it is allowed with no students yet (task 7 handles a direct visit).
+      if (studentCount === 0) {
+        return stay(pathname === STUDENT_STEP || pathname === DONE, STUDENT_STEP);
+      }
       if (pathname === DONE || under(pathname, '/guardian')) return null;
       // Student mode starts from the guardian (task 9) and the shell preview stays in development.
       if (pathname === '/student/setup-guardian-pin') return null;

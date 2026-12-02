@@ -37,6 +37,10 @@ describe('M01-R03 root route guard decisions', () => {
     expect(resolveRoute(guardian(true, 0), '/onboarding/student')).toBeNull();
   });
 
+  it('M01-R06 the done screen may open before the new student shows up in GET /v1/me', () => {
+    expect(resolveRoute(guardian(true, 0), '/onboarding/done')).toBeNull();
+  });
+
   it('M01-R03 a finished onboarding goes to the guardian home', () => {
     const done = guardian(true, 2);
     expect(resolveRoute(done, '/')).toBe('/guardian');
