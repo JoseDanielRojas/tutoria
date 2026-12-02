@@ -12,13 +12,28 @@ export const StudentPreferences = z
   .strict();
 export type StudentPreferences = z.infer<typeof StudentPreferences>;
 
+/** Free-text school name typed by a guardian (DB `students.school_name`, 1-120 chars). */
+export const SchoolName = z.string().trim().min(1).max(120);
+
+/** `schoolId` and `schoolName` are alternatives (DB check `students_school_id_or_name`). */
+function oneSchoolField(v: { schoolId?: string | null; schoolName?: string | null }): boolean {
+  return v.schoolId == null || v.schoolName == null;
+}
+const ONE_SCHOOL_FIELD = { message: 'Send schoolId or schoolName, not both', path: ['schoolName'] };
+
 const StudentFields = {
   /** First name or nickname only (DB-31). */
   displayName: z.string().trim().min(1).max(40),
   birthDate: IsoDate,
   grade: z.number().int().min(1).max(13),
   level: SchoolLevel,
+  /** Catalog school (`GET /v1/schools?q=`). Setting it clears `schoolName`. */
   schoolId: Id.nullable().optional(),
+  /**
+   * Free-text school when it is not in the catalog (M01-R05). Setting it clears `schoolId`.
+   * Sending both non-null is `VALIDATION`.
+   */
+  schoolName: SchoolName.nullable().optional(),
   primaryLanguage: z.string().min(2).max(10).optional(),
   interests: z.array(z.string().trim().min(1).max(40)).max(20).optional(),
   preferences: StudentPreferences.optional(),
@@ -28,10 +43,19 @@ const StudentFields = {
   subjectIds: z.array(Id).max(20).optional(),
 };
 
-/** `POST /v1/students` body. `consents` must include `minor_profile` granted (BE-AUTH-02). */
+/**
+ * `POST /v1/students` body. `consents` must include `minor_profile` granted (BE-AUTH-02).
+ * `pin`, when present, is hashed and stored in the same transaction as the student, so the
+ * add-student form is one atomic request (BE-AUTH-03 still sets or changes it later).
+ */
 export const CreateStudentRequest = z
-  .object({ ...StudentFields, consents: z.array(ConsentGrant).min(1).max(4) })
-  .strict();
+  .object({
+    ...StudentFields,
+    consents: z.array(ConsentGrant).min(1).max(4),
+    pin: Pin.optional(),
+  })
+  .strict()
+  .refine(oneSchoolField, ONE_SCHOOL_FIELD);
 export type CreateStudentRequest = z.infer<typeof CreateStudentRequest>;
 
 /** `PATCH /v1/students/:id` body. */
@@ -39,7 +63,8 @@ export const UpdateStudentRequest = z
   .object(StudentFields)
   .partial()
   .strict()
-  .refine((v) => Object.keys(v).length > 0, 'Empty update');
+  .refine((v) => Object.keys(v).length > 0, 'Empty update')
+  .refine(oneSchoolField, ONE_SCHOOL_FIELD);
 export type UpdateStudentRequest = z.infer<typeof UpdateStudentRequest>;
 
 /** `PUT /v1/students/:id/pin` body (BE-AUTH-03). */
@@ -54,6 +79,8 @@ export const Student = z.object({
   grade: z.number().int(),
   level: SchoolLevel,
   schoolId: Id.nullable(),
+  /** Free-text school; non-null only when `schoolId` is null. */
+  schoolName: z.string().nullable(),
   primaryLanguage: z.string(),
   interests: z.array(z.string()),
   preferences: StudentPreferences,

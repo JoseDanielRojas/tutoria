@@ -1,8 +1,9 @@
 // PIN hashes are server-only (DB-16): role `authenticated` cannot select, insert or update
 // `profiles.pin_hash` / `students.pin_hash`. They are read and written only here, with the
 // service role, always filtered by the caller's family_id (DB-04). Hashes never leave the API.
-import type { Db } from '@tutoria/db';
+import type { Db, DB } from '@tutoria/db';
 import { withServiceRole } from '@tutoria/db/service';
+import { sql, type Transaction } from 'kysely';
 
 /**
  * The guardian's own PIN hash (BE-AUTH-09/10). `undefined` when the profile does not exist in
@@ -68,5 +69,29 @@ export async function storeStudentPinHash(
         .returning('id')
         .executeTakeFirst(),
   );
+  return row !== undefined;
+}
+
+/**
+ * Stores a new student's PIN hash inside the caller's user-context transaction, so the student
+ * and its PIN commit or roll back together (BE-AUTH-02). Switches that transaction to the
+ * service role for this one statement (filtered by family_id, DB-04) and back to
+ * `authenticated`. If the update fails the transaction aborts and the role reverts with it.
+ */
+export async function storeStudentPinHashInTx(
+  tx: Transaction<DB>,
+  familyId: string,
+  studentId: string,
+  pinHash: string,
+): Promise<boolean> {
+  await sql`set local role service_role`.execute(tx);
+  const row = await tx
+    .updateTable('students')
+    .set({ pin_hash: pinHash })
+    .where('id', '=', studentId)
+    .where('family_id', '=', familyId)
+    .returning('id')
+    .executeTakeFirst();
+  await sql`set local role authenticated`.execute(tx);
   return row !== undefined;
 }

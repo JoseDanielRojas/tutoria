@@ -230,6 +230,88 @@ describe.skipIf(!TEST_DATABASE_URL)('BE-AUTH-02 / BE-AUTH-03 students', () => {
     expect(h.logs.join('')).not.toContain('482915');
   });
 
+  it('BE-AUTH-02 BE-AUTH-03 an optional pin is stored with the student in one request', async () => {
+    const res = await h.request('POST', '/v1/students', {
+      token: famA.token,
+      body: studentBody({ displayName: 'Con PIN', pin: '739154' }),
+    });
+    expect(res.status).toBe(201);
+    const s = Student.parse(res.body);
+    expect(s.hasPin).toBe(true);
+    const row = await h.db
+      .selectFrom('students')
+      .select('pin_hash')
+      .where('id', '=', s.id)
+      .executeTakeFirstOrThrow();
+    expect(row.pin_hash?.startsWith('$argon2id$')).toBe(true);
+    expect(JSON.stringify(res.body)).not.toContain('argon2');
+    expect(h.logs.join('')).not.toContain('739154');
+
+    // A bad PIN rejects the whole request: no student without its PIN.
+    const before = StudentList.parse(
+      (await h.request('GET', '/v1/students', { token: famA.token })).body,
+    ).students.length;
+    const bad = await h.request('POST', '/v1/students', {
+      token: famA.token,
+      body: studentBody({ displayName: 'Mal PIN', pin: '12' }),
+    });
+    expect(bad.status).toBe(400);
+    const after = StudentList.parse(
+      (await h.request('GET', '/v1/students', { token: famA.token })).body,
+    ).students.length;
+    expect(after).toBe(before);
+  });
+
+  it('DB-17 BE-AUTH-02 schoolName is a free-text fallback; schoolId and schoolName exclude each other', async () => {
+    const school = await h.db
+      .insertInto('schools')
+      .values({ name: `Escuela Test ${famA.familyId}` })
+      .returning('id')
+      .executeTakeFirstOrThrow();
+    try {
+      const typed = await createStudent(h, famA.token, {
+        displayName: 'Texto',
+        schoolName: 'Escuela Los Ángeles',
+      });
+      expect(typed).toMatchObject({ schoolId: null, schoolName: 'Escuela Los Ángeles' });
+
+      // Picking a catalog school clears the typed name.
+      const picked = await h.request('PATCH', `/v1/students/${typed.id}`, {
+        token: famA.token,
+        body: { schoolId: school.id },
+      });
+      expect(picked.status).toBe(200);
+      expect(Student.parse(picked.body)).toMatchObject({ schoolId: school.id, schoolName: null });
+
+      // Typing a name clears the catalog school.
+      const retyped = await h.request('PATCH', `/v1/students/${typed.id}`, {
+        token: famA.token,
+        body: { schoolName: 'Otra escuela' },
+      });
+      expect(Student.parse(retyped.body)).toMatchObject({
+        schoolId: null,
+        schoolName: 'Otra escuela',
+      });
+
+      for (const [method, path] of [
+        ['POST', '/v1/students'],
+        ['PATCH', `/v1/students/${typed.id}`],
+      ] as const) {
+        const both = await h.request(method, path, {
+          token: famA.token,
+          body:
+            method === 'POST'
+              ? studentBody({ schoolId: school.id, schoolName: 'X' })
+              : { schoolId: school.id, schoolName: 'X' },
+        });
+        expect(both.status).toBe(400);
+        expect(both.body).toMatchObject({ error: { code: 'VALIDATION' } });
+      }
+    } finally {
+      await h.db.deleteFrom('schools').where('id', '=', school.id).execute();
+    }
+  });
+
   it('DB-01 sibling isolation: a student token cannot manage students and sees only itself', async () => {
     const s1 = await createStudent(h, famA.token, { displayName: 'Uno' });
     await createStudent(h, famA.token, { displayName: 'Dos' });

@@ -14,6 +14,7 @@ import { onboardingRoutes } from './modules/onboarding/routes.ts';
 import { progressRoutes } from './modules/progress/routes.ts';
 import { privacyRoutes } from './modules/privacy/routes.ts';
 import { safetyRoutes } from './modules/safety/routes.ts';
+import { schoolRoutes } from './modules/schools/routes.ts';
 import { studentSessionRoutes } from './modules/student-sessions/routes.ts';
 import { studentRoutes } from './modules/students/routes.ts';
 import { uploadRoutes } from './modules/uploads/routes.ts';
@@ -30,6 +31,7 @@ export function v1Routes(api: ApiDeps): Hono<AppEnv> {
   v1.route('/', meRoutes(api));
   v1.route('/', guardianPinRoutes(api));
   v1.route('/', studentRoutes(api));
+  v1.route('/', schoolRoutes(api));
   v1.route('/', consentRoutes(api));
   v1.route('/', deviceRoutes(api));
   v1.route('/', studentSessionRoutes(api));

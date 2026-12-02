@@ -12,7 +12,7 @@ import { PG, pgErrorCode } from '../../lib/pg-errors.ts';
 import { hashPin } from '../../lib/pin.ts';
 import type { ConsentEvidence } from '../../lib/request-meta.ts';
 import { clearLockouts } from '../auth/privileged/lockouts.ts';
-import { storeStudentPinHash } from '../auth/privileged/pins.ts';
+import { storeStudentPinHash, storeStudentPinHashInTx } from '../auth/privileged/pins.ts';
 import { validateGrants } from '../consents/pending.ts';
 import { insertConsents } from '../consents/repo.ts';
 import { listStudents, type Tx } from './repo.ts';
@@ -83,7 +83,10 @@ export function getStudent(api: ApiDeps, auth: GuardianAuth, id: string): Promis
   return withUserContext(api.db, auth.claims, (tx) => getStudentTx(tx, id));
 }
 
-/** `POST /v1/students` [BE-AUTH-02]: student + its consents (+ subjects) in one transaction. */
+/**
+ * `POST /v1/students` [BE-AUTH-02]: student + its consents (+ subjects, + optional PIN hash) in
+ * one transaction.
+ */
 export async function createStudent(
   api: ApiDeps,
   auth: GuardianAuth,
@@ -97,7 +100,9 @@ export async function createStudent(
       studentId: null,
     });
   }
-  return withUserContext(api.db, auth.claims, async (tx) => {
+  // Hash before opening the transaction: argon2id is slow and needs no DB.
+  const pinHash = body.pin === undefined ? null : await hashPin(body.pin);
+  const student = await withUserContext(api.db, auth.claims, async (tx) => {
     const { id } = await tx
       .insertInto('students')
       .values({
@@ -107,6 +112,7 @@ export async function createStudent(
         grade: body.grade,
         level: body.level,
         school_id: body.schoolId ?? null,
+        school_name: body.schoolId == null ? (body.schoolName ?? null) : null,
         primary_language: body.primaryLanguage ?? 'es',
         interests: body.interests ?? [],
         preferences: JSON.stringify(body.preferences ?? {}),
@@ -116,6 +122,10 @@ export async function createStudent(
       .returning('id')
       .executeTakeFirstOrThrow()
       .catch(mapWriteError);
+    // `pin_hash` is server-only (DB-16): same transaction, privileged statement.
+    if (pinHash !== null && !(await storeStudentPinHashInTx(tx, auth.familyId, id, pinHash))) {
+      throw new AppError('INTERNAL', undefined, 'Student PIN not stored');
+    }
     await insertConsents(
       tx,
       body.consents.map((g) => ({
@@ -133,6 +143,10 @@ export async function createStudent(
     }
     return getStudentTx(tx, id);
   });
+  if (pinHash !== null) {
+    api.logger.info({ studentId: student.id, familyId: auth.familyId }, 'student pin set');
+  }
+  return student;
 }
 
 /** `PATCH /v1/students/:id`. Another family's student is `NOT_FOUND` (RLS). */
@@ -149,7 +163,11 @@ export function updateStudent(
       ...(body.birthDate === undefined ? {} : { birth_date: body.birthDate }),
       ...(body.grade === undefined ? {} : { grade: body.grade }),
       ...(body.level === undefined ? {} : { level: body.level }),
+      // One school field at a time (DB-17): setting one clears the other.
       ...(body.schoolId === undefined ? {} : { school_id: body.schoolId }),
+      ...(body.schoolId == null ? {} : { school_name: null }),
+      ...(body.schoolName === undefined ? {} : { school_name: body.schoolName }),
+      ...(body.schoolName == null ? {} : { school_id: null }),
       ...(body.primaryLanguage === undefined ? {} : { primary_language: body.primaryLanguage }),
       ...(body.interests === undefined ? {} : { interests: body.interests }),
       ...(body.preferences === undefined ? {} : { preferences: JSON.stringify(body.preferences) }),

@@ -1,4 +1,11 @@
-import type { GuardianMe, MeResponse, SetupStatus, StudentMe } from '@tutoria/contracts';
+import {
+  DEFAULT_LOCALE,
+  Locale,
+  type GuardianMe,
+  type MeResponse,
+  type SetupStatus,
+  type StudentMe,
+} from '@tutoria/contracts';
 import { withUserContext } from '@tutoria/db';
 import type { ApiDeps } from '../../deps.ts';
 import type { AuthContext, GuardianAuth, StudentAuth } from '../../lib/auth/context.ts';
@@ -19,6 +26,12 @@ export const NO_PROFILE_ME: GuardianMe = {
 };
 
 const hhmm = (t: string): string => t.slice(0, 5);
+
+/** `locale` columns are free text in the DB (default `es-CR`); the contract is an enum. */
+export function asLocale(value: string): Locale {
+  const parsed = Locale.safeParse(value);
+  return parsed.success ? parsed.data : DEFAULT_LOCALE;
+}
 
 async function exists(query: Promise<unknown>): Promise<boolean> {
   return (await query) !== undefined;
@@ -80,7 +93,7 @@ export async function guardianMeTx(
       id: profile.id,
       displayName: profile.display_name,
       email: profile.email,
-      locale: profile.locale,
+      locale: asLocale(profile.locale),
       isFamilyOwner: profile.is_family_owner,
       hasPin: profile.has_pin,
     },
@@ -89,7 +102,7 @@ export async function guardianMeTx(
       name: family.name,
       countryCode: family.country_code,
       timezone: family.timezone,
-      locale: family.locale,
+      locale: asLocale(family.locale),
       quietHoursStart: hhmm(family.quiet_hours_start),
       quietHoursEnd: hhmm(family.quiet_hours_end),
     },
@@ -116,7 +129,7 @@ async function studentMe(api: ApiDeps, auth: StudentAuth): Promise<StudentMe> {
   return {
     kind: 'student',
     student,
-    family,
+    family: { ...family, locale: asLocale(family.locale) },
     // A student is blocked only by its own consents; account consents are the guardian's.
     pendingConsents: pendingConsents(consents, [auth.studentId], false),
   };

@@ -90,6 +90,8 @@ describe.skipIf(!TEST_DATABASE_URL)('Privacy: export, delete, close (§4 Privacy
     expect(doc.studentId).toBe(student.id);
     expect(doc.tables['students']).toHaveLength(1);
     expect(doc.tables['students']?.[0]).not.toHaveProperty('pin_hash');
+    // DB-17: the free-text school is part of the student's data.
+    expect(doc.tables['students']?.[0]).toHaveProperty('school_name');
     expect(doc.tables['session_messages']?.[0]).toMatchObject({ content: 'hola tutor' });
     expect(doc.tables['session_messages']?.[0]).not.toHaveProperty('llm_content');
     expect(doc.tables['materials']?.[0]).toMatchObject({ extracted_text: 'texto extraído' });
