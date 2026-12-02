@@ -80,8 +80,10 @@ describe.skipIf(!TEST_DATABASE_URL)('BE-AUTH-09 / BE-AUTH-10 guardian PIN', () =
     expect(noProof.body).toMatchObject({ error: { code: 'RECENT_AUTH_REQUIRED' } });
 
     const wrong = await setPin(stale, { pin: NEW_PIN, currentPin: '000000' });
-    expect(wrong.status).toBe(401);
-    expect(wrong.body).toMatchObject({ error: { code: 'UNAUTHORIZED' } });
+    expect(wrong.status).toBe(422);
+    expect(wrong.body).toMatchObject({
+      error: { code: 'PIN_INCORRECT', details: { attemptsRemaining: 4 } },
+    });
 
     expect((await setPin(stale, { pin: NEW_PIN, currentPin: PIN })).status).toBe(204);
     // "Olvidé mi PIN": fresh sign-in, no currentPin.
@@ -93,7 +95,11 @@ describe.skipIf(!TEST_DATABASE_URL)('BE-AUTH-09 / BE-AUTH-10 guardian PIN', () =
     await setPin(fam.token, { pin: PIN });
     const stale = await tokenSignedInAgo(fam, 10);
     for (let i = 0; i < 5; i++) {
-      expect((await setPin(stale, { pin: NEW_PIN, currentPin: '111111' })).status).toBe(401);
+      const res = await setPin(stale, { pin: NEW_PIN, currentPin: '111111' });
+      expect(res.status).toBe(422);
+      expect(res.body).toMatchObject({
+        error: { code: 'PIN_INCORRECT', details: { attemptsRemaining: 4 - i } },
+      });
     }
     const locked = await setPin(stale, { pin: NEW_PIN, currentPin: PIN });
     expect(locked.status).toBe(429);
@@ -111,8 +117,11 @@ describe.skipIf(!TEST_DATABASE_URL)('BE-AUTH-09 / BE-AUTH-10 guardian PIN', () =
 
     for (let i = 1; i <= 4; i++) {
       const res = await verify(fam.token, device, '999999');
-      expect(res.status).toBe(401);
-      expect(res.body).toMatchObject({ error: { code: 'UNAUTHORIZED' } });
+      // 422, not 401: a typo must not look like a lost guardian session.
+      expect(res.status).toBe(422);
+      expect(res.body).toMatchObject({
+        error: { code: 'PIN_INCORRECT', details: { attemptsRemaining: 5 - i } },
+      });
     }
     const fifth = await verify(fam.token, device, '999999');
     expect(fifth.status).toBe(429);

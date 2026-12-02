@@ -159,10 +159,17 @@ describe.skipIf(!TEST_DATABASE_URL)(
       const d = await pair(fam);
       const wrong6 = await login(d, sofia.id, '000000');
       const wrong4 = await login(d, sofia.id, '0000');
-      // Same answer whatever the length: the length of the real PIN is not revealed.
-      expect(wrong6.status).toBe(401);
-      expect(wrong4.body).toEqual(wrong6.body);
-      for (let i = 0; i < 2; i++) expect((await login(d, sofia.id, '111111')).status).toBe(401);
+      // PIN_INCORRECT (422), not 401: the app keeps the device linked and retries calmly.
+      expect(wrong6.status).toBe(422);
+      expect(wrong6.body).toMatchObject({
+        error: { code: 'PIN_INCORRECT', details: { attemptsRemaining: 4 } },
+      });
+      // Same answer whatever the length (apart from the count): the PIN length is not revealed.
+      expect(wrong4.status).toBe(422);
+      expect(wrong4.body).toMatchObject({
+        error: { code: 'PIN_INCORRECT', details: { attemptsRemaining: 3 } },
+      });
+      for (let i = 0; i < 2; i++) expect((await login(d, sofia.id, '111111')).status).toBe(422);
       const fifth = await login(d, sofia.id, '222222');
       expect(fifth.status).toBe(429);
       expect(fifth.body).toMatchObject({
@@ -198,9 +205,17 @@ describe.skipIf(!TEST_DATABASE_URL)(
 
     it('BE-AUTH-05 device secret, family and consent checks', async () => {
       const d = await pair(fam);
+      // A wrong secret or an unknown device means "not linked": DEVICE_REVOKED, like a revoked one.
       const badSecret = await login(d, sofia.id, SOFIA_PIN, 'x'.repeat(43));
       expect(badSecret.status).toBe(401);
-      expect(badSecret.body).toMatchObject({ error: { code: 'UNAUTHORIZED' } });
+      expect(badSecret.body).toMatchObject({ error: { code: 'DEVICE_REVOKED' } });
+      const unknown = await login(
+        { ...d, deviceId: '0d000000-0000-4000-8000-000000000000' },
+        sofia.id,
+        SOFIA_PIN,
+      );
+      expect(unknown.status).toBe(401);
+      expect(unknown.body).toEqual(badSecret.body);
 
       // A student of another family cannot be reached from this device.
       const foreign = await createStudent(h, other.token, { displayName: 'Lucía' });

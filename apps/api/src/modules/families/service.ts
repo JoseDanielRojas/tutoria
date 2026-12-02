@@ -3,6 +3,7 @@ import { withUserContext } from '@tutoria/db';
 import type { ApiDeps } from '../../deps.ts';
 import type { GuardianAuth } from '../../lib/auth/context.ts';
 import { AppError } from '../../lib/errors.ts';
+import { asLocale } from '../me/service.ts';
 
 const hhmm = (t: string): string => t.slice(0, 5);
 
@@ -36,7 +37,7 @@ export async function updateFamily(
     name: family.name,
     countryCode: family.country_code,
     timezone: family.timezone,
-    locale: family.locale,
+    locale: asLocale(family.locale),
     quietHoursStart: hhmm(family.quiet_hours_start),
     quietHoursEnd: hhmm(family.quiet_hours_end),
   };
