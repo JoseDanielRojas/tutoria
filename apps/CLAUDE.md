@@ -30,22 +30,24 @@ Do not add libraries outside this list without stating the reason in the PR (siz
 ## 4. `apps/app` structure
 
 ```
-app/                      Expo Router routes
-  (auth)/                 sign-in, sign-up, onboarding/
-  (guardian)/             home, students/[id]/, calendar/, materials/, plan/, reports/, settings/, devices/, privacy/
-  (student)/              pick-profile, pin, home, subjects/[id], topics/[id], session/[id], assessment/[id], plan, achievements
 src/
+  app/                    Expo Router routes (SDK 58 default location)
+    (auth)/               welcome, sign-in, sign-up, onboarding/
+    guardian/             (tabs)/ home, calendar, material, plan, reports; settings, students/[id]/, devices/, privacy/
+    student/              pick-profile, pin, home, subjects/[id], topics/[id], session/[id], assessment/[id], plan, achievements
   api/                    client, queries, mutations, query keys, mocks/
   components/ui/          primitives
   components/tutor/       session zones
   components/answer/      one control per question type
   components/charts/
   features/<module>/      per-module hooks and logic (M1…M12)
+  lib/                    i18n setup, Sentry + scrubbing, small helpers
   platform/               camera / speech / secure-store adapters (.native / .web)
   theme/                  tokens and level themes
 ```
 
-- Routes (`app/`) are thin: they compose components and call hooks from `features/`. No `fetch` and no business logic in a route.
+- `guardian/` and `student/` are real URL segments, not `(groups)`: both areas have a home screen, and on web their routes must not collide (`/guardian`, `/student`).
+- Routes (`src/app/`) are thin: they compose components and call hooks from `features/`. No `fetch` and no business logic in a route.
 - Device capabilities (`camera`, `speech`, `secure-store`) are split as `*.native.tsx` / `*.web.tsx` **only** in `src/platform/` (FE-X-09).
 - The platform is **adaptive** (`PRODUCT.md`): the TutorIA identity is the same everywhere, but navigation chrome, controls, gestures and type follow each OS (iOS HIG, Material 3, web). When a component must differ per OS, use `Component.ios.tsx` / `Component.android.tsx` / `Component.web.tsx` next to a shared `Component.shared.tsx` (logic and props); never branch with scattered `Platform.OS` checks inside one component.
 - Minimum tap target: 44 pt on iOS, 48 dp on Android. Honor system Back, edge-swipe back, Reduce Motion and Dynamic Type / font scale.
@@ -116,8 +118,8 @@ src/
 ## 11. Student mode and roles
 
 - Flow: pick profile (avatar) → PIN → student home (FE-NAV-02). PIN lockouts are shown from the API error code; the app keeps no counter of its own.
-- Exiting student mode confirms the guardian's identity through a single function, `confirmGuardian()`, in `src/features/student-mode/`. *(Pending: decide with José between Supabase re-authentication and a guardian PIN. The interface stays the same; only its implementation changes.)*
-- `(guardian)` and `(student)` routes never share screens that show other students' data. A student sees only their own, even though the API also enforces it.
+- Exiting student mode confirms the guardian's identity through a single function, `confirmGuardian()`, in `src/features/student-mode/`. It asks for the guardian PIN (`POST /v1/me/pin/verify`); a `PIN_LOCKED` error or "Olvidé mi PIN" falls back to a full guardian sign-in (M01-R13).
+- `guardian/` and `student/` routes never share screens that show other students' data. A student sees only their own, even though the API also enforces it.
 
 ## 12. Admin panel (`apps/admin`)
 
