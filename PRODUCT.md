@@ -24,7 +24,7 @@ Expo SDK + Expo Router, TypeScript strict, NativeWind v4, react-native-reusables
 
 ## Product Purpose
 
-TutorIA ("Tutor + IA") is an AI tutor that turns photos of the student's own books, notebooks and worksheets into lessons, quizzes and a study plan aligned with the school calendar, and shows guardians coverage and progress per subject. Success for the MVP: a family registers a child, loads the calendar and photos of material, and the student gets lessons, assessments and a per-topic progress report (scope §1, §13).
+Frankie TutorIA ("Tutor + IA") is an AI tutor that turns photos of the student's own books, notebooks and worksheets into lessons, quizzes and a study plan aligned with the school calendar, and shows guardians coverage and progress per subject. Success for the MVP: a family registers a child, loads the calendar and photos of material, and the student gets lessons, assessments and a per-topic progress report (scope §1, §13).
 
 ## Positioning
 
@@ -49,7 +49,8 @@ Not a generic chat: every lesson is built from the student's own class material 
 
 ## Brand Commitments
 
-- Name is always written **TutorIA**, with "IA" capitalized so the wordplay (tutoría + inteligencia artificial) reads in the logo, the app and all communication (scope, opening line).
+- The product name is **Frankie TutorIA** (decided by Developer A, 2026-12-02). "IA" is always capitalized so the wordplay (tutoría + inteligencia artificial) reads in the logo, the app and all communication (scope, opening line).
+- **Frankie is also the tutor.** The fixed teacher character who explains, asks and praises is called Frankie, and speaks in the first person ("Soy Frankie"). Copy names the tutor as Frankie, never as "la IA" or "el sistema".
 - No existing logo, colors or typography: the identity is being created from scratch together with the design system.
 - Voice: a warm, patient private teacher, not a chat. Short sentences at primary level, praises effort and reasoning, never compares students, never judges an error.
 

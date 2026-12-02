@@ -17,7 +17,7 @@ During the **explain** step of a pillar, the student should feel that *someone i
 | Topic | Decision |
 |---|---|
 | Who chooses animations | The AI tutor, during the class, from the bank. No teacher portal. |
-| Avatar | **One fixed TutorIA teacher character**, illustrated and animated (not a real person, not photoreal). More characters may be added later. |
+| Avatar | **Frankie, one fixed teacher character**, illustrated and animated (not a real person, not photoreal). More characters may be added later. |
 | Subtitles default | **By grade**: on from 3rd grade up; off in 1st-2nd (voice leads). A CC button toggles them; the choice is remembered per student. |
 | Layout | **Approach A + full screen**: the whiteboard zone becomes a player while an explanation runs; a button expands it to full screen; it returns to the whiteboard when it ends. |
 

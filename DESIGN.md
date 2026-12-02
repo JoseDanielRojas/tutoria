@@ -1,5 +1,5 @@
 ---
-name: TutorIA
+name: Frankie TutorIA
 description: An AI private tutor whose every lesson is a title on the child's own shelf.
 colors:
   ground: "#0d1020"
@@ -185,7 +185,7 @@ components:
     textColor: "{colors.text}"
 ---
 
-# Design System: TutorIA
+# Design System: Frankie TutorIA
 
 <!-- Recorded after the build from the HTML mocks in docs/design/mocks (tokens.css is the token source until apps/app/src/theme exists). Seed key 5ac53541. Mocks show the primary level, 4th grade. -->
 <!-- Open items: (1) the production cover/illustration library and the real teacher avatar need an illustrator; covers.svg holds 7 synthetic placeholders and the mock avatar is a placeholder. (2) Rive vs Lottie for the animation bank and avatar is undecided. (3) Barlow Condensed must be bundled in the native build (no fallback). (4) Secondary/advanced level-theme values are derived, not yet mocked. Finish review: two rounds; six of eight material fixes resolved, "Esta semana" day strip verified, cover library partial (placeholders); amber-on-help-icons and current pillar tile layout regressions fixed after round two. -->
@@ -194,7 +194,7 @@ components:
 
 **Creative North Star: "The Catalog Wall"**
 
-TutorIA looks like a streaming catalog that belongs to one child. A deep navy ground holds finite rows of 2:3 poster covers. Each cover is a topic drawn as subject × the child's interest ("Fracciones · con fútbol"). One amber ring marks what has focus. The focused tile or row lifts, and everything else recedes by surface, art opacity and size, never by dimming text. Titles are set in a condensed display face in sentence case. Everything you read sits in the platform's own system UI face. The session, the student home and the guardian dashboard are the same shelf seen from different distances: the student browses it, the session opens one title, and the guardian looks at it from above.
+Frankie TutorIA looks like a streaming catalog that belongs to one child. A deep navy ground holds finite rows of 2:3 poster covers. Each cover is a topic drawn as subject × the child's interest ("Fracciones · con fútbol"). One amber ring marks what has focus. The focused tile or row lifts, and everything else recedes by surface, art opacity and size, never by dimming text. Titles are set in a condensed display face in sentence case. Everything you read sits in the platform's own system UI face. The session, the student home and the guardian dashboard are the same shelf seen from different distances: the student browses it, the session opens one title, and the guardian looks at it from above.
 
 Density is calm. Rows are finite, nothing autoplays, and there are no leaderboards. Progress is shown as mastery under covers, pillar tiles and coverage bars, never as speed or rank. Subject color belongs to the cover art. The UI chrome stays neutral navy plus amber, so the child's titles are the only saturated objects on screen. The direction rejects the grey school-platform grid of links, the chat-first column, and the hero-metric KPI dashboard.
 
@@ -270,7 +270,7 @@ A dark, nearly monochrome navy chrome with a single warm amber. Saturated color 
 **Breakpoints.** Phone < 768, tablet 768-1199, desktop ≥ 1200. The guardian content column caps at 1200px.
 
 **Navigation.**
-- **Tablet/desktop:** an 88px left rail on Shelf Navy, with the TutorIA wordmark on top ("Tutor" plus amber "IA").
+- **Tablet/desktop:** an 88px left rail on Shelf Navy, with the wordmark on top: "Frankie" in the display face, with "Tutor" plus amber "IA" below it.
 - **Phone:** a bottom tab bar (iOS tab bar / Material navigation bar) with safe-area inset.
 - **Students** have 4 destinations: Hoy, Materias, Plan, Logros.
 - **Guardians** have 6: Inicio, Calendario, Material, Plan, Reportes, Ajustes. Ajustes sits at the foot of the rail and leaves the bottom bar on phone, since iOS allows at most 5 tabs.
@@ -384,7 +384,7 @@ Coverage bars encode three states by pattern:
 ### Explanation player (signature)
 - During the explain or re-explain step only, the whiteboard zone becomes a player.
 - **Stage:** Stage Black, 16:10.
-- **Avatar:** the single fixed TutorIA teacher (illustrated, not photoreal), at the lower left.
+- **Avatar:** Frankie, the single fixed teacher character (illustrated, not photoreal), at the lower left.
 - **Animation:** chosen by the tutor from the curated bank, on the right.
 - **Subtitles:** Paper White on a 0.88 Stage Black plate in the Lead size (26px in full screen, 15px on phone). They are on by default from grade 3, off in grades 1-2, and toggled by a CC button whose state persists.
 - **Controls:** on Shelf Navy, all 44px: play/pause, replay, a progress track with an amber fill and tabular time, CC, and full screen.

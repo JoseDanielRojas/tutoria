@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-12-01T18:50:34.114751+00:00",
-  "title": "Design System: TutorIA",
+  "title": "Design System: Frankie TutorIA",
   "extensions": {
     "colorMeta": {
       "ground": {
@@ -579,7 +579,7 @@
   ],
   "narrative": {
     "northStar": "The Catalog Wall",
-    "overview": "TutorIA looks like a streaming catalog that belongs to one child. A deep navy ground holds finite rows of 2:3 poster covers. Each cover is a topic drawn as subject × the child's interest (\"Fracciones · con fútbol\"). One amber ring marks what has focus. The focused tile or row lifts, and everything else recedes by surface, art opacity and size, never by dimming text. Titles are set in a condensed display face in sentence case. Everything you read sits in the platform's own system UI face. The session, the student home and the guardian dashboard are the same shelf seen from different distances: the student browses it, the session opens one title, and the guardian looks at it from above.\n\nDensity is calm. Rows are finite, nothing autoplays, and there are no leaderboards. Progress is shown as mastery under covers, pillar tiles and coverage bars, never as speed or rank. Subject color belongs to the cover art. The UI chrome stays neutral navy plus amber, so the child's titles are the only saturated objects on screen. The direction rejects the grey school-platform grid of links, the chat-first column, and the hero-metric KPI dashboard.\n\nThe identity stays constant across iOS, Android and web. Navigation chrome, type rendering, targets and gestures adapt to each OS (platform: adaptive).",
+    "overview": "Frankie TutorIA looks like a streaming catalog that belongs to one child. A deep navy ground holds finite rows of 2:3 poster covers. Each cover is a topic drawn as subject × the child's interest (\"Fracciones · con fútbol\"). One amber ring marks what has focus. The focused tile or row lifts, and everything else recedes by surface, art opacity and size, never by dimming text. Titles are set in a condensed display face in sentence case. Everything you read sits in the platform's own system UI face. The session, the student home and the guardian dashboard are the same shelf seen from different distances: the student browses it, the session opens one title, and the guardian looks at it from above.\n\nDensity is calm. Rows are finite, nothing autoplays, and there are no leaderboards. Progress is shown as mastery under covers, pillar tiles and coverage bars, never as speed or rank. Subject color belongs to the cover art. The UI chrome stays neutral navy plus amber, so the child's titles are the only saturated objects on screen. The direction rejects the grey school-platform grid of links, the chat-first column, and the hero-metric KPI dashboard.\n\nThe identity stays constant across iOS, Android and web. Navigation chrome, type rendering, targets and gestures adapt to each OS (platform: adaptive).",
     "keyCharacteristics": [
       "Deep navy ground with three tonal surface steps. Depth comes from surface plus lift, not borders.",
       "2:3 lettered poster covers (subject × interest) as the identity of every topic, used everywhere a topic appears.",
