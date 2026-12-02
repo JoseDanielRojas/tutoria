@@ -11,5 +11,7 @@ Developer B slice of M01. Frontend spec, design and tasks: `spec.md`, `design.md
 - [x] B6. Consents and legal versions — BE-AUTH-08, BE-X-05, test: integration.
 - [x] B7. Guardian PIN: `PUT /v1/me/pin`, `POST /v1/me/pin/verify` with lockout (FE task 0b) — BE-AUTH-09, 10, 12, test: integration.
 - [x] B8. Devices and student sessions: pair, list, revoke, PIN login with lockout, refresh rotation, `DEVICE_REVOKED` — BE-AUTH-04, 05, 06, test: integration.
+- [x] B9. Review follow-ups (PR #8): `PIN_INCORRECT` (422, `attemptsRemaining`) for wrong PINs, unknown device / wrong secret → `DEVICE_REVOKED`, optional `pin` in `POST /v1/students`, `RateLimitedDetails`, `PinIncorrectDetails`, `Locale` enum — BE-X-04, BE-AUTH-02, 05, 07, 09, 10, test: schema + integration.
+- [x] B10. School: `GET /v1/schools?q=` and free-text `schoolName` (`students.school_name`) — BE-AUTH-13, BE-AUTH-02, DB-17, test: schema + integration.
 
 Open (needs a decision before B8 ships on web): device secret storage on web (httpOnly cookie for `/v1/student-sessions/refresh`?), see `design.md` Risks.

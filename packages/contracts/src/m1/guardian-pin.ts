@@ -13,7 +13,7 @@ export type GuardianPinRequest = z.infer<typeof GuardianPinRequest>;
 export const GuardianPinVerify = z.object({ pin: Pin }).strict();
 export type GuardianPinVerify = z.infer<typeof GuardianPinVerify>;
 
-/** `POST /v1/me/pin/verify` success. A wrong PIN is `UNAUTHORIZED`, a lockout `PIN_LOCKED`. */
+/** `POST /v1/me/pin/verify` success. A wrong PIN is `PIN_INCORRECT`, a lockout `PIN_LOCKED`. */
 export const GuardianPinVerifyResponse = z.object({ ok: z.literal(true) });
 export type GuardianPinVerifyResponse = z.infer<typeof GuardianPinVerifyResponse>;
 

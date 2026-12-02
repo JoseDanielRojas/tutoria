@@ -82,7 +82,10 @@ export function getStudent(api: ApiDeps, auth: GuardianAuth, id: string): Promis
   return withUserContext(api.db, auth.claims, (tx) => getStudentTx(tx, id));
 }
 
-/** `POST /v1/students` [BE-AUTH-02]: student + its consents (+ subjects) in one transaction. */
+/**
+ * `POST /v1/students` [BE-AUTH-02]: student + its consents (+ subjects, + optional PIN hash) in
+ * one transaction.
+ */
 export async function createStudent(
   api: ApiDeps,
   auth: GuardianAuth,
@@ -96,7 +99,9 @@ export async function createStudent(
       studentId: null,
     });
   }
-  return withUserContext(api.db, auth.claims, async (tx) => {
+  // Hash before opening the transaction: argon2id is slow and needs no DB.
+  const pinHash = body.pin === undefined ? null : await hashPin(body.pin);
+  const student = await withUserContext(api.db, auth.claims, async (tx) => {
     const { id } = await tx
       .insertInto('students')
       .values({
@@ -106,11 +111,13 @@ export async function createStudent(
         grade: body.grade,
         level: body.level,
         school_id: body.schoolId ?? null,
+        school_name: body.schoolId == null ? (body.schoolName ?? null) : null,
         primary_language: body.primaryLanguage ?? 'es',
         interests: body.interests ?? [],
         preferences: JSON.stringify(body.preferences ?? {}),
         avatar: body.avatar,
         weekly_goal_minutes: body.weeklyGoalMinutes ?? null,
+        pin_hash: pinHash,
       })
       .returning('id')
       .executeTakeFirstOrThrow()
@@ -132,6 +139,10 @@ export async function createStudent(
     }
     return getStudentTx(tx, id);
   });
+  if (pinHash !== null) {
+    api.logger.info({ studentId: student.id, familyId: auth.familyId }, 'student pin set');
+  }
+  return student;
 }
 
 /** `PATCH /v1/students/:id`. Another family's student is `NOT_FOUND` (RLS). */
@@ -148,7 +159,11 @@ export function updateStudent(
       ...(body.birthDate === undefined ? {} : { birth_date: body.birthDate }),
       ...(body.grade === undefined ? {} : { grade: body.grade }),
       ...(body.level === undefined ? {} : { level: body.level }),
+      // One school field at a time (DB-17): setting one clears the other.
       ...(body.schoolId === undefined ? {} : { school_id: body.schoolId }),
+      ...(body.schoolId == null ? {} : { school_name: null }),
+      ...(body.schoolName === undefined ? {} : { school_name: body.schoolName }),
+      ...(body.schoolName == null ? {} : { school_id: null }),
       ...(body.primaryLanguage === undefined ? {} : { primary_language: body.primaryLanguage }),
       ...(body.interests === undefined ? {} : { interests: body.interests }),
       ...(body.preferences === undefined ? {} : { preferences: JSON.stringify(body.preferences) }),
