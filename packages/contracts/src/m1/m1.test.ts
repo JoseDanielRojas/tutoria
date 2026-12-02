@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { ErrorCode, PinLockedDetails } from '../errors.ts';
+import { ErrorCode, PinIncorrectDetails, PinLockedDetails, RateLimitedDetails } from '../errors.ts';
 import {
   AVATAR_IDS,
   ConsentList,
@@ -19,6 +19,8 @@ import {
   PairDeviceRequest,
   PairDeviceResponse,
   PendingConsent,
+  SchoolSearchQuery,
+  SchoolSearchResponse,
   Student,
   StudentFamily,
   StudentList,
@@ -61,6 +63,7 @@ const student = {
   grade: 4,
   level: 'primary',
   schoolId: null,
+  schoolName: 'Escuela Los Ángeles',
   primaryLanguage: 'es',
   interests: ['fútbol'],
   preferences: { moreVisual: true },
@@ -129,6 +132,60 @@ describe('M1 contracts (FE task 0a, BE-AUTH-01..12)', () => {
     expect(CreateStudentRequest.safeParse(body).success).toBe(true);
     expect(CreateStudentRequest.safeParse({ ...body, avatar: 'photo.jpg' }).success).toBe(false);
     expect(CreateStudentRequest.safeParse({ ...body, nationalId: '1-234' }).success).toBe(false);
+  });
+
+  it('BE-AUTH-02 CreateStudentRequest takes an optional PIN', () => {
+    const body = {
+      displayName: 'Sofía',
+      birthDate: '2016-03-01',
+      grade: 4,
+      level: 'primary',
+      avatar: 'avatar-07',
+      consents: [{ type: 'minor_profile', version: '1.0', granted: true }],
+    };
+    expect(CreateStudentRequest.safeParse({ ...body, pin: '2468' }).success).toBe(true);
+    expect(CreateStudentRequest.safeParse({ ...body, pin: '12' }).success).toBe(false);
+  });
+
+  it('BE-AUTH-02 BE-AUTH-13 schoolId and schoolName are alternatives', () => {
+    const body = {
+      displayName: 'Sofía',
+      birthDate: '2016-03-01',
+      grade: 4,
+      level: 'primary',
+      avatar: 'avatar-07',
+      consents: [{ type: 'minor_profile', version: '1.0', granted: true }],
+    };
+    expect(CreateStudentRequest.safeParse({ ...body, schoolId: student.id }).success).toBe(true);
+    expect(CreateStudentRequest.safeParse({ ...body, schoolName: 'Escuela X' }).success).toBe(true);
+    expect(
+      CreateStudentRequest.safeParse({ ...body, schoolId: student.id, schoolName: 'Escuela X' })
+        .success,
+    ).toBe(false);
+    expect(CreateStudentRequest.safeParse({ ...body, schoolName: 'x'.repeat(121) }).success).toBe(
+      false,
+    );
+    expect(
+      UpdateStudentRequest.safeParse({ schoolName: 'Escuela X', schoolId: null }).success,
+    ).toBe(true);
+    expect(
+      UpdateStudentRequest.safeParse({ schoolName: 'Escuela X', schoolId: student.id }).success,
+    ).toBe(false);
+  });
+
+  it('BE-AUTH-13 school search query and response', () => {
+    expect(SchoolSearchQuery.parse({ q: '  liceo ' })).toEqual({ q: 'liceo' });
+    expect(SchoolSearchQuery.safeParse({ q: 'l' }).success).toBe(false);
+    expect(SchoolSearchQuery.safeParse({}).success).toBe(false);
+    const res = { schools: [{ id: student.id, name: 'Liceo de Heredia' }] };
+    expect(SchoolSearchResponse.parse(res)).toEqual(res);
+  });
+
+  it('BE-AUTH-07 locale is an enum matching packages/i18n and the DB default', () => {
+    const family = { id: student.id, name: 'Familia', timezone: 'America/Costa_Rica' };
+    expect(StudentFamily.safeParse({ ...family, locale: 'es-CR' }).success).toBe(true);
+    expect(StudentFamily.safeParse({ ...family, locale: 'en' }).success).toBe(true);
+    expect(StudentFamily.safeParse({ ...family, locale: 'fr' }).success).toBe(false);
   });
 
   it('BE-AUTH-03 BE-AUTH-09 PINs are 4-6 digits', () => {
@@ -214,5 +271,13 @@ describe('M1 contracts (FE task 0a, BE-AUTH-01..12)', () => {
     }
     expect(PinLockedDetails.parse({ retryAfterSeconds: 900 })).toEqual({ retryAfterSeconds: 900 });
     expect(PinLockedDetails.safeParse({}).success).toBe(false);
+  });
+
+  it('BE-AUTH-05 BE-AUTH-09 BE-AUTH-10 PIN_INCORRECT and RATE_LIMITED details', () => {
+    expect(ErrorCode.options).toContain('PIN_INCORRECT');
+    expect(PinIncorrectDetails.parse({ attemptsRemaining: 0 })).toEqual({ attemptsRemaining: 0 });
+    expect(PinIncorrectDetails.safeParse({ attemptsRemaining: -1 }).success).toBe(false);
+    expect(RateLimitedDetails.parse({ retryAfterSeconds: 30 })).toEqual({ retryAfterSeconds: 30 });
+    expect(RateLimitedDetails.safeParse({}).success).toBe(false);
   });
 });
