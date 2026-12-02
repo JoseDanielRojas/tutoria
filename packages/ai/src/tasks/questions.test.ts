@@ -4,6 +4,7 @@ import { MODELS } from '../models.ts';
 import { FakeClaudeTransport, fakeMessage, noSleep, textBlock } from '../testing/fakes.ts';
 import { splitQuestion } from '../tools/tutor-tools.ts';
 import { InMemoryUsageRepository } from '../usage.ts';
+import { interestLabels } from '../interests.ts';
 import { generateAssessmentQuestions, questionKeyProblems } from './questions.ts';
 
 const FAMILY = 'fam-q';
@@ -100,6 +101,26 @@ describe('BE-GRD-05 generateAssessmentQuestions', () => {
     const { body, key } = splitQuestion(q.question);
     expect(JSON.stringify(body)).not.toContain('correctOptionIds');
     expect(key.answerKey.correctOptionIds).toEqual(['a']);
+  });
+
+  it('BE-GRD-05 M01-R05 sends interest labels and the cleaned extra interest, never ids', async () => {
+    const { ai, transport } = setup({ questions: [single] });
+    await generateAssessmentQuestions(ai, {
+      ...input,
+      interests: interestLabels(['soccer', 'space']),
+      interestOther: ' volcanes\n',
+    });
+    const sent = JSON.stringify(transport.calls[0]?.request.messages);
+    expect(sent).toContain('Fútbol');
+    expect(sent).toContain('El espacio');
+    expect(sent).toContain('volcanes');
+    expect(sent).not.toContain('soccer');
+
+    const bare = setup({ questions: [single] });
+    await generateAssessmentQuestions(bare.ai, input);
+    expect(JSON.stringify(bare.transport.calls[0]?.request.messages)).not.toMatch(
+      /studentInterests|studentOtherInterest/,
+    );
   });
 
   it('BE-GRD-05 makes no call without slots', async () => {
