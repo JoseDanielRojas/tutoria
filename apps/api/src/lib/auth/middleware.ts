@@ -148,6 +148,13 @@ export function requireNewGuardian(c: Context<AppEnv>): NewGuardianAuth {
   return auth;
 }
 
+/** A guardian with a family, or a student (endpoints marked G,S in specs/backend.md §4). */
+export function requireGuardianOrStudent(c: Context<AppEnv>): GuardianAuth | StudentAuth {
+  const auth = getAuth(c);
+  if (auth.kind !== 'guardian' && auth.kind !== 'student') throw new AppError('FORBIDDEN');
+  return auth;
+}
+
 export function requireStudent(c: Context<AppEnv>): StudentAuth {
   const auth = getAuth(c);
   if (auth.kind !== 'student') throw new AppError('FORBIDDEN');

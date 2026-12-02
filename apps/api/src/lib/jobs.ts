@@ -1,0 +1,85 @@
+// Job queue seam (pg-boss, specs/backend.md §14). The API only sends; src/worker.ts works.
+import type { PgBoss, Queue } from 'pg-boss';
+
+export const QUEUES = {
+  /** BE-ING-02..04, BE-ING-07: per material, retry 3, timeout 120 s (§14). */
+  materialExtract: 'material.extract',
+  /** BE-ING-06: per confirmed material. */
+  materialEmbed: 'material.embed',
+  /** Re-enqueues materials whose job was never sent or must run again (every 5 min). */
+  materialSweep: 'material.sweep',
+} as const;
+export type QueueName = (typeof QUEUES)[keyof typeof QUEUES];
+
+/** Queue configuration, shared by the API (sender) and the worker. */
+export const QUEUE_OPTIONS: Readonly<Record<QueueName, Omit<Queue, 'name'>>> = {
+  // `stately`: at most one queued + one active job per singletonKey (the material id).
+  'material.extract': {
+    policy: 'stately',
+    retryLimit: 3,
+    retryDelay: 10,
+    retryBackoff: true,
+    expireInSeconds: 120,
+  },
+  'material.embed': {
+    policy: 'stately',
+    retryLimit: 3,
+    retryDelay: 30,
+    retryBackoff: true,
+    expireInSeconds: 600,
+  },
+  'material.sweep': { policy: 'singleton', retryLimit: 0, expireInSeconds: 120 },
+};
+
+export interface SendOptions {
+  /** Idempotency key: the material id for material jobs (§14). */
+  singletonKey: string;
+}
+
+export interface JobQueue {
+  send(
+    queue: QueueName,
+    data: Readonly<Record<string, unknown>>,
+    options: SendOptions,
+  ): Promise<void>;
+}
+
+/** Creates every queue (idempotent). Must run before `send` or `work`. */
+export async function ensureQueues(boss: PgBoss): Promise<void> {
+  for (const [name, options] of Object.entries(QUEUE_OPTIONS)) {
+    if (!(await boss.getQueue(name))) await boss.createQueue(name, options);
+  }
+}
+
+export function pgBossJobQueue(boss: PgBoss): JobQueue {
+  return {
+    async send(queue, data, options) {
+      await boss.send(queue, { ...data }, { singletonKey: options.singletonKey });
+    },
+  };
+}
+
+/** Records sends (tests). */
+export class InMemoryJobQueue implements JobQueue {
+  readonly sent: { queue: QueueName; data: Record<string, unknown>; singletonKey: string }[] = [];
+  failNext = false;
+
+  send(
+    queue: QueueName,
+    data: Readonly<Record<string, unknown>>,
+    options: SendOptions,
+  ): Promise<void> {
+    if (this.failNext) {
+      this.failNext = false;
+      return Promise.reject(new Error('queue unavailable'));
+    }
+    this.sent.push({ queue, data: { ...data }, singletonKey: options.singletonKey });
+    return Promise.resolve();
+  }
+
+  take(queue: QueueName): Record<string, unknown>[] {
+    const out = this.sent.filter((s) => s.queue === queue).map((s) => s.data);
+    this.sent.splice(0, this.sent.length, ...this.sent.filter((s) => s.queue !== queue));
+    return out;
+  }
+}

@@ -6,7 +6,9 @@ import { sql } from 'kysely';
 import { createApp } from '../app.ts';
 import { createApiDeps, type ApiDeps } from '../deps.ts';
 import { generateStudentKeys } from '../lib/auth/student-token.ts';
+import { InMemoryJobQueue } from '../lib/jobs.ts';
 import type { RateLimiter } from '../lib/rate-limit.ts';
+import { InMemoryObjectStorage } from '../lib/storage.ts';
 import { createLogger } from '../lib/logger.ts';
 import { createTestSupabase, type GuardianTokenOptions, type TestSupabase } from './auth.ts';
 
@@ -35,6 +37,9 @@ export interface Harness {
   api: ApiDeps;
   app: ReturnType<typeof createApp>;
   supabase: TestSupabase;
+  /** In-memory Storage (BE-ING-01) and job queue (§14) wired into the API. */
+  storage: InMemoryObjectStorage;
+  jobs: InMemoryJobQueue;
   logs: string[];
   /** Mutable clock (ms). */
   clock: { now: number };
@@ -58,6 +63,8 @@ export async function createHarness(options: { rateLimiter?: RateLimiter } = {})
   });
   const logger = createLogger({ level: 'info' }, sink);
   const supabase = await createTestSupabase(now);
+  const storage = new InMemoryObjectStorage(now);
+  const jobs = new InMemoryJobQueue();
   const api = createApiDeps({
     db,
     logger,
@@ -65,6 +72,8 @@ export async function createHarness(options: { rateLimiter?: RateLimiter } = {})
     supabase: supabase.config,
     studentKeys: generateStudentKeys(),
     rateLimiter: options.rateLimiter ?? noLimit,
+    storage,
+    jobs,
   });
   const app = createApp({ logger, api });
   const users: string[] = [];
@@ -77,6 +86,8 @@ export async function createHarness(options: { rateLimiter?: RateLimiter } = {})
     api,
     app,
     supabase,
+    storage,
+    jobs,
     logs,
     clock,
     async request(method, path, options = {}) {
