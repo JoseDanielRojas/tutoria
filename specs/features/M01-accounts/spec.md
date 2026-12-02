@@ -1,7 +1,7 @@
 # M01 Accounts, profiles and consent: frontend
 
 Status: Draft
-Owner: Developer A (Errol) · Reviewer: Developer B (José)
+Owner: Developer A (Errol) · Reviewers: Developer B (José), Jose (approves, per specs/README.md)
 Scope refs: ALCANCE §2, §3 (M1), §10, §13 (AC "dos estudiantes con perfiles separados") · System spec refs: FE-ONB-01/02, FE-NAV-01/02, FE-SET-01, FE-NOT-01, FE-X-04/05/07/08, BE-AUTH-01..13, BE-X-04, DB-10, DB-11, DB-17, DB-31
 Backend contract: JoseDanielRojas/tutoria#8 (`packages/contracts/src/errors.ts`, `src/m1/*`), including the review follow-ups in 8ef10cd.
 Design refs: `DESIGN.md`, `PRODUCT.md`, `apps/CLAUDE.md` (JoseDanielRojas/tutoria#1, #2)
