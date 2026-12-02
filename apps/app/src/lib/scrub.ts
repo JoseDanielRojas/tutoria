@@ -13,6 +13,7 @@ export interface ScrubbableEvent {
   user?: { id?: string | number | undefined } | undefined;
   request?:
     | {
+        url?: string | undefined;
         data?: unknown;
         cookies?: unknown;
         query_string?: unknown;
@@ -23,13 +24,24 @@ export interface ScrubbableEvent {
   breadcrumbs?: ScrubbableBreadcrumb[] | undefined;
 }
 
-const SAFE_DATA_KEY = /^(id|.+Id|.+_id|status|status_code|method|code|route|from|to)$/;
+/**
+ * Drops the query string and fragment of a URL or route. Auth redirects carry `?code=` and
+ * implicit-flow tokens in `#access_token=`; search screens carry what the guardian typed.
+ */
+export function stripUrl(value: string): string {
+  const cut = value.search(/[?#]/);
+  return cut === -1 ? value : value.slice(0, cut);
+}
+
+const URL_DATA_KEY = /^(from|to|url)$/;
+
+const SAFE_DATA_KEY = /^(id|.+Id|.+_id|status|status_code|method|code|route|from|to|url)$/;
 
 function safeData(data: Dict | undefined): Dict | undefined {
   if (!data) return undefined;
-  const kept = Object.entries(data).filter(
-    ([k, v]) => SAFE_DATA_KEY.test(k) && (typeof v === 'string' || typeof v === 'number'),
-  );
+  const kept = Object.entries(data)
+    .filter(([k, v]) => SAFE_DATA_KEY.test(k) && (typeof v === 'string' || typeof v === 'number'))
+    .map(([k, v]) => [k, URL_DATA_KEY.test(k) && typeof v === 'string' ? stripUrl(v) : v]);
   return kept.length ? Object.fromEntries(kept) : undefined;
 }
 
@@ -38,6 +50,7 @@ export function scrubBreadcrumb<B extends ScrubbableBreadcrumb>(crumb: B): B {
   const o: ScrubbableBreadcrumb = out;
   // Navigation crumbs keep their message (a route path with ids only); everything else loses it.
   if (o.category !== 'navigation') delete o.message;
+  else if (o.message) o.message = stripUrl(o.message);
   const kept = safeData(o.data);
   if (kept) o.data = kept;
   else delete o.data;
@@ -55,6 +68,7 @@ export function scrubEvent<E extends ScrubbableEvent>(event: E): E {
           Object.entries(headers).filter(([k]) => !/authorization|cookie/i.test(k)),
         )
       : undefined;
+    if (req.url) req.url = stripUrl(req.url);
     o.request = { ...req, ...(safeHeaders ? { headers: safeHeaders } : {}) };
   }
   delete o.extra;

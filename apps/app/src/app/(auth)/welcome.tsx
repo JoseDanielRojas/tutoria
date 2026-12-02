@@ -1,13 +1,14 @@
-import { Link } from 'expo-router';
+import { Link, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Button } from '@/components/ui/Button';
 import { Wordmark } from '@/components/ui/Wordmark';
 
-// Shell version of the welcome screen (M01 task 2 builds sign-up / sign-in).
 export default function Welcome() {
   const { t } = useTranslation();
+  const router = useRouter();
   return (
     <SafeAreaView className="flex-1 bg-ground">
       <View className="flex-1 justify-end gap-s5 px-s4 pb-s6 tablet:mx-auto tablet:w-[480px] tablet:justify-center">
@@ -19,26 +20,12 @@ export default function Welcome() {
           <Text className="text-body text-text-2">{t('auth.welcomeBody')}</Text>
         </View>
         <View className="gap-s3">
-          <Link href="/guardian" asChild>
-            <Pressable
-              accessibilityRole="button"
-              className="min-h-[60px] items-center justify-center rounded-control bg-accent active:bg-accent-press"
-            >
-              <Text className="font-display text-action text-on-accent">
-                {t('auth.createAccount')}
-              </Text>
-            </Pressable>
-          </Link>
-          <Link href="/guardian" asChild>
-            <Pressable
-              accessibilityRole="button"
-              className="min-h-tap items-center justify-center rounded-full border-2 border-line"
-            >
-              <Text className="text-secondary font-semibold text-text">
-                {t('auth.haveAccount')}
-              </Text>
-            </Pressable>
-          </Link>
+          <Button label={t('auth.createAccount')} onPress={() => router.push('/sign-up')} />
+          <Button
+            variant="outline"
+            label={t('auth.haveAccount')}
+            onPress={() => router.push('/sign-in')}
+          />
           {__DEV__ ? (
             <Link href="/student" asChild>
               <Pressable accessibilityRole="link" className="min-h-tap items-center justify-center">

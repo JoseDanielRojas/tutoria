@@ -1,0 +1,37 @@
+import { render } from '@testing-library/react-native';
+import type { ReactElement } from 'react';
+import { I18nextProvider } from 'react-i18next';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+
+import type { AuthApi } from '@/features/auth/auth-api';
+import { AuthProvider } from '@/features/auth/AuthProvider';
+import { i18n } from '@/lib/i18n';
+
+/** Renders with i18n (es-CR), safe-area metrics and an optional `AuthApi`. RNTL 14: async. */
+export function renderWithProviders(ui: ReactElement, api?: AuthApi) {
+  return render(
+    <I18nextProvider i18n={i18n}>
+      <SafeAreaProvider
+        initialMetrics={{
+          frame: { x: 0, y: 0, width: 375, height: 812 },
+          insets: { top: 0, left: 0, right: 0, bottom: 0 },
+        }}
+      >
+        {api ? <AuthProvider api={api}>{ui}</AuthProvider> : ui}
+      </SafeAreaProvider>
+    </I18nextProvider>,
+  );
+}
+
+/** An `AuthApi` whose every call succeeds unless a test overrides it. */
+export function fakeAuthApi(overrides: Partial<AuthApi> = {}): jest.Mocked<AuthApi> {
+  const ok = async () => ({ ok: true as const });
+  return {
+    signInWithPassword: jest.fn(ok),
+    signUp: jest.fn(ok),
+    sendMagicLink: jest.fn(ok),
+    signInWithProvider: jest.fn(ok),
+    completeRedirect: jest.fn(ok),
+    ...overrides,
+  } as jest.Mocked<AuthApi>;
+}

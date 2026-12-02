@@ -43,3 +43,29 @@ describe('FE-X-08 / M01-R18 monitoring scrubbing', () => {
     expect(crumb.message).toBe('/session/s_1');
   });
 });
+
+describe('M01-R18 auth redirects never reach monitoring', () => {
+  it('M01-R18 strips ?code= and the fragment from navigation crumbs', () => {
+    const crumb = scrubBreadcrumb({
+      category: 'navigation',
+      message: '/callback?code=secret',
+      data: { from: '/sign-in', to: '/callback?code=secret#access_token=t' },
+    });
+    expect(crumb).toEqual({
+      category: 'navigation',
+      message: '/callback',
+      data: { from: '/sign-in', to: '/callback' },
+    });
+  });
+
+  it('M01-R18 strips the query from request and fetch URLs', () => {
+    const out = scrubEvent({
+      request: { url: 'https://app.example/callback?code=secret' },
+      breadcrumbs: [
+        { category: 'fetch', data: { url: 'https://x/v1/schools?q=Liceo', method: 'GET' } },
+      ],
+    });
+    expect(out.request).toEqual({ url: 'https://app.example/callback' });
+    expect(out.breadcrumbs?.[0]?.data).toEqual({ url: 'https://x/v1/schools', method: 'GET' });
+  });
+});
