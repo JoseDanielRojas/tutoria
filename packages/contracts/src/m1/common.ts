@@ -76,6 +76,29 @@ export const AvatarId = z.enum(AVATAR_IDS);
 export type AvatarId = z.infer<typeof AvatarId>;
 
 /**
+ * Student interests (M01-R05). Fixed list: each id has one cover illustration per subject, so
+ * adding one needs new art and a PR reviewed by both developers. Labels (picker and chip) live in
+ * `packages/i18n` under `interests.<id>.label` / `interests.<id>.chip`. DB check: DB-18.
+ */
+export const INTEREST_IDS = [
+  'soccer',
+  'animals',
+  'space',
+  'dinosaurs',
+  'music',
+  'art',
+  'video-games',
+  'cooking',
+  'nature',
+  'robots',
+  'dance',
+  'superheroes',
+] as const;
+export const InterestId = z.enum(INTEREST_IDS);
+export type InterestId = z.infer<typeof InterestId>;
+export const MAX_STUDENT_INTERESTS = 3;
+
+/**
  * UI/content locales. Mirrors `SUPPORTED_LOCALES` in `packages/i18n` (change both together).
  * The DB default for `profiles.locale` and `families.locale` is `es-CR`; the API maps any other
  * stored value to `DEFAULT_LOCALE`.
