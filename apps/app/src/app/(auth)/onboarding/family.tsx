@@ -1,6 +1,9 @@
-import { PlaceholderScreen } from '@/components/ui/PlaceholderScreen';
+import { useRouter } from 'expo-router';
 
-// Route-guard target (M01-R03); the screen is M01 task 4.
+import { FamilyStep } from '@/features/onboarding/FamilyStep';
+
+// Onboarding step 2 (M01-R02). The guard keeps a guardian without a family here (M01-R03).
 export default function OnboardingFamily() {
-  return <PlaceholderScreen titleKey="onboarding.family.title" />;
+  const router = useRouter();
+  return <FamilyStep onContinue={() => router.push('/onboarding/consents')} />;
 }

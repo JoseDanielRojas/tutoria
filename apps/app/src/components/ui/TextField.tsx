@@ -5,7 +5,13 @@ import { colors } from '@/theme/tokens';
 
 export interface TextFieldProps extends Pick<
   TextInputProps,
-  'autoComplete' | 'keyboardType' | 'textContentType' | 'returnKeyType' | 'onSubmitEditing'
+  | 'autoComplete'
+  | 'keyboardType'
+  | 'textContentType'
+  | 'returnKeyType'
+  | 'onSubmitEditing'
+  | 'maxLength'
+  | 'autoCapitalize'
 > {
   label: string;
   value: string;
