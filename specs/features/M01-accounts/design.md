@@ -57,7 +57,7 @@ Route guard (root layout): resolves the mode from local state + `GET /v1/me`:
 - One step per screen, a 4-segment progress track (amber for current, mint for done), "Atrás" and "Continuar" (primary amber, full width on phone).
 - **Family:** name ("Familia Rojas"), timezone preselected (America/Costa_Rica, changeable). The draft is kept in local storage (non-sensitive) until the consents call succeeds.
 - **Consents (account):** two separate cards (`terms`, `privacy_policy`). Each card has a title, version chip ("v1.0"), 2-3 line plain summary, "Leer completo" link (opens in-app browser) and an unchecked checkbox. "Continuar" is disabled until both are checked. On continue: `POST /v1/onboarding {familyName, timezone, consents[]}` (BE-AUTH-01).
-- **First student:** `StudentForm` (below) followed by its own consent cards (`minor_profile`, `ai_processing`) with the student's name in the text ("Autorizo a TutorIA a crear el perfil de Sofía…"). On submit: one `POST /v1/students` with the consents and the PIN (the API stores both in one transaction).
+- **First student:** `StudentForm` (below) followed by its own consent cards (`minor_profile`, `ai_processing`) with the student's name in the text ("Autorizo a Frankie TutorIA a crear el perfil de Sofía…"). On submit: one `POST /v1/students` with the consents and the PIN (the API stores both in one transaction).
 - **Done:** the student's avatar large, "Sofía está lista para su primera clase", two actions.
 
 ### StudentForm (shared by onboarding, add student, edit)
@@ -128,7 +128,7 @@ Query keys: `['me']`, `['students']`, `['student', id]`, `['schools', q]`, `['de
 `OnboardingProgress`, `ConsentCard`, `StudentForm`, `SchoolSearch`, `ChipMultiSelect`, `AvatarGrid`, `PinPad`, `SetupChecklist`, `ModeLock`, `FullScreenState`. Each in `src/components/` with a Storybook story at phone/tablet/desktop and tests per the spec's ACs.
 
 ## Copy samples (es-CR, via i18n)
-- Consent summary (`ai_processing`): "TutorIA usa inteligencia artificial para preparar las clases de Sofía con las fotos de su material. No usamos sus datos para entrenar modelos."
+- Consent summary (`ai_processing`): "Frankie TutorIA usa inteligencia artificial para preparar las clases de Sofía con las fotos de su material. No usamos sus datos para entrenar modelos."
 - PIN wrong (student): "Ese no es tu PIN. Intenta otra vez."
 - Exit (guardian): "Ingrese su PIN de encargado para salir del modo estudiante."
 - Unlinked: "Este dispositivo ya no está vinculado a la familia."
