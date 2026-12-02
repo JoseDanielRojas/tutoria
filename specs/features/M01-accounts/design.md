@@ -43,7 +43,7 @@ src/app/
     exit.tsx                 guardian PIN to leave student mode
     unlinked.tsx             M01-R14
     blocked.tsx              CONSENT_REQUIRED for students (M01-R16)
-    (tabs)/                  student home and tabs from the shell (moved under (tabs)/ in task 10)
+    (tabs)/                  student home and tabs from the shell (moved under (tabs)/ in task 3)
 ```
 
 Route guard (root layout): resolves the mode from local state + `GET /v1/me`:
