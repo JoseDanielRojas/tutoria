@@ -15,6 +15,7 @@ export const DEFAULT_HTTP_STATUS = {
   PIN_LOCKED: 429,
   DEVICE_REVOKED: 401,
   RECENT_AUTH_REQUIRED: 403,
+  PIN_INCORRECT: 422,
   INTERNAL: 500,
 } as const satisfies Record<ErrorCode, ContentfulStatusCode>;
 
