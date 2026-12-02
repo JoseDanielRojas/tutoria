@@ -1,0 +1,66 @@
+import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { Button } from '@/components/ui/Button';
+
+import { OnboardingProgress, type OnboardingStep } from './OnboardingProgress';
+
+export interface OnboardingFrameProps {
+  step: OnboardingStep;
+  title: string;
+  body?: string;
+  children: ReactNode;
+  onContinue: () => void;
+  continueLoading?: boolean;
+  /** Omitted on the family step: the account step before it cannot be redone. */
+  onBack?: () => void;
+}
+
+/** One onboarding step per screen: track, title, content, then "Continuar" (M01 design). */
+export function OnboardingFrame({
+  step,
+  title,
+  body,
+  children,
+  onContinue,
+  continueLoading = false,
+  onBack,
+}: OnboardingFrameProps) {
+  const { t } = useTranslation();
+  return (
+    <SafeAreaView className="flex-1 bg-ground">
+      <KeyboardAvoidingView
+        className="flex-1"
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        <ScrollView
+          keyboardShouldPersistTaps="handled"
+          contentContainerClassName="grow px-s4 pb-s6 pt-s4"
+        >
+          <View className="w-full grow gap-s5 tablet:mx-auto tablet:w-[480px]">
+            <OnboardingProgress current={step} />
+            <View className="gap-s2">
+              <Text accessibilityRole="header" className="font-display text-title text-text">
+                {title}
+              </Text>
+              {body ? <Text className="text-body text-text-2">{body}</Text> : null}
+            </View>
+            {children}
+            <View className="mt-auto gap-s3 pt-s4">
+              <Button
+                label={t('onboarding.continue')}
+                onPress={onContinue}
+                loading={continueLoading}
+              />
+              {onBack ? (
+                <Button variant="text" label={t('onboarding.back')} onPress={onBack} />
+              ) : null}
+            </View>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
+  );
+}
