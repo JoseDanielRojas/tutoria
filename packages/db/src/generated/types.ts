@@ -595,6 +595,7 @@ export interface Students {
   preferences: Generated<Json>;
   primary_language: Generated<string>;
   school_id: string | null;
+  school_name: string | null;
   updated_at: Generated<Timestamp>;
   weekly_goal_minutes: number | null;
 }
