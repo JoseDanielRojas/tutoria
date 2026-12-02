@@ -1,7 +1,7 @@
 // Tutoring reads and writes under user claims (RLS, withUserContext): guardians see their
 // family's sessions, students only their own. Server-only columns (llm_content, turn_events,
 // question_keys, grading writes) are in ./privileged.
-import type { SessionMessage } from '@tutoria/contracts';
+import { InterestId, type SessionMessage } from '@tutoria/contracts';
 import {
   TurnInput,
   UiComponent,
@@ -142,7 +142,10 @@ export interface StudentProfile {
   displayName: string;
   grade: number;
   level: SchoolLevel;
-  interests: string[];
+  /** Known interest ids (DB-18); the prompt gets their i18n labels. */
+  interests: InterestId[];
+  /** Guardian-typed extra interest (M01-R05): prompt wording only, never logged. */
+  interestOther: string | null;
   preferences: string[];
   familyLocale: string;
   familyTimezone: string;
@@ -160,6 +163,7 @@ export async function loadStudent(tx: Tx, studentId: string): Promise<StudentPro
       'students.grade',
       'students.level',
       'students.interests',
+      'students.interest_other',
       'students.preferences',
       'families.locale',
       'families.timezone',
@@ -176,7 +180,8 @@ export async function loadStudent(tx: Tx, studentId: string): Promise<StudentPro
     displayName: r.display_name,
     grade: r.grade,
     level: r.level,
-    interests: r.interests,
+    interests: r.interests.flatMap((i) => InterestId.safeParse(i).data ?? []),
+    interestOther: r.interest_other,
     preferences: PREFERENCE_FLAGS.filter((k) => prefs[k] === true),
     familyLocale: r.locale,
     familyTimezone: r.timezone,

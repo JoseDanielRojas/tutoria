@@ -8,6 +8,15 @@ describe('server messages', () => {
     expect(text).toContain('911');
   });
 
+  it('BE-SAF-02 the draft protocol does not say the family was notified nor name parents', () => {
+    for (const locale of ['es-CR', 'en'] as const) {
+      const text = translate('tutor.safety.protocol', {}, locale);
+      expect(text).not.toMatch(/avisamos|tu familia|let your family know|mamá|papá|parent/i);
+    }
+    expect(translate('tutor.safety.protocol')).toContain('una persona adulta de confianza');
+    expect(translate('tutor.safety.protocol', {}, 'en')).toContain('an adult you trust');
+  });
+
   it('interpolates named placeholders and resolves locales', () => {
     expect(translate('tutor.summary.achievement', { understood: 2, total: 3 })).toBe(
       'Entendiste 2 de 3 pilares de este tema.',

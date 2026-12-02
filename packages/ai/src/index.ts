@@ -56,6 +56,7 @@ export type {
   PublicQuestionBody,
   ToolParseResult,
 } from './tools/tutor-tools.ts';
+export { interestLabels, promptSafeInterestOther } from './interests.ts';
 export {
   runTutorTurn,
   renderDirective,
