@@ -1,0 +1,19 @@
+<!--
+  Interim "F" isotype for the web favicon (X01-R01), until the final isotype and app icon (design
+  deliverables D1, D4). Source of favicon.png (48 px): regenerate the PNG after editing this file.
+  - the F: rounded strokes in `text`, leaning forward like the deck logo;
+  - the swoosh: mint (`progress`), the curve under TUTORIA in the lockup;
+  - two sparkles: yellow (`reward`).
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#101329"/>
+  <g transform="translate(7 0) skewX(-10)">
+    <path d="M22 45 V16 H38 M22 30 H34" fill="none" stroke="#f6f7fc" stroke-width="9"
+      stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <path d="M11 53 C22 58 38 51 53 47" fill="none" stroke="#38d9b5" stroke-width="4.5"
+    stroke-linecap="round"/>
+  <path d="M50 5 Q50 13 58 13 Q50 13 50 21 Q50 13 42 13 Q50 13 50 5 Z" fill="#ffca68"/>
+  <path d="M54.5 24 Q54.5 28.5 59 28.5 Q54.5 28.5 54.5 33 Q54.5 28.5 50 28.5 Q54.5 28.5 54.5 24 Z"
+    fill="#ffca68"/>
+</svg>

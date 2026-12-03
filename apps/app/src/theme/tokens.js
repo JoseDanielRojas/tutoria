@@ -71,6 +71,18 @@ const brandGradient = {
   ],
 };
 
+// The interim brand lockup (X01-R01) until the final SVG logotype (design deliverable D1):
+// - FRANKIE in `text`;
+// - TUTORIA one color per letter, sampled from the brand gradient: violet (lifted so it reads at
+//   15 px on `ground`) → blue on "R" → mint on "IA";
+// - the mint swoosh under TUTORIA, as in the product deck.
+// Logo only, like `brandGradient`.
+const brandLockup = {
+  frankie: colors.text,
+  tutoria: ['#a99bff', '#9b8cfd', '#8d7ef8', '#7f71f2', '#4a9fd9', '#38d9b5', '#38d9b5'],
+  swoosh: '#38d9b5',
+};
+
 // Subject hues: cover art only (Art-Only Subject Color Rule). Not exposed as Tailwind colors on purpose.
 const subjectArt = {
   math: { base: '#ff6b4a', deep: '#3a1710' },
@@ -101,6 +113,7 @@ module.exports = {
   colors,
   contrastPairs,
   brandGradient,
+  brandLockup,
   subjectArt,
   fontFamily,
   spacing,

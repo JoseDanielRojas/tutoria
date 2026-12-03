@@ -6,7 +6,7 @@ import { Pressable, Text, View, useWindowDimensions } from 'react-native';
 
 import { breakpoints, colors } from '@/theme/tokens';
 
-import { Wordmark } from '../ui/Wordmark';
+import { BrandLockup } from '../brand/BrandLockup';
 
 import type { NavItem } from './nav-items';
 
@@ -74,7 +74,7 @@ export function WebTabs({ items, footer }: { items: readonly NavItem[]; footer?:
         >
           {wide ? (
             <View className="mb-s4">
-              <Wordmark />
+              <BrandLockup />
             </View>
           ) : null}
           {items.map((item) => (
