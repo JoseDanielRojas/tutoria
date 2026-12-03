@@ -1,34 +1,18 @@
-import { useLocalSearchParams } from 'expo-router';
-import { useTranslation } from 'react-i18next';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import * as WebBrowser from 'expo-web-browser';
 
-import { Notice } from '@/components/ui/Notice';
-import { PlaceholderScreen } from '@/components/ui/PlaceholderScreen';
-import type { ConsentType } from '@/features/guard/blocking-errors';
+import { ConsentSettings, isConsentType } from '@/features/consents/ConsentSettings';
 
-const CONSENT_TITLE: Record<ConsentType, string> = {
-  terms: 'onboarding.consents.documents.terms.title',
-  privacy_policy: 'onboarding.consents.documents.privacyPolicy.title',
-  minor_profile: 'studentConsents.documents.minorProfile.title',
-  ai_processing: 'studentConsents.documents.aiProcessing.title',
-};
-
-function isConsentType(value: unknown): value is ConsentType {
-  return typeof value === 'string' && Object.keys(CONSENT_TITLE).includes(value);
-}
-
-// Consents in Ajustes: view, revoke and re-grant are M01 task 13 (M01-R15). `CONSENT_REQUIRED`
-// already lands here with `?consent=` (and `studentId` for a per-student consent, M01-R16).
+// Ajustes > Autorizaciones (M01-R15). `CONSENT_REQUIRED` lands here with `?consent=` (and
+// `studentId` for a per-student consent, M01-R16).
 export default function GuardianConsents() {
-  const { t } = useTranslation();
-  const { consent } = useLocalSearchParams<{ consent?: string }>();
+  const router = useRouter();
+  const { consent, studentId } = useLocalSearchParams<{ consent?: string; studentId?: string }>();
   return (
-    <PlaceholderScreen titleKey="guardianConsents.title">
-      {isConsentType(consent) ? (
-        <Notice
-          tone="info"
-          message={t('guardianConsents.required', { consent: t(CONSENT_TITLE[consent]) })}
-        />
-      ) : null}
-    </PlaceholderScreen>
+    <ConsentSettings
+      onBack={() => (router.canGoBack() ? router.back() : router.replace('/guardian/settings'))}
+      openDocument={(url) => void WebBrowser.openBrowserAsync(url)}
+      focus={isConsentType(consent) ? { consent, studentId: studentId ?? null } : undefined}
+    />
   );
 }
