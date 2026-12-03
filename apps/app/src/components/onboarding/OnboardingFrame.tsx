@@ -55,7 +55,7 @@ export function OnboardingFrame({
               <Text accessibilityRole="header" className="font-display text-title text-text">
                 {title}
               </Text>
-              {body ? <Text className="text-body text-text-2">{body}</Text> : null}
+              {body ? <Text className="font-sans text-body text-text-2">{body}</Text> : null}
             </View>
             {children}
             <View className="mt-auto gap-s3 pt-s4">

@@ -23,7 +23,7 @@ export interface TextFieldProps extends Pick<
   revealLabels?: { show: string; hide: string };
 }
 
-/** Labelled input: Night Ground fill, 2px Rule outline, amber outline on focus (DESIGN.md). */
+/** Labelled input: Night Ground fill, 2px Rule outline, mint `focus` outline on focus (X01-R02). */
 export function TextField({
   label,
   value,
@@ -40,10 +40,10 @@ export function TextField({
 
   return (
     <View className="gap-s1">
-      <Text className="text-secondary font-semibold text-text">{label}</Text>
+      <Text className="text-secondary font-sans-semibold text-text">{label}</Text>
       <View
         className={`min-h-tap flex-row items-center rounded-control border-2 bg-ground ${
-          focused ? 'border-accent' : 'border-line'
+          focused ? 'border-focus' : 'border-line'
         }`}
       >
         <TextInput
@@ -57,8 +57,8 @@ export function TextField({
           autoCapitalize="none"
           autoCorrect={false}
           placeholderTextColor={colors['text-3']}
-          selectionColor={colors.accent}
-          className="flex-1 px-s3 py-s3 text-body text-text"
+          selectionColor={colors.focus}
+          className="font-sans flex-1 px-s3 py-s3 text-body text-text"
           {...inputProps}
         />
         {secure && revealLabels ? (
@@ -68,7 +68,7 @@ export function TextField({
             onPress={() => setRevealed((r) => !r)}
             className="min-h-tap min-w-tap items-center justify-center px-s3"
           >
-            <Text className="text-caption font-semibold text-text-2">
+            <Text className="text-caption font-sans-semibold text-text-2">
               {revealed ? revealLabels.hide : revealLabels.show}
             </Text>
           </Pressable>
@@ -77,7 +77,7 @@ export function TextField({
       {message ? (
         <Text
           accessibilityLiveRegion={error ? 'polite' : 'none'}
-          className={`text-caption ${error ? 'text-text' : 'text-text-2'}`}
+          className={`font-sans text-caption ${error ? 'text-text' : 'text-text-2'}`}
         >
           {message}
         </Text>

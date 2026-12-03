@@ -10,7 +10,7 @@ import { StudentAvatar } from './StudentAvatar';
 
 /**
  * `AvatarGrid` (M01 design): the illustrated set, 3 columns on phones and 6 on tablets. The
- * selected tile lifts with a 3px amber ring and a check (Lift-Not-Line); no rise under Reduce Motion.
+ * selected tile lifts with a 3px mint `focus` ring and a check (Lift-Not-Line); no rise under Reduce Motion.
  */
 export function AvatarGrid({
   label,
@@ -27,7 +27,7 @@ export function AvatarGrid({
   const reduceMotion = useReduceMotion();
   return (
     <View className="gap-s2">
-      <Text accessibilityRole="header" className="text-secondary font-semibold text-text">
+      <Text accessibilityRole="header" className="text-secondary font-sans-semibold text-text">
         {label}
       </Text>
       <View
@@ -44,19 +44,19 @@ export function AvatarGrid({
                 accessibilityLabel={t('studentForm.avatar.option', { number: index + 1 })}
                 accessibilityState={{ checked: on }}
                 onPress={() => onSelect(id)}
-                className={`aspect-square items-center justify-center rounded-tile ${
+                className={`aspect-square items-center justify-center rounded-card ${
                   on
-                    ? `border-[3px] border-accent bg-surface-3 ${reduceMotion ? '' : '-translate-y-1'}`
+                    ? `border-[3px] border-focus bg-surface-3 ${reduceMotion ? '' : '-translate-y-1'}`
                     : 'border-[3px] border-transparent bg-surface-2'
                 }`}
               >
                 <StudentAvatar avatar={id} iconSize={36} className="h-3/4 w-3/4" />
                 {on ? (
-                  <View className="absolute right-s1 top-s1 h-[24px] w-[24px] items-center justify-center rounded-full bg-accent">
+                  <View className="absolute right-s1 top-s1 h-[24px] w-[24px] items-center justify-center rounded-full bg-focus">
                     <SymbolView
                       name={{ ios: 'checkmark', android: 'check', web: 'check' }}
                       size={16}
-                      tintColor={colors['on-accent']}
+                      tintColor={colors['on-focus']}
                     />
                   </View>
                 ) : null}
@@ -66,7 +66,7 @@ export function AvatarGrid({
         })}
       </View>
       {error ? (
-        <Text accessibilityLiveRegion="polite" className="text-caption text-text">
+        <Text accessibilityLiveRegion="polite" className="font-sans text-caption text-text">
           {error}
         </Text>
       ) : null}

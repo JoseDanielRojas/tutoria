@@ -27,7 +27,7 @@ export function PlaceholderScreen({
           {action}
         </View>
         {children}
-        <Text className="text-body text-text-2">{t('placeholder.body')}</Text>
+        <Text className="font-sans text-body text-text-2">{t('placeholder.body')}</Text>
       </ScrollView>
     </SafeAreaView>
   );

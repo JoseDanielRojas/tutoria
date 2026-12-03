@@ -9,7 +9,7 @@ export interface PillOption<T extends string | number> {
 
 /**
  * Single choice as a row of pills (DESIGN.md: fully rounded pills for segmented choices). The
- * selected pill is Track Navy with a 3px amber ring; the others are Raised Navy.
+ * selected pill is Track Navy with a 3px mint `focus` ring; the others are Raised Navy.
  */
 export function PillRadioGroup<T extends string | number>({
   label,
@@ -28,8 +28,8 @@ export function PillRadioGroup<T extends string | number>({
 }) {
   return (
     <View className="gap-s2">
-      <Text className="text-secondary font-semibold text-text">{label}</Text>
-      {hint ? <Text className="text-caption text-text-2">{hint}</Text> : null}
+      <Text className="text-secondary font-sans-semibold text-text">{label}</Text>
+      {hint ? <Text className="font-sans text-caption text-text-2">{hint}</Text> : null}
       <View
         accessibilityRole="radiogroup"
         accessibilityLabel={label}
@@ -46,17 +46,17 @@ export function PillRadioGroup<T extends string | number>({
               onPress={() => onSelect(option.value)}
               className={`min-h-tap min-w-tap items-center justify-center rounded-full px-s4 ${
                 on
-                  ? 'border-[3px] border-accent bg-surface-3'
+                  ? 'border-[3px] border-focus bg-surface-3'
                   : 'border-[3px] border-transparent bg-surface-2 active:bg-surface-3'
               }`}
             >
-              <Text className="text-secondary font-semibold text-text">{option.label}</Text>
+              <Text className="text-secondary font-sans-semibold text-text">{option.label}</Text>
             </Pressable>
           );
         })}
       </View>
       {error ? (
-        <Text accessibilityLiveRegion="polite" className="text-caption text-text">
+        <Text accessibilityLiveRegion="polite" className="font-sans text-caption text-text">
           {error}
         </Text>
       ) : null}

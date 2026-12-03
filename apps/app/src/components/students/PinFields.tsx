@@ -42,10 +42,12 @@ export function PinFields({
   const reveal = { show: t('studentForm.pin.show'), hide: t('studentForm.pin.hide') };
   return (
     <View className="gap-s3">
-      <Text accessibilityRole="header" className="text-secondary font-semibold text-text">
+      <Text accessibilityRole="header" className="text-secondary font-sans-semibold text-text">
         {title ?? t('studentForm.pin.title')}
       </Text>
-      <Text className="text-caption text-text-2">{hint ?? t('studentForm.pin.hint')}</Text>
+      <Text className="font-sans text-caption text-text-2">
+        {hint ?? t('studentForm.pin.hint')}
+      </Text>
       <TextField
         label={t('studentForm.pin.label')}
         value={pin}

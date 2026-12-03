@@ -12,7 +12,7 @@ export function Notice({ message, tone = 'info' }: { message: string; tone?: 'in
       accessibilityLiveRegion="polite"
       className="rounded-control bg-surface-2 p-s3"
     >
-      <Text className="text-body text-text">{message}</Text>
+      <Text className="font-sans text-body text-text">{message}</Text>
     </View>
   );
 }

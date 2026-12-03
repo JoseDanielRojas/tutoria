@@ -130,7 +130,7 @@ export function StudentModeSetup({
             <Text accessibilityRole="header" className="font-display text-title text-text">
               {t('studentModeSetup.title')}
             </Text>
-            <Text className="text-body text-text-2">{t('studentModeSetup.body')}</Text>
+            <Text className="font-sans text-body text-text-2">{t('studentModeSetup.body')}</Text>
           </View>
 
           {load.status === 'error' ? (

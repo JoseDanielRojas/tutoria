@@ -138,7 +138,9 @@ export function StudentPinEntry({
                 size={18}
                 tintColor={colors.text}
               />
-              <Text className="text-secondary font-semibold text-text">{t('pinPad.back')}</Text>
+              <Text className="text-secondary font-sans-semibold text-text">
+                {t('pinPad.back')}
+              </Text>
             </Pressable>
             <Pressable
               accessibilityRole="button"
@@ -153,7 +155,9 @@ export function StudentPinEntry({
                 size={18}
                 tintColor={colors.text}
               />
-              <Text className="text-secondary font-semibold text-text">{t('pinPad.listen')}</Text>
+              <Text className="text-secondary font-sans-semibold text-text">
+                {t('pinPad.listen')}
+              </Text>
             </Pressable>
           </View>
 
@@ -174,7 +178,9 @@ export function StudentPinEntry({
             >
               {t('pinPad.title', { name })}
             </Text>
-            <Text className="text-center text-body text-text-2">{t('pinPad.instruction')}</Text>
+            <Text className="font-sans text-center text-body text-text-2">
+              {t('pinPad.instruction')}
+            </Text>
           </View>
 
           {message ? <Notice tone="error" message={message} /> : null}

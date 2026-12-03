@@ -78,16 +78,16 @@ export function SchoolSearch({
   if (value.kind === 'catalog') {
     return (
       <View className="gap-s1">
-        <Text className="text-secondary font-semibold text-text">
+        <Text className="text-secondary font-sans-semibold text-text">
           {t('studentForm.school.label')}
         </Text>
         <View className="min-h-tap flex-row items-center gap-s3 rounded-control bg-surface-2 pl-s3">
           <SymbolView
             name={{ ios: 'checkmark', android: 'check', web: 'check' }}
             size={18}
-            tintColor={colors.accent}
+            tintColor={colors.focus}
           />
-          <Text className="flex-1 py-s2 text-body text-text">{value.name}</Text>
+          <Text className="font-sans flex-1 py-s2 text-body text-text">{value.name}</Text>
           <Button
             variant="text"
             label={t('studentForm.school.change')}
@@ -141,7 +141,10 @@ export function SchoolSearch({
       {searching ? (
         <View accessibilityLabel={t('studentForm.school.results')} className="gap-s1">
           {current.status === 'loading' ? (
-            <Text accessibilityLiveRegion="polite" className="px-s3 text-caption text-text-2">
+            <Text
+              accessibilityLiveRegion="polite"
+              className="font-sans px-s3 text-caption text-text-2"
+            >
               {t('studentForm.school.searching')}
             </Text>
           ) : null}
@@ -149,7 +152,10 @@ export function SchoolSearch({
             <Notice message={t('studentForm.school.searchError')} />
           ) : null}
           {current.status === 'ready' && current.schools.length === 0 ? (
-            <Text accessibilityLiveRegion="polite" className="px-s3 text-caption text-text-2">
+            <Text
+              accessibilityLiveRegion="polite"
+              className="font-sans px-s3 text-caption text-text-2"
+            >
               {t('studentForm.school.noResults')}
             </Text>
           ) : null}
@@ -188,7 +194,7 @@ function ResultRow({
       onPress={onPress}
       className="min-h-tap justify-center rounded-control bg-surface-1 px-s3 py-s2 active:bg-surface-2"
     >
-      <Text className="text-body text-text">{label}</Text>
+      <Text className="font-sans text-body text-text">{label}</Text>
     </Pressable>
   );
 }

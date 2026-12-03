@@ -17,7 +17,7 @@ export default function Welcome() {
           <Text accessibilityRole="header" className="font-display text-title text-text">
             {t('auth.welcomeTitle')}
           </Text>
-          <Text className="text-body text-text-2">{t('auth.welcomeBody')}</Text>
+          <Text className="font-sans text-body text-text-2">{t('auth.welcomeBody')}</Text>
         </View>
         <View className="gap-s3">
           <Button label={t('auth.createAccount')} onPress={() => router.push('/sign-up')} />
@@ -29,7 +29,9 @@ export default function Welcome() {
           {__DEV__ ? (
             <Link href="/student" asChild>
               <Pressable accessibilityRole="link" className="min-h-tap items-center justify-center">
-                <Text className="text-caption text-text-2">{t('shell.studentPreview')}</Text>
+                <Text className="font-sans text-caption text-text-2">
+                  {t('shell.studentPreview')}
+                </Text>
               </Pressable>
             </Link>
           ) : null}

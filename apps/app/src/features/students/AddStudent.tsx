@@ -186,14 +186,14 @@ export function AddStudent({
       />
 
       <View className="gap-s4 pt-s4">
-        <Text accessibilityRole="header" className="font-display-bold text-row text-text">
+        <Text accessibilityRole="header" className="font-display text-row text-text">
           {t('studentConsents.title')}
         </Text>
-        <Text className="text-body text-text-2">{t('studentConsents.body')}</Text>
+        <Text className="font-sans text-body text-text-2">{t('studentConsents.body')}</Text>
 
         {documents.status === 'loading' ? (
           <View className="items-center py-s6">
-            <ActivityIndicator color={colors.accent} />
+            <ActivityIndicator color={colors.text} />
           </View>
         ) : null}
 

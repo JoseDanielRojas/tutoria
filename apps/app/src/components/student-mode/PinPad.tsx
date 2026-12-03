@@ -109,11 +109,11 @@ export function PinPad({ value, onChange, onSubmit, busy, shakeKey }: PinPadProp
                   accessibilityState={{ disabled }}
                   disabled={disabled}
                   onPress={() => press(key)}
-                  // One Amber Rule: "Entrar" is the only primary; off, it moves to Track Navy.
+                  // One Primary Rule: "Entrar" is the only primary; off, it moves to Track Navy.
                   className={`min-h-[64px] flex-1 items-center justify-center rounded-control ${
                     isEnter
                       ? canSubmit
-                        ? 'bg-accent active:bg-accent-press'
+                        ? 'bg-primary active:bg-primary-press'
                         : 'bg-surface-3'
                       : 'bg-surface-2 active:bg-surface-3'
                   }`}
@@ -128,7 +128,7 @@ export function PinPad({ value, onChange, onSubmit, busy, shakeKey }: PinPadProp
                     <Text
                       className={`font-display ${
                         isEnter
-                          ? `text-action ${canSubmit ? 'text-on-accent' : 'text-text-2'}`
+                          ? `text-action ${canSubmit ? 'text-on-primary' : 'text-text-2'}`
                           : 'text-title text-text'
                       }`}
                     >

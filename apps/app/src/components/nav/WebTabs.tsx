@@ -34,11 +34,11 @@ function TabButton({ item, wide, isFocused, ref: _ref, ...props }: TabButtonProp
       <SymbolView
         name={{ ios: item.sf, android: item.md, web: item.md }}
         size={24}
-        tintColor={isFocused ? colors.accent : colors['text-2']}
+        tintColor={isFocused ? colors.focus : colors['text-2']}
       />
       <Text
         numberOfLines={1}
-        className={`font-display-semibold text-caption ${isFocused ? 'text-text' : 'text-text-2'}`}
+        className={`font-sans-semibold text-caption ${isFocused ? 'text-text' : 'text-text-2'}`}
       >
         {t(item.labelKey)}
       </Text>

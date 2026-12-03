@@ -102,7 +102,7 @@ export function AuthScreen({ mode, onAuthenticated, onSwitchMode, onBack }: Auth
         <Text accessibilityRole="header" className="font-display text-title text-text">
           {t('auth.checkEmail.title')}
         </Text>
-        <Text className="text-body text-text-2">
+        <Text className="font-sans text-body text-text-2">
           {t(sent.kind === 'magicLink' ? 'auth.checkEmail.magicLink' : 'auth.checkEmail.confirm', {
             email: sent.email,
           })}
@@ -119,7 +119,7 @@ export function AuthScreen({ mode, onAuthenticated, onSwitchMode, onBack }: Auth
           {t(`${prefix}.title`)}
         </Text>
         {mode === 'signUp' ? (
-          <Text className="text-body text-text-2">{t('auth.signUp.body')}</Text>
+          <Text className="font-sans text-body text-text-2">{t('auth.signUp.body')}</Text>
         ) : null}
       </View>
 
@@ -144,7 +144,7 @@ export function AuthScreen({ mode, onAuthenticated, onSwitchMode, onBack }: Auth
         importantForAccessibility="no-hide-descendants"
       >
         <View className="h-px flex-1 bg-line" />
-        <Text className="text-caption text-text-2">{t('auth.providers.divider')}</Text>
+        <Text className="font-sans text-caption text-text-2">{t('auth.providers.divider')}</Text>
         <View className="h-px flex-1 bg-line" />
       </View>
 

@@ -4,8 +4,8 @@ import { Pressable, Text, View } from 'react-native';
 import { colors } from '@/theme/tokens';
 
 /**
- * A labelled checkbox. The whole row is the tap target. Checked: amber box with an On-Amber
- * check; unchecked: Night Ground box with a 2px Rule outline (DESIGN.md inputs).
+ * A labelled checkbox. The whole row is the tap target. Checked: a `focus` mint box with an
+ * `on-focus` check; unchecked: a ground box with a 2px `line` outline (X01-R02).
  */
 export function Checkbox({
   label,
@@ -26,18 +26,18 @@ export function Checkbox({
     >
       <View
         className={`h-[28px] w-[28px] items-center justify-center rounded-[8px] ${
-          checked ? 'bg-accent' : 'border-2 border-line bg-ground'
+          checked ? 'bg-focus' : 'border-2 border-line bg-ground'
         }`}
       >
         {checked ? (
           <SymbolView
             name={{ ios: 'checkmark', android: 'check', web: 'check' }}
             size={18}
-            tintColor={colors['on-accent']}
+            tintColor={colors['on-focus']}
           />
         ) : null}
       </View>
-      <Text className="flex-1 text-body font-semibold text-text">{label}</Text>
+      <Text className="flex-1 text-body font-sans-semibold text-text">{label}</Text>
     </Pressable>
   );
 }

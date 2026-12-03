@@ -28,18 +28,18 @@ export function ConsentCard({
 }: ConsentCardProps) {
   const { t } = useTranslation();
   return (
-    <View className="gap-s3 rounded-tile bg-surface-1 p-s4">
+    <View className="gap-s3 rounded-card bg-surface-1 p-s4">
       <View className="flex-row items-center justify-between gap-s3">
-        <Text accessibilityRole="header" className="shrink text-lead font-semibold text-text">
+        <Text accessibilityRole="header" className="shrink text-lead font-sans-semibold text-text">
           {title}
         </Text>
         <View className="rounded-full bg-surface-3 px-s2 py-[2px]">
-          <Text className="text-caption font-semibold text-text">
+          <Text className="text-caption font-sans-semibold text-text">
             {t('onboarding.consents.version', { version })}
           </Text>
         </View>
       </View>
-      <Text className="text-body text-text-2">{summary}</Text>
+      <Text className="font-sans text-body text-text-2">{summary}</Text>
       <Pressable
         accessibilityRole="link"
         accessibilityLabel={`${t('onboarding.consents.readFull')}: ${title}`}
@@ -47,7 +47,7 @@ export function ConsentCard({
         onPress={onReadFull}
         className="min-h-tap justify-center self-start"
       >
-        <Text className="text-secondary font-semibold text-text underline">
+        <Text className="text-secondary font-sans-semibold text-text underline">
           {t('onboarding.consents.readFull')}
         </Text>
       </Pressable>
