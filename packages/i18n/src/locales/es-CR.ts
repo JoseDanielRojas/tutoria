@@ -312,6 +312,33 @@ export const esCR = {
     pickProfile: '¿Quién va a estudiar?',
     setup: 'Modo estudiante',
   },
+  // DRAFT: copy pending review by Jose (product owner).
+  studentModeSetup: {
+    title: 'Modo estudiante en este dispositivo',
+    body: 'Aquí sus hijos entran a sus clases con su propio PIN. Para volver al modo encargado se pedirá su PIN de encargado.',
+    loadError: 'No pudimos preparar el modo estudiante.',
+    pin: {
+      title: 'Su PIN de encargado',
+      hint: 'Para que solo usted pueda salir del modo estudiante. De 4 a 6 números.',
+    },
+    deviceName: {
+      label: 'Nombre de este dispositivo',
+      hint: 'Lo verá en Ajustes, en la lista de dispositivos.',
+      required: 'Escriba un nombre para este dispositivo.',
+      fallback: {
+        ios: 'iPhone o iPad',
+        android: 'Teléfono Android',
+        web: 'Navegador web',
+      },
+    },
+    activate: 'Activar modo estudiante',
+    notNow: 'Ahora no',
+    errors: {
+      offline: 'Sin conexión. Revise su internet y vuelva a intentarlo.',
+      unknown: 'No pudimos activar el modo estudiante. Intente otra vez.',
+      pinMissing: 'Primero cree su PIN de encargado.',
+    },
+  },
   placeholder: {
     body: 'Esta pantalla se construye en su propia tarea.',
   },

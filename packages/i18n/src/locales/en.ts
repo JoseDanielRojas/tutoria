@@ -314,6 +314,32 @@ export const en: Shape<Messages> = {
     pickProfile: 'Who is going to study?',
     setup: 'Student mode',
   },
+  studentModeSetup: {
+    title: 'Student mode on this device',
+    body: 'Your children open their lessons here with their own PIN. Going back to guardian mode asks for your guardian PIN.',
+    loadError: 'We could not get student mode ready.',
+    pin: {
+      title: 'Your guardian PIN',
+      hint: 'So only you can leave student mode. 4 to 6 digits.',
+    },
+    deviceName: {
+      label: 'Name of this device',
+      hint: 'You will see it in Settings, in the list of devices.',
+      required: 'Type a name for this device.',
+      fallback: {
+        ios: 'iPhone or iPad',
+        android: 'Android phone',
+        web: 'Web browser',
+      },
+    },
+    activate: 'Turn on student mode',
+    notNow: 'Not now',
+    errors: {
+      offline: 'No connection. Check your internet and try again.',
+      unknown: 'We could not turn on student mode. Try again.',
+      pinMissing: 'First create your guardian PIN.',
+    },
+  },
   placeholder: {
     body: 'This screen is built in its own task.',
   },
