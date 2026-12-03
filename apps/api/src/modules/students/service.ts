@@ -12,6 +12,7 @@ import { PG, pgErrorCode } from '../../lib/pg-errors.ts';
 import { hashPin } from '../../lib/pin.ts';
 import type { ConsentEvidence } from '../../lib/request-meta.ts';
 import { clearLockouts } from '../auth/privileged/lockouts.ts';
+import { storeStudentPinHash, storeStudentPinHashInTx } from '../auth/privileged/pins.ts';
 import { validateGrants } from '../consents/pending.ts';
 import { insertConsents } from '../consents/repo.ts';
 import { listStudents, type Tx } from './repo.ts';
@@ -118,11 +119,14 @@ export async function createStudent(
         preferences: JSON.stringify(body.preferences ?? {}),
         avatar: body.avatar,
         weekly_goal_minutes: body.weeklyGoalMinutes ?? null,
-        pin_hash: pinHash,
       })
       .returning('id')
       .executeTakeFirstOrThrow()
       .catch(mapWriteError);
+    // `pin_hash` is server-only (DB-16): same transaction, privileged statement.
+    if (pinHash !== null && !(await storeStudentPinHashInTx(tx, auth.familyId, id, pinHash))) {
+      throw new AppError('INTERNAL', undefined, 'Student PIN not stored');
+    }
     await insertConsents(
       tx,
       body.consents.map((g) => ({
@@ -197,15 +201,10 @@ export async function setStudentPin(
   pin: string,
 ): Promise<void> {
   const pinHash = await hashPin(pin);
-  const updated = await withUserContext(api.db, auth.claims, (tx) =>
-    tx
-      .updateTable('students')
-      .set({ pin_hash: pinHash })
-      .where('id', '=', id)
-      .returning('id')
-      .executeTakeFirst(),
-  );
-  if (!updated) throw new AppError('NOT_FOUND');
+  // `pin_hash` is server-only (DB-16): written via the privileged path, scoped to the family.
+  if (!(await storeStudentPinHash(api.db, auth.familyId, id, pinHash))) {
+    throw new AppError('NOT_FOUND');
+  }
   await clearLockouts(api.db, auth.familyId, 'student', id);
   api.logger.info({ studentId: id, familyId: auth.familyId }, 'student pin set');
 }

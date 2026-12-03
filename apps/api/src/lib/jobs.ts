@@ -10,6 +10,16 @@ export const QUEUES = {
   materialSweep: 'material.sweep',
   /** BE-AI-05: per ended session (singletonKey = session id). */
   sessionSummarize: 'session.summarize',
+  /** BE-PRV-01: per data request (singletonKey = request id). */
+  exportStudent: 'export.student',
+  /** BE-PRV-02: per data request. */
+  deleteStudent: 'delete.student',
+  /** BE-PRV-03: per closed family past retention (singletonKey = family id). */
+  deleteFamily: 'delete.family',
+  /** DB-30: daily cron. */
+  retentionPurge: 'retention.purge',
+  /** BE-AI-04: hourly cron. */
+  usageBudgetCheck: 'usage.budget_check',
 } as const;
 export type QueueName = (typeof QUEUES)[keyof typeof QUEUES];
 
@@ -38,10 +48,36 @@ export const QUEUE_OPTIONS: Readonly<Record<QueueName, Omit<Queue, 'name'>>> = {
     retryBackoff: true,
     expireInSeconds: 300,
   },
+  'export.student': {
+    policy: 'stately',
+    retryLimit: 3,
+    retryDelay: 60,
+    retryBackoff: true,
+    expireInSeconds: 900,
+  },
+  'delete.student': {
+    policy: 'stately',
+    retryLimit: 5,
+    retryDelay: 60,
+    retryBackoff: true,
+    expireInSeconds: 900,
+  },
+  'delete.family': {
+    policy: 'stately',
+    retryLimit: 5,
+    retryDelay: 60,
+    retryBackoff: true,
+    expireInSeconds: 1800,
+  },
+  'retention.purge': { policy: 'singleton', retryLimit: 1, expireInSeconds: 1800 },
+  'usage.budget_check': { policy: 'singleton', retryLimit: 1, expireInSeconds: 600 },
 };
 
 export interface SendOptions {
-  /** Idempotency key: the material id for material jobs, the session id for summaries (§14). */
+  /**
+   * Idempotency key (§14): the material id for material jobs, the session id for summaries, the
+   * data request id for export/delete jobs.
+   */
   singletonKey: string;
 }
 
