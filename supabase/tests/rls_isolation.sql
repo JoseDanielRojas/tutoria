@@ -468,6 +468,18 @@ select pg_temp.expect_denied($$
   values ('0000000a-0000-0000-0000-000000000000', '5a100000-0000-0000-0000-000000000000', 'abuse', 'low', 'x') $$,
   'guardian A inserted an abuse alert [BE-SAF-02]');
 
+-- BE-SAF-02 interim: admin audit rows on an abuse alert are hidden from the guardian; rows on
+-- alerts the guardian can see stay visible (BE-ADM-01).
+reset role;
+insert into audit_log (actor_role, family_id, action, entity_type, entity_id) values
+  ('admin', '0000000a-0000-0000-0000-000000000000', 'admin.view_safety_alert_excerpt', 'safety_alert', pg_temp.id('d1', 'a1')),
+  ('admin', '0000000a-0000-0000-0000-000000000000', 'admin.view_safety_alert_excerpt', 'safety_alert', pg_temp.id('d0', 'a1'));
+set local role authenticated;
+select pg_temp.assert((select count(*) from audit_log where entity_id = pg_temp.id('d1', 'a1')) = 0,
+                      'guardian A sees admin audit rows on an abuse alert [BE-SAF-02]');
+select pg_temp.assert((select count(*) from audit_log where entity_id = pg_temp.id('d0', 'a1')) = 1,
+                      'guardian A still sees admin audit rows on a distress alert [BE-ADM-01]');
+
 select pg_temp.assert((select count(*) from students) = 2, 'guardian A sees exactly 2 students');
 select pg_temp.assert((select count(*) from current_consents) > 0
                       and (select count(*) from current_consents where family_id <> '0000000a-0000-0000-0000-000000000000') = 0,

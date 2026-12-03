@@ -93,7 +93,7 @@ schools, subjects, template_*, app_settings: global
 | topics, objectives, mastery*, misconceptions, achievements, plans, questions, availability | read/write | read own | all |
 | materials, chunks, uploads, sessions, messages, pillars, assessments, items, answers, study_tasks | read/write | read/write own | all |
 | notifications | read/write | read own | all |
-| audit_log, data_requests | read | none | all |
+| audit_log, data_requests | read (audit_log: not rows on a `safety_alert` the guardian cannot read, BE-SAF-02 interim) | none | all |
 | question_keys, integration_secrets, ai_usage, pin_attempts, student_refresh_tokens | none | none | all |
 | subjects, schools, template_*, app_settings | read | read | all |
 

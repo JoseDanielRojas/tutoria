@@ -8,28 +8,22 @@ import {
   type OnboardedFamily,
 } from '../../testing/fixtures.ts';
 import { createHarness, TEST_DATABASE_URL, type Harness } from '../../testing/harness.ts';
-import { ADMIN_ONLY_CATEGORIES as TUTOR_ADMIN_ONLY } from '../tutoring/safety.ts';
-import {
-  ADMIN_ONLY_CATEGORIES,
-  raiseSafetyAlert,
-  shouldNotifyGuardian,
-} from './privileged/alerts.ts';
+import { shouldNotifyGuardian } from '../../lib/safety-policy.ts';
+import { raiseSafetyAlert } from './privileged/alerts.ts';
 
 describe('BE-SAF-02 BE-SAF-06 guardian notification policy', () => {
-  it('BE-SAF-02 self_harm/distress ≥ medium notify; any other category at high notifies', () => {
+  it('BE-SAF-02 only self_harm/distress ≥ medium notify, the same rule as the tutor turn', () => {
     expect(shouldNotifyGuardian('self_harm', 'medium')).toBe(true);
     expect(shouldNotifyGuardian('distress', 'medium')).toBe(true);
     expect(shouldNotifyGuardian('distress', 'low')).toBe(false);
     expect(shouldNotifyGuardian('bullying', 'medium')).toBe(false);
-    expect(shouldNotifyGuardian('bullying', 'high')).toBe(true);
+    expect(shouldNotifyGuardian('bullying', 'high')).toBe(false);
     expect(shouldNotifyGuardian('personal_data', 'low')).toBe(false);
   });
 
   it('BE-SAF-02 interim: abuse never notifies the guardian, at any severity', () => {
     expect(shouldNotifyGuardian('abuse', 'medium')).toBe(false);
     expect(shouldNotifyGuardian('abuse', 'high')).toBe(false);
-    // Same rule as the inline tutor pipeline (tutoring/safety.ts).
-    expect([...TUTOR_ADMIN_ONLY]).toEqual([...ADMIN_ONLY_CATEGORIES]);
   });
 });
 

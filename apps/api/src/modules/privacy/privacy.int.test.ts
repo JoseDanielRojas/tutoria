@@ -39,7 +39,7 @@ describe.skipIf(!TEST_DATABASE_URL)('Privacy: export, delete, close (§4 Privacy
     return rows.map((r) => r.action);
   }
 
-  it('BE-PRV-01 DB-33 export builds a ZIP with JSON + photos, downloadable 24 h', async () => {
+  it('BE-PRV-01 DB-33 BE-SAF-02 export builds a ZIP with JSON + photos, downloadable 24 h', async () => {
     const fam = await onboardFamily(h);
     const student = await createStudent(h, fam.token);
     await h.request('PUT', `/v1/students/${student.id}/pin`, {
@@ -47,6 +47,25 @@ describe.skipIf(!TEST_DATABASE_URL)('Privacy: export, delete, close (§4 Privacy
       body: { pin: '1234' },
     });
     const data = await seedStudentData(h, fam.familyId, student.id);
+    await h.db
+      .insertInto('safety_alerts')
+      .values([
+        {
+          family_id: fam.familyId,
+          student_id: student.id,
+          category: 'distress',
+          severity: 'high',
+          excerpt: 'estoy triste',
+        },
+        {
+          family_id: fam.familyId,
+          student_id: student.id,
+          category: 'abuse',
+          severity: 'high',
+          excerpt: 'me pegan',
+        },
+      ])
+      .execute();
 
     const res = await h.request('POST', `/v1/students/${student.id}/export`, { token: fam.token });
     expect(res.status).toBe(202);
@@ -99,6 +118,9 @@ describe.skipIf(!TEST_DATABASE_URL)('Privacy: export, delete, close (§4 Privacy
     expect(doc.tables['materials']?.[0]).toMatchObject({ extracted_text: 'texto extraído' });
     expect(doc.tables['learning_objectives']).toHaveLength(1);
     expect(doc.tables['consents']?.length).toBeGreaterThan(0);
+    // BE-SAF-02 interim: the guardian's export leaves out admin-only (abuse) alerts.
+    expect(doc.tables['safety_alerts']?.map((a) => a['category'])).toEqual(['distress']);
+    expect(files.get('datos.json')?.toString()).not.toContain('me pegan');
 
     expect(await auditActions(fam.familyId)).toEqual(
       expect.arrayContaining(['export.student.requested', 'export.student']),

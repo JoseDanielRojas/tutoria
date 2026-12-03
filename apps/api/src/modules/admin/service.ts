@@ -37,7 +37,7 @@ import type { AdminAuth } from '../../lib/auth/context.ts';
 import { AppError } from '../../lib/errors.ts';
 import { monthWindow } from '../../lib/month.ts';
 import { PG, pgErrorCode } from '../../lib/pg-errors.ts';
-import { ADMIN_ONLY_CATEGORIES } from '../safety/privileged/alerts.ts';
+import { ADMIN_ONLY_CATEGORIES } from '../../lib/safety-policy.ts';
 
 type Tx = Transaction<DB>;
 
