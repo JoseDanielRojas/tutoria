@@ -278,9 +278,44 @@ export const esCR = {
       'Las notificaciones siguen apagadas. Puede activarlas en los ajustes del teléfono.',
     notificationsError: 'No pudimos activar las notificaciones. Intente otra vez.',
   },
+  // DRAFT: Ajustes copy pending review by Jose (product owner).
   guardianSettings: {
+    addStudent: 'Agregar estudiante',
+    devices: 'Dispositivos',
+    devicesHint: 'Dónde está activo el modo estudiante',
+    consents: 'Autorizaciones',
+    consentsHint: 'Lo que usted autorizó para su familia',
     setup: 'Configuración inicial',
     setupHint: 'Vuelve a mostrar la lista en el inicio',
+  },
+  devices: {
+    title: 'Dispositivos',
+    body: 'Los teléfonos, tabletas y navegadores donde activó el modo estudiante.',
+    platform: {
+      ios: 'iPhone o iPad',
+      android: 'Android',
+      web: 'Navegador web',
+    },
+    pairedOn: 'Vinculado el {{date}}',
+    lastSeen: 'Última vez: {{date}}',
+    neverSeen: 'Última vez: todavía no se ha usado',
+    revokedOn: 'Desvinculado el {{date}}',
+    revokedTitle: 'Desvinculados',
+    revoke: 'Desvincular',
+    revokeLabel: 'Desvincular {{name}}',
+    confirm: {
+      title: '¿Desvincular «{{name}}»?',
+      message:
+        'Sus hijos ya no podrán entrar al modo estudiante desde ese dispositivo. Para usarlo otra vez, tendrá que activar el modo estudiante de nuevo.',
+      action: 'Desvincular',
+      cancel: 'Cancelar',
+    },
+    empty: 'Ningún dispositivo tiene el modo estudiante todavía.',
+    errors: {
+      load: 'No pudimos cargar los dispositivos.',
+      offline: 'Sin conexión. Revise su internet y vuelva a intentarlo.',
+      unknown: 'No pudimos desvincular el dispositivo. Intente otra vez.',
+    },
   },
   guardianStudents: {
     new: {
