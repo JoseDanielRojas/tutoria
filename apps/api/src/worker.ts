@@ -7,22 +7,30 @@ import {
   createSdkTransport,
   createVoyageTransport,
 } from '@tutoria/ai';
+import { createCalendarProviders } from '@tutoria/calendar';
 import { createDb } from '@tutoria/db';
 import { PgBoss, type Job } from 'pg-boss';
 import { z } from 'zod';
 import { loadEnv } from './env.ts';
+import { runCalendarSync, runCalendarSyncDue } from './jobs/calendar-sync.ts';
 import { handleDeleteFamily } from './jobs/delete-family.ts';
 import { handleDeleteStudent } from './jobs/delete-student.ts';
-import { DataRequestJob, FamilyJob, type JobDeps } from './jobs/deps.ts';
+import { DataRequestJob, FamilyJob, type JobDeps, type WorkerDeps } from './jobs/deps.ts';
 import { handleExportStudent } from './jobs/export-student.ts';
+import { runNotifyDispatch } from './jobs/notify-dispatch.ts';
+import { runNotifySchedule } from './jobs/notify-schedule.ts';
+import { runPlanGenerate, runPlanNightly } from './jobs/plan-generate.ts';
 import { handleRetentionPurge } from './jobs/retention-purge.ts';
 import { registerMaterialJobs } from './jobs/register.ts';
 import { handleSessionSummarize } from './jobs/session-summarize.ts';
 import { handleUsageBudgetCheck } from './jobs/usage-budget-check.ts';
 import { pgBossJobQueue, QUEUES, type QueueName } from './lib/jobs.ts';
 import { createLogger, safeErrorFields } from './lib/logger.ts';
+import { createExpoPushSender } from './lib/push.ts';
+import { secretBoxFromEnv } from './lib/secret-box.ts';
 import { createSupabaseStorage, unconfiguredStorage } from './lib/storage.ts';
 import { dbUsageRepository } from './modules/ai/privileged/usage-repo.ts';
+import { aiEventClassifier } from './modules/calendar/classifier.ts';
 
 const env = loadEnv();
 const logger = createLogger({ level: env.LOG_LEVEL, base: { service: 'tutoria-worker' } });
@@ -102,6 +110,39 @@ await work(QUEUES.usageBudgetCheck, Empty, () => handleUsageBudgetCheck(privacyD
 // Cron (UTC unless tz given). retention.purge daily [DB-30]; usage.budget_check hourly [BE-AI-04].
 await boss.schedule(QUEUES.retentionPurge, '30 3 * * *', {}, { tz: 'America/Costa_Rica' });
 await boss.schedule(QUEUES.usageBudgetCheck, '5 * * * *', {});
+
+// BE-CAL-03, BE-PLN-05, BE-NOT-01..03: calendar, planner and notification jobs.
+const secrets = secretBoxFromEnv(env.TOKEN_ENCRYPTION_KEY);
+if (secrets.ephemeral) {
+  // Production requires the key (env.ts); in development secrets die with the process.
+  logger.warn('TOKEN_ENCRYPTION_KEY not set: using an ephemeral key');
+}
+const workerDeps: WorkerDeps = {
+  db,
+  logger,
+  now: () => new Date(),
+  jobs: pgBossJobQueue(boss),
+  secrets: secrets.box,
+  push: createExpoPushSender(
+    env.EXPO_ACCESS_TOKEN === undefined ? {} : { accessToken: env.EXPO_ACCESS_TOKEN },
+  ),
+  calendar: createCalendarProviders(),
+  // BE-CAL-03 AI subject detection through packages/ai (budget + ai_usage metering).
+  classifier: aiEventClassifier(ai),
+};
+const CRONS: readonly { queue: QueueName; cron: string; run: () => Promise<unknown> }[] = [
+  // Local-hour jobs run hourly (UTC) and filter families by their timezone.
+  { queue: QUEUES.calendarSyncDue, cron: '0 * * * *', run: () => runCalendarSyncDue(workerDeps) },
+  { queue: QUEUES.planNightly, cron: '0 * * * *', run: () => runPlanNightly(workerDeps) },
+  { queue: QUEUES.notifySchedule, cron: '5 * * * *', run: () => runNotifySchedule(workerDeps) },
+  { queue: QUEUES.notifyDispatch, cron: '* * * * *', run: () => runNotifyDispatch(workerDeps) },
+];
+await work(QUEUES.calendarSync, z.unknown(), (d) => runCalendarSync(workerDeps, d));
+await work(QUEUES.planGenerate, z.unknown(), (d) => runPlanGenerate(workerDeps, d));
+for (const c of CRONS) {
+  await work(c.queue, Empty, c.run);
+  await boss.schedule(c.queue, c.cron);
+}
 
 logger.info({ queues: Object.values(QUEUES) }, 'worker started');
 
