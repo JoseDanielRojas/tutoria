@@ -52,6 +52,7 @@ import {
   commitTurn,
   findTurnReply,
   loadModelHistory,
+  sessionHasAdminOnlyAlert,
   type NewQuestion,
   type NotificationDraft,
   type SafetyAlertDraft,
@@ -304,7 +305,14 @@ class ToolSink {
     private readonly policy: QuestionPolicy,
     private readonly objectiveId: string,
     private readonly channel: EventChannel,
+    /** BE-SAF-02 interim: the session already has an admin-only alert. */
+    private readonly sessionAdminOnly = false,
   ) {}
+
+  /** BE-SAF-02 interim: no guardian note once an admin-only finding exists. */
+  private get guardianNotesBlocked(): boolean {
+    return this.sessionAdminOnly || this.flagged.some((f) => ADMIN_ONLY_CATEGORIES.has(f.category));
+  }
 
   private async show(component: UiComponent): Promise<void> {
     this.components.push(component);
@@ -343,6 +351,7 @@ class ToolSink {
       case 'notify_guardian': {
         // Rate limited: one note per message, deduplicated per session and reason.
         if (this.notifications.some((n) => n.type === 'tutor_note')) return 'Already noted.';
+        if (this.guardianNotesBlocked) return 'Not sent: the safety protocol handles this session.';
         this.notifications.push({
           type: 'tutor_note',
           title: translate(
@@ -462,7 +471,7 @@ export async function runTurn(api: ApiDeps, ctx: TurnContext, emit: Emit): Promi
 
     // Step 4: context (student profile, summaries, misconceptions, material, history).
     const objectiveId = adapted.directive.objectiveId;
-    const [context, history] = await Promise.all([
+    const [context, history, sessionAdminOnly] = await Promise.all([
       withUserContext(api.db, ctx.auth.claims, async (tx) => ({
         summaries: await previousSummaries(tx, ctx.session.studentId, ctx.session.id),
         misconceptions: await openMisconceptions(tx, ctx.session.studentId),
@@ -472,13 +481,16 @@ export async function runTurn(api: ApiDeps, ctx: TurnContext, emit: Emit): Promi
             : [],
       })),
       loadModelHistory(api.db, ctx.auth.familyId, ctx.session.id),
+      sessionHasAdminOnlyAlert(api.db, ctx.auth.familyId, ctx.session.id, [
+        ...ADMIN_ONLY_CATEGORIES,
+      ]),
     ]);
     const studentLlm: ClaudeMessageParam[] = [
       { role: 'user', content: renderForModel(ctx.request.input, ctx.answered ?? ctx.pending) },
     ];
 
     // Step 5: stream the tutor (text deltas → message.delta, tools → components).
-    const tools = new ToolSink(ctx, adapted.question, objectiveId, channel);
+    const tools = new ToolSink(ctx, adapted.question, objectiveId, channel, sessionAdminOnly);
     const tutor = await runTutorTurn({
       ai: api.ai,
       familyId: ctx.auth.familyId,
@@ -525,20 +537,21 @@ export async function runTurn(api: ApiDeps, ctx: TurnContext, emit: Emit): Promi
       ...tools.flagged,
       ...(freeText && screen ? screenFindings(screen, freeText) : []),
     ];
-    const safety = safetyOutcome(findings);
+    const safety = safetyOutcome(findings, { sessionAdminOnly });
     const alerts: SafetyAlertDraft[] = safety.alerts.map((a) => ({
       category: a.category,
       severity: a.severity,
       excerpt: a.excerpt,
       notified: a.notifyGuardian,
     }));
-    // BE-SAF-02 interim: a turn with an admin-only (`abuse`) alert drops the model's free-text
-    // guardian note too, so the model cannot relay what the child said to the guardian.
-    const adminOnly = safety.alerts.some((a) => ADMIN_ONLY_CATEGORIES.has(a.category));
-    const notifications = tools.notifications.filter((n) => !adminOnly || n.type !== 'tutor_note');
+    // BE-SAF-02 interim: once the session has an admin-only (`abuse`) finding, at any severity and
+    // in any turn, the model's free-text guardian note is dropped so it cannot relay the disclosure.
+    const notifications = tools.notifications.filter(
+      (n) => !safety.adminOnly || n.type !== 'tutor_note',
+    );
     const extraMessages: TutorMessageDraft[] = [];
     if (safety.protocol) {
-      // BE-SAF-02 interim: `abuse` alone stores an admin-only alert and notifies no guardian.
+      // BE-SAF-02 interim: false whenever the turn or the session has an admin-only finding.
       if (safety.notifyGuardian) {
         notifications.push({
           type: 'safety',
