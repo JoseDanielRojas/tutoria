@@ -157,7 +157,7 @@ describe.skipIf(!TEST_DATABASE_URL)('M12 admin API', () => {
     ).toBe(400);
   });
 
-  it('BE-ADM-04 FE-ADM-04 the queue hides excerpts; opening one is logged', async () => {
+  it('BE-ADM-04 FE-ADM-04 BE-SAF-02 the queue hides excerpts, shows abuse first; opening one is logged', async () => {
     const raised = await raiseSafetyAlert(
       h.db,
       {
@@ -173,13 +173,17 @@ describe.skipIf(!TEST_DATABASE_URL)('M12 admin API', () => {
     );
     const list = AdminSafetyAlertList.parse(
       (
-        await h.request('GET', '/v1/admin/safety-alerts?status=guardian_notified&limit=100', {
+        await h.request('GET', '/v1/admin/safety-alerts?limit=100', {
           token: admin.token,
         })
       ).body,
     );
+    // BE-SAF-02 interim: abuse is admin-only (never notified) and leads the admin queue.
+    expect(raised.guardiansNotified).toBe(0);
+    const urgent = list.alerts.map((a) => a.category === 'abuse' && a.status !== 'reviewed');
+    expect(urgent).toEqual([...urgent].sort((a, b) => Number(b) - Number(a)));
     const row = list.alerts.find((a) => a.id === raised.alertId);
-    expect(row).toMatchObject({ familyId: fam.familyId, category: 'abuse' });
+    expect(row).toMatchObject({ familyId: fam.familyId, category: 'abuse', status: 'open' });
     expect(row).not.toHaveProperty('excerpt');
 
     const detail = AdminSafetyAlertDetail.parse(

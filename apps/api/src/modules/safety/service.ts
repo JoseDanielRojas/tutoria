@@ -10,6 +10,7 @@ import type { ApiDeps } from '../../deps.ts';
 import type { GuardianAuth } from '../../lib/auth/context.ts';
 import { AppError } from '../../lib/errors.ts';
 import { auditGuardianRead } from '../privacy/privileged/requests.ts';
+import { ADMIN_ONLY_CATEGORIES } from './privileged/alerts.ts';
 
 const COLUMNS = [
   'id',
@@ -54,7 +55,8 @@ function toAlert(r: AlertRow): SafetyAlert {
 }
 
 /**
- * `GET /v1/safety-alerts` [BE-SAF-06]: the family's alerts (RLS), newest first. Excerpts are
+ * `GET /v1/safety-alerts` [BE-SAF-06]: the family's alerts (RLS) except admin-only categories
+ * (BE-SAF-02 interim), newest first. Excerpts are
  * fragments of the child's messages, so the read is audit logged (BE-SAF-05, DB-33).
  */
 export async function listSafetyAlerts(
@@ -63,7 +65,11 @@ export async function listSafetyAlerts(
   query: SafetyAlertQuery,
 ): Promise<SafetyAlert[]> {
   const rows = await withUserContext(api.db, auth.claims, (tx) => {
-    let q = tx.selectFrom('safety_alerts').select(COLUMNS);
+    // BE-SAF-02 interim: admin-only categories (`abuse`) never reach guardians (RLS agrees).
+    let q = tx
+      .selectFrom('safety_alerts')
+      .select(COLUMNS)
+      .where('category', 'not in', ADMIN_ONLY_CATEGORIES);
     if (query.status) q = q.where('status', '=', query.status);
     if (query.studentId) q = q.where('student_id', '=', query.studentId);
     return q.orderBy('created_at', 'desc').orderBy('id').limit(100).execute();
@@ -94,6 +100,7 @@ export async function reviewSafetyAlert(
       .selectFrom('safety_alerts')
       .select(COLUMNS)
       .where('id', '=', id)
+      .where('category', 'not in', ADMIN_ONLY_CATEGORIES) // BE-SAF-02 interim: NOT_FOUND
       .executeTakeFirst();
     if (!current || current.status === 'reviewed') return current;
     return tx

@@ -37,6 +37,7 @@ import type { AdminAuth } from '../../lib/auth/context.ts';
 import { AppError } from '../../lib/errors.ts';
 import { monthWindow } from '../../lib/month.ts';
 import { PG, pgErrorCode } from '../../lib/pg-errors.ts';
+import { ADMIN_ONLY_CATEGORIES } from '../safety/privileged/alerts.ts';
 
 type Tx = Transaction<DB>;
 
@@ -372,7 +373,13 @@ export async function listSafetyAlerts(
     let q = tx.selectFrom('safety_alerts').select(ALERT_COLUMNS);
     if (query.status) q = q.where('status', '=', query.status);
     if (query.severity) q = q.where('severity', '=', query.severity);
+    // BE-SAF-02 interim: unreviewed admin-only (`abuse`) alerts have no guardian path, so they
+    // lead the queue; then newest first.
     const rows = await q
+      .orderBy(
+        sql`(category in (${sql.join([...ADMIN_ONLY_CATEGORIES])}) and status <> 'reviewed')`,
+        'desc',
+      )
       .orderBy('created_at', 'desc')
       .orderBy('id')
       .offset(offset)
