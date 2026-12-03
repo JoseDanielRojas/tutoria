@@ -137,7 +137,13 @@ describe('M01-R05 add-student flow', () => {
     await acceptConsents('Sofía');
     await fireEvent.press(continueButton());
 
-    await waitFor(() => expect(onCreated).toHaveBeenCalledWith('student-1'));
+    await waitFor(() =>
+      expect(onCreated).toHaveBeenCalledWith({
+        id: 'student-1',
+        displayName: 'Sofía',
+        avatar: 'avatar-05',
+      }),
+    );
     expect(api.createStudent).toHaveBeenCalledTimes(1);
     expect(api.createStudent).toHaveBeenCalledWith({
       displayName: 'Sofía',

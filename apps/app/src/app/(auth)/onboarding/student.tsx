@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useGuard } from '@/features/guard/RouteGuard';
 import { AddStudent } from '@/features/students/AddStudent';
+import { rememberCreatedStudent } from '@/features/students/created-student';
 
 // Onboarding step 4 (M01-R05). No "Atrás": the family exists now, so the earlier steps are done.
 export default function OnboardingStudent() {
@@ -15,7 +16,8 @@ export default function OnboardingStudent() {
       step="student"
       title={t('onboarding.student.title')}
       body={t('onboarding.student.body')}
-      onCreated={() => {
+      onCreated={(student) => {
+        rememberCreatedStudent(student);
         router.replace('/onboarding/done');
         refresh();
       }}

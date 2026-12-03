@@ -147,7 +147,11 @@ export const en: Shape<Messages> = {
       body: 'Tell us about your child. You can add more students later.',
     },
     done: {
-      title: 'All set',
+      title: 'All set for {{name}}’s first lesson',
+      body: 'You can start now on this phone or later from the home screen.',
+      startHere: 'Start the first lesson on this phone',
+      startHereHint: 'Opens student mode on this device',
+      goHome: 'Go to home',
     },
   },
   studentForm: {
@@ -221,6 +225,7 @@ export const en: Shape<Messages> = {
     avatar: {
       label: 'Their avatar',
       option: 'Avatar {{number}}',
+      named: 'Avatar {{number}} of {{name}}',
       required: 'Choose an avatar.',
     },
     pin: {
@@ -282,6 +287,7 @@ export const en: Shape<Messages> = {
   },
   studentMode: {
     pickProfile: 'Who is going to study?',
+    setup: 'Student mode',
   },
   placeholder: {
     body: 'This screen is built in its own task.',

@@ -4,11 +4,9 @@ import { Pressable, Text, View } from 'react-native';
 
 import { AVATAR_IDS, type AvatarId } from '@/features/students/students-api';
 import { useReduceMotion } from '@/lib/use-reduce-motion';
-import { colors, subjectArt } from '@/theme/tokens';
+import { colors } from '@/theme/tokens';
 
-// Placeholder art until the illustrated set lands (M01 design, open items). Avatars are art, so
-// they may use the cover hues (Art-Only Subject Color Rule).
-const ART = Object.values(subjectArt);
+import { StudentAvatar } from './StudentAvatar';
 
 /**
  * `AvatarGrid` (M01 design): the illustrated set, 3 columns on phones and 6 on tablets. The
@@ -39,7 +37,6 @@ export function AvatarGrid({
       >
         {AVATAR_IDS.map((id, index) => {
           const on = id === selected;
-          const art = ART[index % ART.length] ?? subjectArt.spanish;
           return (
             <View key={id} className="w-1/3 p-s1 pt-s2 tablet:w-1/6">
               <Pressable
@@ -53,20 +50,7 @@ export function AvatarGrid({
                     : 'border-[3px] border-transparent bg-surface-2'
                 }`}
               >
-                <View
-                  className="h-3/4 w-3/4 items-center justify-center rounded-full"
-                  style={{ backgroundColor: art.base }}
-                >
-                  <SymbolView
-                    name={{
-                      ios: index % 2 ? 'face.smiling' : 'person.fill',
-                      android: index % 2 ? 'mood' : 'face',
-                      web: index % 2 ? 'mood' : 'face',
-                    }}
-                    size={36}
-                    tintColor={art.deep}
-                  />
-                </View>
+                <StudentAvatar avatar={id} iconSize={36} className="h-3/4 w-3/4" />
                 {on ? (
                   <View className="absolute right-s1 top-s1 h-[24px] w-[24px] items-center justify-center rounded-full bg-accent">
                     <SymbolView

@@ -143,7 +143,11 @@ export const esCR = {
       body: 'Cuéntenos sobre su hijo o hija. Después puede agregar más estudiantes.',
     },
     done: {
-      title: 'Todo listo',
+      title: 'Todo listo para la primera clase de {{name}}',
+      body: 'Puede empezar ahora en este teléfono o después desde el inicio.',
+      startHere: 'Empezar la primera clase en este teléfono',
+      startHereHint: 'Abre el modo estudiante en este dispositivo',
+      goHome: 'Ir al inicio',
     },
   },
   studentForm: {
@@ -217,6 +221,7 @@ export const esCR = {
     avatar: {
       label: 'Su avatar',
       option: 'Avatar {{number}}',
+      named: 'Avatar {{number}} de {{name}}',
       required: 'Elija un avatar.',
     },
     pin: {
@@ -280,6 +285,7 @@ export const esCR = {
   },
   studentMode: {
     pickProfile: '¿Quién va a estudiar?',
+    setup: 'Modo estudiante',
   },
   placeholder: {
     body: 'Esta pantalla se construye en su propia tarea.',

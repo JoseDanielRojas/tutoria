@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/Button';
 import { Notice } from '@/components/ui/Notice';
 import { colors } from '@/theme/tokens';
 
+import type { CreatedStudent } from './created-student';
 import {
   EMPTY_STUDENT_FORM,
   toCreateStudentRequest,
@@ -49,7 +50,7 @@ export interface AddStudentProps {
   title: string;
   body?: string;
   continueLabel?: string;
-  onCreated: (studentId: string) => void;
+  onCreated: (student: CreatedStudent) => void;
   onBack?: () => void;
   openDocument: (url: string) => void;
   api?: StudentsApi;
@@ -137,17 +138,20 @@ export function AddStudent({
     setError(null);
     setSubmitting(true);
     try {
-      const result = await api.createStudent(
-        toCreateStudentRequest(
-          values,
-          STUDENT_CONSENTS.map(({ type }) => ({
-            type,
-            version: documents.byType.get(type)?.version ?? '',
-          })),
-        ),
+      const request = toCreateStudentRequest(
+        values,
+        STUDENT_CONSENTS.map(({ type }) => ({
+          type,
+          version: documents.byType.get(type)?.version ?? '',
+        })),
       );
+      const result = await api.createStudent(request);
       if (result.ok) {
-        onCreated(result.studentId);
+        onCreated({
+          id: result.studentId,
+          displayName: request.displayName,
+          avatar: request.avatar,
+        });
         return;
       }
       // A changed document version is the likely validation cause: reload what is shown.

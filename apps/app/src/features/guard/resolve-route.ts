@@ -76,7 +76,8 @@ export function resolveRoute(
       const { hasFamily, studentCount } = state.me;
       if (!hasFamily) return stay(FAMILY_STEPS.includes(pathname), FAMILY_STEP);
       // The done screen opens right after the first student is created, before `refresh()`
-      // reports it, so it is allowed with no students yet (task 7 handles a direct visit).
+      // reports it, so it is allowed with no students yet. Without a just-created student (a
+      // direct visit or a reload) the screen itself sends the guardian to the student step.
       if (studentCount === 0) {
         return stay(pathname === STUDENT_STEP || pathname === DONE, STUDENT_STEP);
       }
