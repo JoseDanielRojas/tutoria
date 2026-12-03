@@ -282,8 +282,42 @@ export const en: Shape<Messages> = {
     notificationsError: 'We could not turn on notifications. Please try again.',
   },
   guardianSettings: {
+    addStudent: 'Add a student',
+    devices: 'Devices',
+    devicesHint: 'Where student mode is on',
+    consents: 'Permissions',
+    consentsHint: 'What you have authorized for your family',
     setup: 'Initial setup',
     setupHint: 'Shows the list on the home screen again',
+  },
+  devices: {
+    title: 'Devices',
+    body: 'The phones, tablets and browsers where you turned on student mode.',
+    platform: {
+      ios: 'iPhone or iPad',
+      android: 'Android',
+      web: 'Web browser',
+    },
+    pairedOn: 'Linked on {{date}}',
+    lastSeen: 'Last used: {{date}}',
+    neverSeen: 'Last used: not used yet',
+    revokedOn: 'Unlinked on {{date}}',
+    revokedTitle: 'Unlinked',
+    revoke: 'Unlink',
+    revokeLabel: 'Unlink {{name}}',
+    confirm: {
+      title: 'Unlink “{{name}}”?',
+      message:
+        'Your children will no longer be able to enter student mode on that device. To use it again, you will need to turn on student mode again.',
+      action: 'Unlink',
+      cancel: 'Cancel',
+    },
+    empty: 'No device has student mode yet.',
+    errors: {
+      load: 'We could not load the devices.',
+      offline: 'No connection. Check your internet and try again.',
+      unknown: 'We could not unlink the device. Please try again.',
+    },
   },
   guardianStudents: {
     new: {

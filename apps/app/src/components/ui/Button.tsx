@@ -26,6 +26,8 @@ export interface ButtonProps {
   loading?: boolean;
   icon?: ReactNode;
   accessibilityHint?: string;
+  /** When the visible label is not enough on its own, e.g. "Desvincular {name}" in a list. */
+  accessibilityLabel?: string;
 }
 
 export function Button({
@@ -36,6 +38,7 @@ export function Button({
   loading = false,
   icon,
   accessibilityHint,
+  accessibilityLabel,
 }: ButtonProps) {
   const inactive = disabled || loading;
   // Never-Dim-Text: a disabled primary moves to the Track Navy fill instead of fading.
@@ -43,7 +46,7 @@ export function Button({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={accessibilityLabel ?? label}
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled: inactive, busy: loading }}
       disabled={inactive}

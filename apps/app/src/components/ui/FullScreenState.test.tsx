@@ -15,7 +15,7 @@ describe('M01-R14 M01-R16 FullScreenState', () => {
     expect(screen.getByText('Explicación')).toBeOnTheScreen();
     expect(screen.getAllByRole('button')).toHaveLength(1);
 
-    fireEvent.press(screen.getByRole('button', { name: 'Seguir' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Seguir' }));
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 });
