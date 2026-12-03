@@ -22,7 +22,7 @@ export default function StudentPin() {
       onDeviceRevoked={() => {
         forgetChosenStudent();
         router.replace('/student/unlinked');
-        refresh();
+        void refresh();
       }}
       onBack={() => (router.canGoBack() ? router.back() : router.replace('/student/pick-profile'))}
     />

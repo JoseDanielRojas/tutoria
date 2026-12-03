@@ -25,13 +25,21 @@ export interface AuthScreenProps {
   mode: Mode;
   /** A session exists: leave the auth flow. */
   onAuthenticated: () => void;
-  /** Go to the other mode (sign-in ↔ sign-up). */
-  onSwitchMode: () => void;
+  /** Go to the other mode (sign-in ↔ sign-up). Without it the switch is hidden. */
+  onSwitchMode?: () => void;
   onBack: () => void;
+  /** Replaces the sign-in title, with a body below it: the exit flow's sign-in (M01-R13). */
+  intro?: { title: string; body: string };
 }
 
 /** Guardian sign-in and sign-up (M01-R01): Google, Apple, email + password, magic link. */
-export function AuthScreen({ mode, onAuthenticated, onSwitchMode, onBack }: AuthScreenProps) {
+export function AuthScreen({
+  mode,
+  onAuthenticated,
+  onSwitchMode,
+  onBack,
+  intro,
+}: AuthScreenProps) {
   const { t } = useTranslation();
   const api = useAuthApi();
   const [email, setEmail] = useState('');
@@ -116,8 +124,9 @@ export function AuthScreen({ mode, onAuthenticated, onSwitchMode, onBack }: Auth
     <Shell onBack={onBack} backLabel={t('common.back')}>
       <View className="gap-s2">
         <Text accessibilityRole="header" className="font-display text-title text-text">
-          {t(`${prefix}.title`)}
+          {intro?.title ?? t(`${prefix}.title`)}
         </Text>
+        {intro ? <Text className="font-sans text-body text-text-2">{intro.body}</Text> : null}
         {mode === 'signUp' ? (
           <Text className="font-sans text-body text-text-2">{t('auth.signUp.body')}</Text>
         ) : null}
@@ -196,7 +205,9 @@ export function AuthScreen({ mode, onAuthenticated, onSwitchMode, onBack }: Auth
         ) : null}
       </View>
 
-      <Button variant="text" label={t(`${prefix}.switch`)} onPress={onSwitchMode} />
+      {onSwitchMode ? (
+        <Button variant="text" label={t(`${prefix}.switch`)} onPress={onSwitchMode} />
+      ) : null}
     </Shell>
   );
 }

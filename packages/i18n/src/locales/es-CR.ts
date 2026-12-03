@@ -369,6 +369,55 @@ export const esCR = {
       pinMissing: 'Primero cree su PIN de encargado.',
     },
   },
+  // Guardian exit from student mode (M01-R13). DRAFT: copy pending review by Jose (product owner).
+  guardianExit: {
+    back: 'Volver',
+    title: 'PIN de encargado',
+    body: 'Ingrese su PIN de encargado para salir del modo estudiante.',
+    forgot: 'Olvidé mi PIN',
+    errors: {
+      incorrect_one: 'PIN incorrecto. Le queda {{count}} intento.',
+      incorrect_other: 'PIN incorrecto. Le quedan {{count}} intentos.',
+      offline: 'Sin conexión. Revise su internet y vuelva a intentarlo.',
+      unknown: 'No pudimos revisar el PIN. Intente otra vez.',
+    },
+  },
+  guardianReauth: {
+    forgot: {
+      title: 'Inicie sesión para crear un PIN nuevo',
+      body: 'Por seguridad, confirme que es usted con su cuenta. Después creará un PIN de encargado nuevo.',
+    },
+    locked: {
+      title: 'Demasiados intentos',
+      body: 'Se escribió un PIN incorrecto 5 veces. Por seguridad, inicie sesión con su cuenta y cree un PIN de encargado nuevo.',
+    },
+    session: {
+      title: 'Inicie sesión de nuevo',
+      body: 'Su sesión terminó. Inicie sesión con su cuenta para volver al modo encargado.',
+    },
+    recentAuth: {
+      title: 'Inicie sesión otra vez',
+      body: 'Pasaron más de 5 minutos desde que inició sesión. Por seguridad, inicie sesión otra vez para crear su PIN nuevo.',
+    },
+  },
+  guardianPinReset: {
+    title: 'Cree un PIN de encargado nuevo',
+    body: 'Lo usará para salir del modo estudiante en los dispositivos de la familia. El PIN anterior deja de funcionar.',
+    pin: {
+      title: 'Su PIN nuevo',
+      hint: 'De 4 a 6 números.',
+    },
+    save: 'Guardar PIN',
+    errors: {
+      offline: 'Sin conexión. Revise su internet y vuelva a intentarlo.',
+      unknown: 'No pudimos guardar el PIN. Intente otra vez.',
+    },
+  },
+  studentModeReturn: {
+    title: 'Este dispositivo tiene el modo estudiante',
+    body: 'Está en modo encargado. Cuando termine, vuelva al modo estudiante para que sus hijos puedan entrar.',
+    action: 'Volver al modo estudiante',
+  },
   placeholder: {
     body: 'Esta pantalla se construye en su propia tarea.',
   },

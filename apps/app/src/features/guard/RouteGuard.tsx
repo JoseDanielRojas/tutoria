@@ -16,13 +16,17 @@ import { Button } from '@/components/ui/Button';
 import { Notice } from '@/components/ui/Notice';
 import { useAuthApi } from '@/features/auth/AuthProvider';
 import { hasDeviceSecret } from '@/features/student-mode/device-secret';
+import { isGuardianUnlocked } from '@/features/student-mode/guardian-unlock';
 
 import { pendingMeApi, type MeApi } from './me-api';
 import { resolveRoute, type GuardState } from './resolve-route';
 
 interface GuardContextValue {
-  /** Re-reads the session, device secret and `GET /v1/me` (after sign-in or an onboarding step). */
-  refresh: () => void;
+  /**
+   * Re-reads the session, device secret and `GET /v1/me` (after sign-in or an onboarding step).
+   * Resolves once the new state is set, so a screen can navigate after it.
+   */
+  refresh: () => Promise<void>;
 }
 
 const GuardContext = createContext<GuardContextValue | null>(null);
@@ -37,6 +41,8 @@ export interface RouteGuardProps {
   children: ReactNode;
   me?: MeApi;
   deviceSecret?: () => Promise<boolean>;
+  /** Whether the guardian unlocked guardian mode on this paired device (M01-R13). */
+  guardianUnlocked?: () => boolean;
 }
 
 /**
@@ -48,6 +54,7 @@ export function RouteGuard({
   children,
   me = pendingMeApi,
   deviceSecret = hasDeviceSecret,
+  guardianUnlocked = isGuardianUnlocked,
 }: RouteGuardProps) {
   const { t } = useTranslation();
   const auth = useAuthApi();
@@ -61,20 +68,22 @@ export function RouteGuard({
     const settle = (next: GuardState) => {
       if (id === run.current) setState(next); // A newer refresh wins over a slow older one.
     };
-    void (async () => {
+    return (async () => {
       try {
-        if (await deviceSecret()) return settle({ status: 'studentDevice' });
+        if ((await deviceSecret()) && !guardianUnlocked()) {
+          return settle({ status: 'studentDevice' });
+        }
         if (!(await auth.hasSession())) return settle({ status: 'signedOut' });
         settle({ status: 'guardian', me: await me.getGuardianMe() });
       } catch {
         settle({ status: 'error' });
       }
     })();
-  }, [auth, me, deviceSecret]);
+  }, [auth, me, deviceSecret, guardianUnlocked]);
 
   useEffect(() => {
-    refresh();
-    return auth.onSessionChange(() => refresh());
+    void refresh();
+    return auth.onSessionChange(() => void refresh());
   }, [auth, refresh]);
 
   const target = resolveRoute(state, pathname, { devStudentPreview: __DEV__ });
@@ -94,7 +103,7 @@ export function RouteGuard({
           {state.status === 'error' ? (
             <View className="w-full gap-s4 tablet:w-[480px]">
               <Notice tone="error" message={t('common.error')} />
-              <Button label={t('common.retry')} onPress={refresh} />
+              <Button label={t('common.retry')} onPress={() => void refresh()} />
             </View>
           ) : null}
         </View>

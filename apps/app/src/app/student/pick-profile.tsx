@@ -11,7 +11,7 @@ export default function PickProfile() {
   const { refresh } = useGuard();
   const unlinked = useCallback(() => {
     router.replace('/student/unlinked');
-    refresh();
+    void refresh();
   }, [router, refresh]);
   return (
     <StudentPicker
