@@ -237,10 +237,10 @@ Socratic; one question per message; 1-2 short paragraphs; level-appropriate lang
 | ID | Requirement |
 |---|---|
 | BE-SAF-01 | Every student message is screened by a Haiku classifier (categories: distress, self_harm, abuse, bullying, inappropriate_content, personal_data, off_topic). Runs in parallel with the tutor call. |
-| BE-SAF-02 | On `self_harm`/`abuse`/`distress` with severity ≥ medium: the next tutor message follows the approved protocol text (warm, gives help resources such as PANI lines, no investigation), a `safety_alerts` row is created, the guardian is notified immediately (push + email in Phase 2, bypassing quiet hours for `high`). Protocol text is a reviewed static template, not model-generated. |
+| BE-SAF-02 | On `self_harm`/`abuse`/`distress` with severity ≥ medium: the next tutor message follows the approved protocol text (warm, gives help resources such as PANI lines, no investigation), a `safety_alerts` row is created, the guardian is notified immediately (push + email in Phase 2, bypassing quiet hours for `high`). Protocol text is a reviewed static template, not model-generated. **Interim rule (product owner decision 2026-12-03, pending professional review of the safety protocol):** `abuse` alerts are routed to platform admins only: the `safety_alerts` row is created (status `open`, shown in the admin queue), the child still gets the protocol text, but no guardian notification is sent (no push, no email, and no model-written `notify_guardian` note from that turn). Guardians cannot list, read or update `abuse` alerts or their excerpts (API and RLS). `distress`/`self_harm` keep the guardian alert. |
 | BE-SAF-03 | `personal_data`: the tutor reminds the student not to share personal data; the message content is not stored in summaries. |
 | BE-SAF-04 | Output filter: the tutor prompt forbids non-educational and age-inappropriate content; refusals are handled gracefully (server-side fallback enabled; user sees a neutral redirect message). |
-| BE-SAF-05 | Guardians can read all conversations of their children (audit logged). |
+| BE-SAF-05 | Guardians can read all conversations of their children (audit logged). Interim (see BE-SAF-02): guardian views expose no safety alert or flag metadata for `abuse`; whether the guardian may read the messages of an `abuse` case is an open question for the professional review. |
 
 ## 11. Calendar (M2) and email (M9, Phase 2)
 
