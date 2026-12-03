@@ -58,6 +58,31 @@ export async function loadModelHistory(
   return rows.flatMap((r) => StoredMessages.parse(r.llm_content) as ClaudeMessageParam[]);
 }
 
+/**
+ * BE-SAF-02 interim: whether the session already has an alert in an admin-only category. Guardians
+ * cannot see those rows under RLS, and the student context cannot read alerts at all, so this
+ * runs as the `tutor` actor.
+ */
+export async function sessionHasAdminOnlyAlert(
+  db: Db,
+  familyId: string,
+  sessionId: string,
+  categories: readonly string[],
+): Promise<boolean> {
+  if (categories.length === 0) return false;
+  const row = await withServiceRole(db, scopeFor(familyId, 'tutor.safety_state'), (tx, s) =>
+    tx
+      .selectFrom('safety_alerts')
+      .select('id')
+      .where('family_id', '=', s.familyId ?? '')
+      .where('session_id', '=', sessionId)
+      .where('category', 'in', categories)
+      .limit(1)
+      .executeTakeFirst(),
+  );
+  return row !== undefined;
+}
+
 const StoredTurn = z.object({ turnId: z.string(), events: z.array(z.unknown()) });
 
 /** Stored events of the tutor reply to a student turn, or null while it has none (BE-TUT-02). */

@@ -10,7 +10,7 @@ import type { ApiDeps } from '../../deps.ts';
 import type { GuardianAuth } from '../../lib/auth/context.ts';
 import { AppError } from '../../lib/errors.ts';
 import { auditGuardianRead } from '../privacy/privileged/requests.ts';
-import { ADMIN_ONLY_CATEGORIES } from './privileged/alerts.ts';
+import { ADMIN_ONLY_CATEGORY_LIST } from '../../lib/safety-policy.ts';
 
 const COLUMNS = [
   'id',
@@ -69,7 +69,7 @@ export async function listSafetyAlerts(
     let q = tx
       .selectFrom('safety_alerts')
       .select(COLUMNS)
-      .where('category', 'not in', ADMIN_ONLY_CATEGORIES);
+      .where('category', 'not in', ADMIN_ONLY_CATEGORY_LIST);
     if (query.status) q = q.where('status', '=', query.status);
     if (query.studentId) q = q.where('student_id', '=', query.studentId);
     return q.orderBy('created_at', 'desc').orderBy('id').limit(100).execute();
@@ -100,7 +100,7 @@ export async function reviewSafetyAlert(
       .selectFrom('safety_alerts')
       .select(COLUMNS)
       .where('id', '=', id)
-      .where('category', 'not in', ADMIN_ONLY_CATEGORIES) // BE-SAF-02 interim: NOT_FOUND
+      .where('category', 'not in', ADMIN_ONLY_CATEGORY_LIST) // BE-SAF-02 interim: NOT_FOUND
       .executeTakeFirst();
     if (!current || current.status === 'reviewed') return current;
     return tx

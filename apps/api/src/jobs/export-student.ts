@@ -7,6 +7,7 @@ import type { DB } from '@tutoria/db';
 import { withServiceRole } from '@tutoria/db/service';
 import { sql, type RawBuilder, type Transaction } from 'kysely';
 import { writeAudit } from '../lib/audit.ts';
+import { ADMIN_ONLY_CATEGORY_LIST } from '../lib/safety-policy.ts';
 import { safeErrorFields } from '../lib/logger.ts';
 import { BUCKETS, downloadIfExists, familyObject } from '../lib/storage.ts';
 import { buildZip, type ZipEntry } from '../lib/zip.ts';
@@ -61,7 +62,12 @@ export const EXPORT_TABLES: readonly (readonly [string, Scope])[] = [
   ['study_tasks', ownedBy('student_id')],
   ['notification_preferences', ownedBy('recipient_student_id')],
   ['notifications', ownedBy('recipient_student_id')],
-  ['safety_alerts', ownedBy('student_id')],
+  // BE-SAF-02 interim: admin-only alerts (`abuse`) and their excerpts never reach the guardian.
+  [
+    'safety_alerts',
+    (_fam, sid) =>
+      sql`t.student_id = ${sid} and t.category not in (${sql.join([...ADMIN_ONLY_CATEGORY_LIST])})`,
+  ],
 ];
 
 async function collectRows(
