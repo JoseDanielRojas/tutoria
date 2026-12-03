@@ -311,6 +311,36 @@ export const esCR = {
   studentMode: {
     pickProfile: '¿Quién va a estudiar?',
     setup: 'Modo estudiante',
+    exit: 'Salir del modo estudiante',
+    unlinked: 'Dispositivo no vinculado',
+  },
+  // Student-facing copy: "tú" (M01-R17). DRAFT: pending review by Jose (product owner).
+  studentPicker: {
+    guardianMode: 'Modo encargado',
+    chooseHint: 'Abre el teclado para escribir tu PIN',
+    empty: 'Todavía no hay estudiantes en esta familia. Pídele a tu encargado que agregue uno.',
+    errors: {
+      offline: 'Parece que no hay internet. Intenta otra vez.',
+      unknown: 'Algo salió mal. Intenta otra vez.',
+    },
+  },
+  pinPad: {
+    title: 'Hola, {{name}}',
+    instruction: 'Escribe tu PIN y toca Entrar.',
+    listen: 'Escuchar',
+    back: 'Cambiar de perfil',
+    delete: 'Borrar',
+    enter: 'Entrar',
+    entered_one: '{{count}} número escrito',
+    entered_other: '{{count}} números escritos',
+    errors: {
+      incorrect: 'Ese no es tu PIN. Intenta otra vez.',
+      locked_one: 'Espera {{count}} minuto y vuelve a intentar.',
+      locked_other: 'Espera {{count}} minutos y vuelve a intentar.',
+      studentPinMissing: 'Pídele a tu encargado que te ponga un PIN.',
+      offline: 'Parece que no hay internet. Intenta otra vez.',
+      unknown: 'Algo salió mal. Intenta otra vez.',
+    },
   },
   // DRAFT: copy pending review by Jose (product owner).
   studentModeSetup: {

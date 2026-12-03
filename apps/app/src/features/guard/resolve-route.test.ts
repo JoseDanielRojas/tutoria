@@ -62,6 +62,13 @@ describe('M01-R03 root route guard decisions', () => {
     expect(resolveRoute(device, '/student/setup-guardian-pin')).toBe('/student/pick-profile');
   });
 
+  it('M01-R14 the unlinked state stays open after DEVICE_REVOKED cleared the secret', () => {
+    expect(resolveRoute({ status: 'signedOut' }, '/student/unlinked')).toBeNull();
+    expect(resolveRoute(guardian(true, 2), '/student/unlinked')).toBeNull();
+    expect(resolveRoute(guardian(false, 0), '/student/unlinked')).toBeNull();
+    expect(resolveRoute({ status: 'signedOut' }, '/student/pin')).toBe('/welcome');
+  });
+
   it('keeps the shell student preview in development builds only', () => {
     expect(
       resolveRoute({ status: 'signedOut' }, '/student', { devStudentPreview: true }),

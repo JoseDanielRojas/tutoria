@@ -313,6 +313,35 @@ export const en: Shape<Messages> = {
   studentMode: {
     pickProfile: 'Who is going to study?',
     setup: 'Student mode',
+    exit: 'Leave student mode',
+    unlinked: 'Device not linked',
+  },
+  studentPicker: {
+    guardianMode: 'Guardian mode',
+    chooseHint: 'Opens the keypad to type your PIN',
+    empty: 'There are no students in this family yet. Ask your guardian to add one.',
+    errors: {
+      offline: 'It looks like there is no internet. Try again.',
+      unknown: 'Something went wrong. Try again.',
+    },
+  },
+  pinPad: {
+    title: 'Hi, {{name}}',
+    instruction: 'Type your PIN and tap Enter.',
+    listen: 'Listen',
+    back: 'Change profile',
+    delete: 'Delete',
+    enter: 'Enter',
+    entered_one: '{{count}} digit typed',
+    entered_other: '{{count}} digits typed',
+    errors: {
+      incorrect: 'That is not your PIN. Try again.',
+      locked_one: 'Wait {{count}} minute and try again.',
+      locked_other: 'Wait {{count}} minutes and try again.',
+      studentPinMissing: 'Ask your guardian to set a PIN for you.',
+      offline: 'It looks like there is no internet. Try again.',
+      unknown: 'Something went wrong. Try again.',
+    },
   },
   studentModeSetup: {
     title: 'Student mode on this device',

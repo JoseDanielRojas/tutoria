@@ -22,7 +22,11 @@ function fakeApi(overrides: Partial<StudentModeApi> = {}): jest.Mocked<StudentMo
 }
 
 function fakeStore(): jest.Mocked<DevicePairingStore> {
-  return { save: jest.fn<Promise<void>, [DevicePairing]>(async () => undefined) };
+  return {
+    save: jest.fn<Promise<void>, [DevicePairing]>(async () => undefined),
+    load: jest.fn(async () => null),
+    clear: jest.fn<Promise<void>, []>(async () => undefined),
+  };
 }
 
 async function setup(api = fakeApi(), store = fakeStore()) {
