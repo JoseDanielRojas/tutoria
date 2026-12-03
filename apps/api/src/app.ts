@@ -1,3 +1,4 @@
+import { isAiError } from '@tutoria/ai';
 import type { ErrorResponse } from '@tutoria/contracts';
 import { Hono, type Context } from 'hono';
 import { HTTPException } from 'hono/http-exception';
@@ -33,6 +34,12 @@ function errorBody(err: AppError): ErrorResponse {
 
 function toAppError(err: unknown): AppError {
   if (err instanceof AppError) return err;
+  if (isAiError(err)) {
+    // AI_BUDGET_EXCEEDED (402) / AI_UNAVAILABLE (503) [BE-X-04, BE-AI-04]; the kind is safe to send.
+    return new AppError(err.code, DEFAULT_HTTP_STATUS[err.code], err.code, {
+      retryable: err.retryable,
+    });
+  }
   if (err instanceof ZodError) {
     // Paths and codes only: never echo the input values back or into logs.
     const details = err.issues.map((i) => ({ path: i.path.map(String), code: i.code }));
