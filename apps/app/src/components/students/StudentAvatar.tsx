@@ -33,7 +33,10 @@ export function StudentAvatar({
   const art = ART[index % ART.length] ?? subjectArt.spanish;
   const label = accessibilityLabel
     ? { accessible: true, accessibilityRole: 'image' as const, accessibilityLabel }
-    : { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' as const };
+    : {
+        accessibilityElementsHidden: true,
+        importantForAccessibility: 'no-hide-descendants' as const,
+      };
   return (
     <View
       {...label}

@@ -54,9 +54,7 @@ export function DoneStep({ student, onStartStudentMode, onGoHome }: DoneStepProp
               >
                 {t('onboarding.done.title', { name })}
               </Text>
-              <Text className="text-center text-body text-text-2">
-                {t('onboarding.done.body')}
-              </Text>
+              <Text className="text-center text-body text-text-2">{t('onboarding.done.body')}</Text>
             </View>
           </View>
           <View className="gap-s3">

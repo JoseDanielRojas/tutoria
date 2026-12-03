@@ -18,7 +18,9 @@ async function setup() {
 describe('M01-R06 onboarding done screen', () => {
   it('M01-R06 names the new student and shows their avatar', async () => {
     await setup();
-    expect(screen.getByRole('header')).toHaveTextContent('Todo listo para la primera clase de Sofía');
+    expect(screen.getByRole('header')).toHaveTextContent(
+      'Todo listo para la primera clase de Sofía',
+    );
     expect(screen.getByRole('image', { name: 'Avatar 5 de Sofía' })).toBeOnTheScreen();
   });
 
