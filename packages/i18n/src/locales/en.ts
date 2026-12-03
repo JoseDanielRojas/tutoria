@@ -314,7 +314,16 @@ export const en: Shape<Messages> = {
     pickProfile: 'Who is going to study?',
     setup: 'Student mode',
     exit: 'Leave student mode',
-    unlinked: 'Device not linked',
+  },
+  unlinked: {
+    title: 'This device is no longer linked to the family.',
+    body: 'Ask your guardian to sign in with their account to turn student mode on again.',
+    action: 'Sign in as guardian',
+  },
+  studentBlocked: {
+    title: 'Ask your guardian to check Frankie TutorIA',
+    body: 'Your guardian needs to approve something before you can keep going with your lessons.',
+    action: 'Switch profile',
   },
   studentPicker: {
     guardianMode: 'Guardian mode',
@@ -412,6 +421,10 @@ export const en: Shape<Messages> = {
       offline: 'No connection. Check your internet and try again.',
       unknown: 'We could not save the PIN. Please try again.',
     },
+  },
+  guardianConsents: {
+    title: 'Permissions',
+    required: 'To continue with the lessons, please review this permission: {{consent}}.',
   },
   studentModeReturn: {
     title: 'This device has student mode',

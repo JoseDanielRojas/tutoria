@@ -9,7 +9,7 @@ import { StudentPinEntry } from '@/features/student-mode/StudentPinEntry';
 // a web reload), back to the picker.
 export default function StudentPin() {
   const router = useRouter();
-  const { refresh } = useGuard();
+  const { deviceRevoked } = useGuard();
   const [student] = useState(chosenStudent);
   if (!student) return <Redirect href="/student/pick-profile" />;
   return (
@@ -19,11 +19,7 @@ export default function StudentPin() {
         forgetChosenStudent();
         router.replace('/student');
       }}
-      onDeviceRevoked={() => {
-        forgetChosenStudent();
-        router.replace('/student/unlinked');
-        void refresh();
-      }}
+      onDeviceRevoked={() => void deviceRevoked()}
       onBack={() => (router.canGoBack() ? router.back() : router.replace('/student/pick-profile'))}
     />
   );

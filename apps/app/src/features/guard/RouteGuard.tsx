@@ -17,9 +17,11 @@ import { Notice } from '@/components/ui/Notice';
 import { useAuthApi } from '@/features/auth/AuthProvider';
 import { hasDeviceSecret } from '@/features/student-mode/device-secret';
 import { isGuardianUnlocked } from '@/features/student-mode/guardian-unlock';
+import { leaveRevokedDevice } from '@/features/student-mode/leave-device';
 
+import { onBlockingError, type BlockingError } from './blocking-errors';
 import { pendingMeApi, type MeApi } from './me-api';
-import { resolveRoute, type GuardState } from './resolve-route';
+import { blockingErrorRoute, resolveRoute, type GuardState } from './resolve-route';
 
 interface GuardContextValue {
   /**
@@ -27,6 +29,11 @@ interface GuardContextValue {
    * Resolves once the new state is set, so a screen can navigate after it.
    */
   refresh: () => Promise<void>;
+  /**
+   * `DEVICE_REVOKED` (M01-R14): forgets the pairing and the student tokens, signs the guardian out
+   * on this device and shows the unlinked state. For screens that handle the error themselves.
+   */
+  deviceRevoked: () => Promise<void>;
 }
 
 const GuardContext = createContext<GuardContextValue | null>(null);
@@ -43,10 +50,13 @@ export interface RouteGuardProps {
   deviceSecret?: () => Promise<boolean>;
   /** Whether the guardian unlocked guardian mode on this paired device (M01-R13). */
   guardianUnlocked?: () => boolean;
+  /** Forgets the pairing and the student tokens after `DEVICE_REVOKED` (M01-R14). */
+  leaveDevice?: () => Promise<void>;
 }
 
 /**
- * Root route guard (M01-R03, M01-R14 routing part). It always renders the navigator, because
+ * Root route guard (M01-R03, M01-R14, M01-R16). It also routes the blocking API errors
+ * (`reportBlockingError`), whichever screen made the call. It always renders the navigator, because
  * Expo Router cannot navigate before the root layout mounts, and covers it while the state loads
  * or a redirect is pending, so a protected screen never flashes.
  */
@@ -55,6 +65,7 @@ export function RouteGuard({
   me = pendingMeApi,
   deviceSecret = hasDeviceSecret,
   guardianUnlocked = isGuardianUnlocked,
+  leaveDevice = leaveRevokedDevice,
 }: RouteGuardProps) {
   const { t } = useTranslation();
   const auth = useAuthApi();
@@ -88,11 +99,41 @@ export function RouteGuard({
 
   const target = resolveRoute(state, pathname, { devStudentPreview: __DEV__ });
 
+  // The latest state, for errors reported outside a render.
+  const stateRef = useRef(state);
+  useEffect(() => {
+    stateRef.current = state;
+  }, [state]);
+
+  const deviceRevoked = useCallback(async () => {
+    try {
+      await leaveDevice();
+    } finally {
+      // A revoked device never stays in guardian mode: the guardian signs in again (M01-R14).
+      await auth.signOut().catch(() => undefined);
+      router.replace('/student/unlinked');
+      await refresh();
+    }
+  }, [auth, leaveDevice, refresh, router]);
+
+  useEffect(
+    () =>
+      onBlockingError((error: BlockingError) => {
+        if (error.code === 'DEVICE_REVOKED') {
+          void deviceRevoked();
+          return;
+        }
+        const route = blockingErrorRoute(error, stateRef.current);
+        if (route) router.replace(route);
+      }),
+    [deviceRevoked, router],
+  );
+
   useEffect(() => {
     if (target) router.replace(target);
   }, [router, target]);
 
-  const context = useMemo(() => ({ refresh }), [refresh]);
+  const context = useMemo(() => ({ refresh, deviceRevoked }), [refresh, deviceRevoked]);
   const covered = state.status === 'loading' || state.status === 'error' || target !== null;
 
   return (

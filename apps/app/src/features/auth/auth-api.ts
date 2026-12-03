@@ -30,6 +30,11 @@ export interface AuthApi {
   completeRedirect(code: string): Promise<AuthResult>;
   /** Whether a guardian session is stored (read by the root guard, M01-R03). */
   hasSession(): Promise<boolean>;
+  /**
+   * Signs the guardian out on this device only; other devices keep their sessions. Used when the
+   * device is unlinked (M01-R14), so a revoked device never stays in guardian mode without a PIN.
+   */
+  signOut(): Promise<void>;
   /** Calls `listener` when the guardian signs in or out. Returns the unsubscribe function. */
   onSessionChange(listener: (signedIn: boolean) => void): () => void;
 }

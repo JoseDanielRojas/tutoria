@@ -1,14 +1,17 @@
 import { Slot } from 'expo-router';
-import { renderRouter, screen, waitFor } from 'expo-router/testing-library';
+import { act, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 import type { ReactNode } from 'react';
 import { I18nextProvider } from 'react-i18next';
 import { Text } from 'react-native';
 
+import StudentBlocked from '@/app/student/blocked';
+import Unlinked from '@/app/student/unlinked';
 import type { AuthApi } from '@/features/auth/auth-api';
 import { AuthProvider } from '@/features/auth/AuthProvider';
 import { i18n } from '@/lib/i18n';
 import { fakeAuthApi } from '@/test/render';
 
+import { reportBlockingError } from './blocking-errors';
 import type { MeApi } from './me-api';
 import type { GuardianSnapshot } from './resolve-route';
 import { RouteGuard } from './RouteGuard';
@@ -28,6 +31,7 @@ async function renderApp(
     me: MeApi;
     deviceSecret: () => Promise<boolean>;
     guardianUnlocked?: () => boolean;
+    leaveDevice?: () => Promise<void>;
   },
 ) {
   const Layout = () => (
@@ -35,6 +39,7 @@ async function renderApp(
       me={sources.me}
       deviceSecret={sources.deviceSecret}
       guardianUnlocked={sources.guardianUnlocked ?? (() => false)}
+      leaveDevice={sources.leaveDevice ?? (async () => undefined)}
     >
       <Slot />
     </RouteGuard>
@@ -53,7 +58,11 @@ async function renderApp(
       'onboarding/family': screenFor('family step'),
       'onboarding/student': screenFor('student step'),
       'guardian/index': screenFor('guardian home'),
+      'guardian/settings/consents': screenFor('consents'),
+      'student/index': screenFor('student home'),
       'student/pick-profile': screenFor('pick profile'),
+      'student/unlinked': Unlinked,
+      'student/blocked': StudentBlocked,
     },
     { initialUrl, wrapper },
   );
@@ -141,5 +150,80 @@ describe('M01-R03 root route guard', () => {
     const me: MeApi = { getGuardianMe: jest.fn(async () => Promise.reject(new Error('offline'))) };
     await renderApp('/', { auth: signedIn(), me, deviceSecret: noDevice });
     expect(await screen.findByRole('button', { name: 'Reintentar' })).toBeOnTheScreen();
+  });
+});
+
+describe('M01-R14 M01-R16 blocking API errors', () => {
+  it('M01-AC09 a revoked device forgets its pairing, signs the guardian out and shows only the unlinked state', async () => {
+    let paired = true;
+    let session = true;
+    const auth = fakeAuthApi({
+      hasSession: jest.fn(async () => session),
+      signOut: jest.fn(async () => {
+        session = false;
+      }),
+    });
+    const leaveDevice = jest.fn(async () => {
+      paired = false;
+    });
+    await renderApp('/student/pick-profile', {
+      auth,
+      me: meReturning({ hasFamily: true, studentCount: 2 }),
+      deviceSecret: async () => paired,
+      leaveDevice,
+    });
+    await waitFor(() => expect(screen.getByText('pick profile')).toBeOnTheScreen());
+
+    await act(async () => reportBlockingError({ code: 'DEVICE_REVOKED' }));
+
+    expect(
+      await screen.findByRole('header', {
+        name: 'Este dispositivo ya no está vinculado a la familia.',
+      }),
+    ).toBeOnTheScreen();
+    expect(screen).toHavePathname('/student/unlinked');
+    expect(leaveDevice).toHaveBeenCalledTimes(1);
+    expect(auth.signOut).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText('pick profile')).toBeNull();
+    // Signed out: guardian mode needs a new sign-in, never just the revoked device.
+    expect(screen.getByRole('button', { name: 'Entrar como encargado' })).toBeOnTheScreen();
+  });
+
+  it('M01-AC10 a student whose consent was revoked sees the friendly blocked state', async () => {
+    await renderApp('/student', {
+      auth: signedIn(),
+      me: meReturning({ hasFamily: true, studentCount: 1 }),
+      deviceSecret: async () => true,
+    });
+    await waitFor(() => expect(screen.getByText('student home')).toBeOnTheScreen());
+
+    await act(async () =>
+      reportBlockingError({ code: 'CONSENT_REQUIRED', consent: 'ai_processing', studentId: 's1' }),
+    );
+
+    expect(
+      await screen.findByRole('header', {
+        name: 'Pídele a tu encargado que revise Frankie TutorIA',
+      }),
+    ).toBeOnTheScreen();
+    expect(screen).toHavePathname('/student/blocked');
+    expect(screen.getByRole('button', { name: 'Cambiar de perfil' })).toBeOnTheScreen();
+  });
+
+  it('M01-AC10 the guardian is routed to the missing consent', async () => {
+    await renderApp('/guardian', {
+      auth: signedIn(),
+      me: meReturning({ hasFamily: true, studentCount: 1 }),
+      deviceSecret: noDevice,
+    });
+    await waitFor(() => expect(screen.getByText('guardian home')).toBeOnTheScreen());
+
+    await act(async () =>
+      reportBlockingError({ code: 'CONSENT_REQUIRED', consent: 'ai_processing', studentId: 's1' }),
+    );
+
+    await waitFor(() => expect(screen).toHavePathname('/guardian/settings/consents'));
+    expect(screen).toHaveSearchParams({ consent: 'ai_processing', studentId: 's1' });
+    expect(screen.getByText('consents')).toBeOnTheScreen();
   });
 });

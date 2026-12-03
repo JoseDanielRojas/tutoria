@@ -39,6 +39,7 @@ export function supabaseAuth(client: SupabaseClient | null): AuthApi {
       signInWithProvider: unavailable,
       completeRedirect: unavailable,
       hasSession: async () => false,
+      signOut: async () => undefined,
       onSessionChange: () => () => undefined,
     };
   }
@@ -92,6 +93,11 @@ export function supabaseAuth(client: SupabaseClient | null): AuthApi {
     async hasSession() {
       const { data } = await client.auth.getSession();
       return data.session !== null;
+    },
+
+    async signOut() {
+      // `local`: only this device. The stored session is removed even if the request fails.
+      await client.auth.signOut({ scope: 'local' });
     },
 
     onSessionChange(listener) {

@@ -312,7 +312,18 @@ export const esCR = {
     pickProfile: '¿Quién va a estudiar?',
     setup: 'Modo estudiante',
     exit: 'Salir del modo estudiante',
-    unlinked: 'Dispositivo no vinculado',
+  },
+  // Full-screen states (M01-R14, M01-R16). Students read them: "tú" (M01-R17).
+  // DRAFT: copy pending review by Jose (product owner).
+  unlinked: {
+    title: 'Este dispositivo ya no está vinculado a la familia.',
+    body: 'Pídele a tu encargado que entre con su cuenta para activar otra vez el modo estudiante.',
+    action: 'Entrar como encargado',
+  },
+  studentBlocked: {
+    title: 'Pídele a tu encargado que revise Frankie TutorIA',
+    body: 'Hay algo que tu encargado tiene que aprobar antes de que sigas con tus clases.',
+    action: 'Cambiar de perfil',
   },
   // Student-facing copy: "tú" (M01-R17). DRAFT: pending review by Jose (product owner).
   studentPicker: {
@@ -412,6 +423,11 @@ export const esCR = {
       offline: 'Sin conexión. Revise su internet y vuelva a intentarlo.',
       unknown: 'No pudimos guardar el PIN. Intente otra vez.',
     },
+  },
+  // DRAFT: copy pending review by Jose (product owner).
+  guardianConsents: {
+    title: 'Autorizaciones',
+    required: 'Para seguir con las clases, revise esta autorización: {{consent}}.',
   },
   studentModeReturn: {
     title: 'Este dispositivo tiene el modo estudiante',

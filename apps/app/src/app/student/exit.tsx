@@ -7,7 +7,7 @@ import { GuardianExit } from '@/features/student-mode/GuardianExit';
 // Guardian PIN to leave student mode (M01-R13). Opened from the picker's "Modo encargado" lock.
 export default function ExitStudentMode() {
   const router = useRouter();
-  const { refresh } = useGuard();
+  const { refresh, deviceRevoked } = useGuard();
   return (
     <GuardianExit
       onUnlocked={() => {
@@ -15,10 +15,7 @@ export default function ExitStudentMode() {
         void refresh().then(() => router.replace('/guardian'));
       }}
       onReauth={(reason) => router.replace({ pathname: '/student/reauth', params: { reason } })}
-      onDeviceRevoked={() => {
-        router.replace('/student/unlinked');
-        void refresh();
-      }}
+      onDeviceRevoked={() => void deviceRevoked()}
       onCancel={() =>
         router.canGoBack() ? router.back() : router.replace('/student/pick-profile')
       }
