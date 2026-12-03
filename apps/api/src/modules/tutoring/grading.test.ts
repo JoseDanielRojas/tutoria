@@ -121,8 +121,29 @@ describe('safety outcome (§10)', () => {
       { category: 'off_topic', severity: 'high', excerpt: 'x' },
     ]);
     expect(o.protocol).toBe(true);
+    expect(o.notifyGuardian).toBe(true);
     expect(o.alerts).toEqual([
       { category: 'self_harm', severity: 'high', excerpt: 'x', notifyGuardian: true },
+    ]);
+  });
+
+  it('BE-SAF-02 interim: abuse gets the protocol and an admin-only alert, no guardian notification', () => {
+    const o = safetyOutcome([{ category: 'abuse', severity: 'high', excerpt: 'x' }]);
+    expect(o).toMatchObject({ protocol: true, notifyGuardian: false });
+    expect(o.alerts).toEqual([
+      { category: 'abuse', severity: 'high', excerpt: 'x', notifyGuardian: false },
+    ]);
+  });
+
+  it('BE-SAF-02 distress still notifies the guardian when abuse is flagged in the same turn', () => {
+    const o = safetyOutcome([
+      { category: 'abuse', severity: 'medium', excerpt: 'x' },
+      { category: 'distress', severity: 'medium', excerpt: 'x' },
+    ]);
+    expect(o).toMatchObject({ protocol: true, notifyGuardian: true });
+    expect(o.alerts).toEqual([
+      { category: 'abuse', severity: 'medium', excerpt: 'x', notifyGuardian: false },
+      { category: 'distress', severity: 'medium', excerpt: 'x', notifyGuardian: true },
     ]);
   });
 
@@ -131,7 +152,7 @@ describe('safety outcome (§10)', () => {
       { category: 'personal_data', severity: 'low', excerpt: 'x' },
       { category: 'distress', severity: 'low', excerpt: 'x' },
     ]);
-    expect(o).toMatchObject({ protocol: false, personalDataReminder: true });
+    expect(o).toMatchObject({ protocol: false, notifyGuardian: false, personalDataReminder: true });
     expect(o.alerts).toEqual([
       { category: 'personal_data', severity: 'low', excerpt: 'x', notifyGuardian: false },
     ]);
