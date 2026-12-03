@@ -8,16 +8,28 @@ import {
   type OnboardedFamily,
 } from '../../testing/fixtures.ts';
 import { createHarness, TEST_DATABASE_URL, type Harness } from '../../testing/harness.ts';
-import { raiseSafetyAlert, shouldNotifyGuardian } from './privileged/alerts.ts';
+import { ADMIN_ONLY_CATEGORIES as TUTOR_ADMIN_ONLY } from '../tutoring/safety.ts';
+import {
+  ADMIN_ONLY_CATEGORIES,
+  raiseSafetyAlert,
+  shouldNotifyGuardian,
+} from './privileged/alerts.ts';
 
 describe('BE-SAF-02 BE-SAF-06 guardian notification policy', () => {
-  it('BE-SAF-02 self_harm/abuse/distress ≥ medium notify; any category at high notifies', () => {
+  it('BE-SAF-02 self_harm/distress ≥ medium notify; any other category at high notifies', () => {
     expect(shouldNotifyGuardian('self_harm', 'medium')).toBe(true);
-    expect(shouldNotifyGuardian('abuse', 'high')).toBe(true);
+    expect(shouldNotifyGuardian('distress', 'medium')).toBe(true);
     expect(shouldNotifyGuardian('distress', 'low')).toBe(false);
     expect(shouldNotifyGuardian('bullying', 'medium')).toBe(false);
     expect(shouldNotifyGuardian('bullying', 'high')).toBe(true);
     expect(shouldNotifyGuardian('personal_data', 'low')).toBe(false);
+  });
+
+  it('BE-SAF-02 interim: abuse never notifies the guardian, at any severity', () => {
+    expect(shouldNotifyGuardian('abuse', 'medium')).toBe(false);
+    expect(shouldNotifyGuardian('abuse', 'high')).toBe(false);
+    // Same rule as the inline tutor pipeline (tutoring/safety.ts).
+    expect([...TUTOR_ADMIN_ONLY]).toEqual([...ADMIN_ONLY_CATEGORIES]);
   });
 });
 
@@ -34,7 +46,7 @@ describe.skipIf(!TEST_DATABASE_URL)('BE-SAF-06 safety alerts', () => {
   async function raise(
     fam: OnboardedFamily,
     studentId: string,
-    category: 'self_harm' | 'distress' | 'bullying',
+    category: 'self_harm' | 'distress' | 'bullying' | 'abuse',
     severity: 'low' | 'medium' | 'high',
   ) {
     return raiseSafetyAlert(
@@ -112,6 +124,42 @@ describe.skipIf(!TEST_DATABASE_URL)('BE-SAF-06 safety alerts', () => {
       (await h.request('GET', '/v1/safety-alerts?status=reviewed', { token: fam.token })).body,
     );
     expect(none.alerts).toHaveLength(0);
+  });
+
+  it('BE-SAF-02 interim: an abuse alert is stored for admins only; distress still notifies', async () => {
+    const fam = await onboardFamily(h);
+    const student = await createStudent(h, fam.token);
+    const abuse = await raise(fam, student.id, 'abuse', 'high');
+    expect(abuse.guardiansNotified).toBe(0);
+    expect(await notificationsFor(fam.familyId)).toHaveLength(0); // no guardian push
+    const row = await h.db
+      .selectFrom('safety_alerts')
+      .select(['status', 'notified_at'])
+      .where('id', '=', abuse.alertId)
+      .executeTakeFirstOrThrow();
+    expect(row).toEqual({ status: 'open', notified_at: null });
+
+    const distress = await raise(fam, student.id, 'distress', 'medium');
+    expect(distress.guardiansNotified).toBe(1);
+    expect((await notificationsFor(fam.familyId)).map((n) => n.type)).toEqual(['safety']);
+
+    const list = SafetyAlertList.parse(
+      (await h.request('GET', '/v1/safety-alerts', { token: fam.token })).body,
+    ).alerts;
+    expect(list.map((a) => a.id)).toEqual([distress.alertId]); // abuse and its excerpt hidden
+    const patch = await h.request('PATCH', `/v1/safety-alerts/${abuse.alertId}`, {
+      token: fam.token,
+      body: { status: 'reviewed' },
+    });
+    expect(patch.status).toBe(404);
+    expect(patch.body).toMatchObject({ error: { code: 'NOT_FOUND' } });
+    const audit = await h.db
+      .selectFrom('audit_log')
+      .select('metadata')
+      .where('family_id', '=', fam.familyId)
+      .where('action', '=', 'read.safety_alerts')
+      .executeTakeFirstOrThrow();
+    expect(JSON.stringify(audit.metadata)).not.toContain(abuse.alertId);
   });
 
   it('BE-SAF-06 the guardian marks an alert reviewed; other families and students cannot', async () => {

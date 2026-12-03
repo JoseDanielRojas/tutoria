@@ -450,6 +450,28 @@ select set_config('request.jwt.claims',
 select pg_temp.check_reads('guardian');
 select pg_temp.check_writes('guardian');
 
+-- BE-SAF-02 interim: `abuse` alerts are admin-only; the guardian sees other categories only.
+reset role;
+insert into safety_alerts (id, family_id, student_id, session_id, message_id, category, severity, excerpt)
+  values (pg_temp.id('d1', 'a1'), '0000000a-0000-0000-0000-000000000000', '5a100000-0000-0000-0000-000000000000',
+          pg_temp.id('30', 'a1'), pg_temp.id('31', 'a1'), 'abuse', 'high', 'x');
+set local role authenticated;
+select pg_temp.assert((select count(*) from safety_alerts where category = 'abuse') = 0,
+                      'guardian A cannot read abuse alerts [BE-SAF-02]');
+select pg_temp.assert((select count(*) from safety_alerts where category = 'distress') > 0,
+                      'guardian A still reads distress alerts [BE-SAF-02]');
+select pg_temp.assert(pg_temp.affected($$ update safety_alerts set excerpt = 'y' where id = pg_temp.id('d1', 'a1') $$) = 0,
+                      'guardian A updated an abuse alert [BE-SAF-02]');
+select pg_temp.assert(pg_temp.affected($$ delete from safety_alerts where id = pg_temp.id('d1', 'a1') $$) = 0,
+                      'guardian A deleted an abuse alert [BE-SAF-02]');
+select pg_temp.expect_denied($$
+  update safety_alerts set category = 'abuse' where id = pg_temp.id('d0', 'a1') $$,
+  'guardian A re-categorized an alert as abuse [BE-SAF-02]');
+select pg_temp.expect_denied($$
+  insert into safety_alerts (family_id, student_id, category, severity, excerpt)
+  values ('0000000a-0000-0000-0000-000000000000', '5a100000-0000-0000-0000-000000000000', 'abuse', 'low', 'x') $$,
+  'guardian A inserted an abuse alert [BE-SAF-02]');
+
 select pg_temp.assert((select count(*) from students) = 2, 'guardian A sees exactly 2 students');
 select pg_temp.assert((select count(*) from current_consents) > 0
                       and (select count(*) from current_consents where family_id <> '0000000a-0000-0000-0000-000000000000') = 0,
