@@ -190,6 +190,18 @@ components:
 <!-- Recorded after the build from the HTML mocks in docs/design/mocks (tokens.css is the token source until apps/app/src/theme exists). Seed key 5ac53541. Mocks show the primary level, 4th grade. -->
 <!-- Open items: (1) the production cover/illustration library and the real teacher avatar need an illustrator; covers.svg holds 7 synthetic placeholders and the mock avatar is a placeholder. (2) Rive vs Lottie for the animation bank and avatar is undecided. (3) Barlow Condensed must be bundled in the native build (no fallback). (4) Secondary/advanced level-theme values are derived, not yet mocked. Finish review: two rounds; six of eight material fixes resolved, "Esta semana" day strip verified, cover library partial (placeholders); amber-on-help-icons and current pillar tile layout regressions fixed after round two. -->
 
+> **Being superseded by the FRANKIE TUTORIA brand (2026-12-02).** See `docs/adr/0001-frankie-brand-identity.md` and `specs/features/X01-frankie-brand/`.
+> - **Replaced:**
+>   - One Amber Rule → One Violet Rule (violet primary action, mint focus and progress, yellow rewards only);
+>   - the display face rules (Plus Jakarta Sans for UI and reading; Barlow Condensed in capitals for hero and cover titles only);
+>   - the wordmark (FRANKIE TUTORIA gradient lockup);
+>   - "one fixed teacher character" (two selectable styles of Frankie);
+>   - the token values in the front matter;
+>   - 16 px card radius.
+> - **Still in force:** Never-Dim-Text, Lift-Not-Line (mint ring), Art-Only Subject Color, finite rails and no autoplay, the fixed cover library, calm reinforce coral, and the platform-adaptive navigation.
+>
+> This file is rewritten from the built theme and components in X01 task 9. Until then, where this file and the ADR disagree, the ADR wins.
+
 ## Overview
 
 **Creative North Star: "The Catalog Wall"**

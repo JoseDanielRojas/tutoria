@@ -25,11 +25,24 @@ apps/app/
     (student)/   pick-profile, pin, home, subjects/[id], topics/[id], session/[id], assessment/[id], plan, achievements
   src/
     api/          client, queries, mutations (TanStack Query keys)
-    components/   ui/ (primitives), tutor/ (session zones), answer/ (answer controls), charts/
+    components/   ui/ (primitives), brand/ (logo), catalog/ (covers, rails, hero), progress/, guardian/, tutor/ (session zones, Frankie), answer/ (answer controls), charts/
     features/     per module logic hooks
     platform/     camera, speech, storage adapters
-    theme/        tokens, level themes (primary / secondary / advanced)
+    theme/        tokens, level themes (primary / secondary / advanced), motion (X01)
 ```
+
+## 1b. Brand and visual system
+
+FRANKIE TUTORIA (`docs/brand/`, `docs/adr/0001-frankie-brand-identity.md`). Detailed in `specs/features/X01-frankie-brand/`.
+
+| ID | Requirement |
+|---|---|
+| FE-BRD-01 | **Brand lockup:** "FRANKIE TUTORIA" in capitals, as a violet → blue → mint gradient SVG ending in mint on "IA", with a monochrome variant and an "F" isotype readable at 24 px (X01-R01). |
+| FE-BRD-02 | **Tokens:** every visual value comes from `src/theme/`, with semantic roles (`primary` violet, `focus`/`progress` mint, `reward` yellow, `reinforce`, `danger`). WCAG AA is verified by a unit test (X01-R02). |
+| FE-BRD-03 | **Type:** Plus Jakarta Sans for UI and reading, Barlow Condensed in capitals for hero and cover titles only, all scaling with font scale (X01-R03). |
+| FE-BRD-04 | **Motion:** Reanimated with motion tokens (150-250 ms, hero 300 ms, lift 2-4 px, scale ≤ 1.03). Reduce Motion removes movement and keeps state; no autoplay, flashes or parallax (X01-R05). |
+| FE-BRD-05 | **Covers:** 2:3 topic covers and 16:9 heroes from a fixed subject × interest library, with no text in the art, titles overlaid, and a fallback that never blocks. Covers are never generated per child, and no identifiable data goes to image generation (X01-R06, X01-R15). |
+| FE-BRD-06 | **Tutor styles:** Frankie Amigable / Frankie Dinámico, chosen by the student and changeable without losing progress. The same engine, pillars, hints and grading apply; only art, animation and wording differ (X01-R10, X01-R11). |
 
 ## 2. Navigation and roles
 
@@ -38,7 +51,7 @@ apps/app/
 | FE-NAV-01 | Guardian mode: Supabase session. Tabs: Inicio, Calendario, Material, Plan, Reportes, Ajustes. Student switcher at top when > 1 student. |
 | FE-NAV-02 | Student mode on a paired device: profile picker (avatars) → PIN pad → student home. Exit student mode requires the guardian's password or PIN. |
 | FE-NAV-03 | Student tabs: Hoy, Materias, Plan, Logros. Big "Continuar" button resumes the last active session. |
-| FE-NAV-04 | Level theming: `primary` = larger type, more illustrations, shorter texts, read-aloud button prominent; `secondary`/`advanced` = denser layout. |
+| FE-NAV-04 | Level theming: `primary` = larger type, more illustrations, shorter texts, read-aloud button prominent; `secondary`/`advanced` = denser layout. Values live in `src/theme/levels.js`; identity, colors and tap targets never change between levels (X01-R04). |
 | FE-NAV-05 | Deep links from push notifications open the right screen (session, plan, exam, alert). |
 
 ## 3. Guardian flows (M1, M2, M3, M8, M10, M11)
@@ -52,7 +65,7 @@ apps/app/
 | FE-MAT-01 | Upload material | Pick student + subject hint → camera with framing guide and light hint (FE-CAM) or gallery/PDF → multiple pages → upload progress → "Procesando…" (push/poll). |
 | FE-MAT-02 | Confirm classification | Shows detected subject, topic (existing or new), 3-6 pillars (editable list), page thumbnails, legibility warnings with "Volver a tomar". Confirm or correct (scope AC). |
 | FE-PLN-01 | Weekly plan | Week view per student; tasks with type, topic, duration; approve plan; drag to move (tablet/desktop) or "Mover" sheet (phone); skip. Availability editor. |
-| FE-RPT-01 | Parent dashboard | Per student: coverage per subject (stacked bar: seen / assessed / mastered of total), topics to reinforce, upcoming exams with readiness, weekly minutes vs goal, streak, recent achievements. |
+| FE-RPT-01 | Parent dashboard | Per student: coverage per subject (stacked bar: seen / assessed / mastered of total), topics to reinforce, upcoming exams with readiness, weekly minutes vs goal, streak, recent achievements. Mastery is shown as an estimate with its evidence count and last practice date («poca evidencia» when evidence is low). There is no single overall mastery percentage, and nothing is worded as an official grade (X01-R12). |
 | FE-RPT-02 | Subject detail | Topic list with pillar mastery (status chips + score), mastery history line chart (from `mastery-history`), misconceptions in plain language. |
 | FE-RPT-03 | Conversations | List of sessions; read-only transcript with the same rendering as the session (components shown inline). |
 | FE-ALR-01 | Alerts | Safety alerts (top, red, with guidance text), pillars to reinforce, budget warnings. Mark reviewed. |
@@ -64,7 +77,7 @@ apps/app/
 
 | ID | Requirement |
 |---|---|
-| FE-SES-01 | Four zones: **Conversación**, **Pizarra**, **Respuesta**, **Avance de la sesión**. Tablet/desktop: conversation left (≈ 45%), whiteboard right, pillar progress as a top bar, answer control docked under the conversation. Phone: pillar bar on top, whiteboard as a collapsible panel above the conversation (auto-expands when a new whiteboard arrives), answer control docked at the bottom. |
+| FE-SES-01 | Four zones: **Conversación**, **Pizarra**, **Respuesta**, **Avance de la sesión**. Tablet/desktop: conversation left (≈ 45%), whiteboard right, pillar progress as a top bar, answer control docked under the conversation. Phone: pillar bar on top, whiteboard as a collapsible panel above the conversation (auto-expands when a new whiteboard arrives), answer control docked at the bottom. The chosen Frankie style appears in the conversation zone header and in the explanation player, with its state driven by session events. It is never shown during assessments or verification questions (X01-R11). |
 | FE-SES-02 | Help buttons always visible: **No entendí**, **Dame una pista**, **Otro ejemplo**, **Repetir en voz alta**. The first three send `help` turns; the last reads the last tutor message with TTS (client only). Disabled while a turn is streaming. |
 | FE-SES-03 | Tutor messages stream in token by token (`message.delta`), rendered as Markdown with inline/block KaTeX (`react-native-katex` on native, `katex` on web via a shared `<Formula>` component). |
 | FE-SES-04 | `ui.component` events render immediately (no wait for text end). The app never infers components from text. |
@@ -104,8 +117,8 @@ Every control: validates locally (non-empty), disables while sending, shows grad
 
 | ID | Requirement |
 |---|---|
-| FE-STU-01 | Home "Hoy": today's tasks from the plan, next exam countdown, "Continuar" last session, subject progress bars. |
-| FE-STU-02 | Subjects → topics → topic page (pillars with status, "Empezar clase", "Practicar", "Simulacro" when an exam is near). Upload material entry point (students can upload too). |
+| FE-STU-01 | Home "Hoy", presented as a finite streaming-style catalog (X01-R08), in this order:<br>1. A greeting with the student's Frankie.<br>2. A hero mission: the first pending task of today's plan, with a reason line (exam soon, to reinforce, review, next in plan).<br>3. The big "Continuar" for the last open session.<br>4. Rails: today's tasks, upcoming exams (countdown), to reinforce, and subjects with mastery indicators.<br><br>The plan and engine decide priority; the student's interests decide only the cover theme. |
+| FE-STU-02 | Subjects → topics → topic page (pillars with status, "Empezar clase", "Practicar", "Simulacro" when an exam is near). Upload material entry point (students can upload too). Topics are shown as 2:3 covers with subject, duration and state; the topic (mission) page shows the objectives, duration, prerequisites and why it is recommended (X01-R09). |
 | FE-STU-03 | Streak (days studied) and weekly goal ring. Badges for mastering topics and overcoming hard topics. No leaderboards, no punishments, no infinite-engagement mechanics. |
 
 ## 7. Camera and uploads (scope §11 image quality)
