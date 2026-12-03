@@ -1,9 +1,10 @@
 /**
- * Completion signals for the "Completa la configuración" checklist (M01-R07, M01 design):
- * - `availability`: every student has study availability (`GET /v1/students/:id`).
- * - `calendar`: any calendar connection or event (M02).
- * - `studentMode`: any active device (`GET /v1/devices`).
- * - `notifications`: a push token is registered for the guardian (`POST /v1/push-tokens`).
+ * Completion signals for the "Completa la configuración" checklist (M01-R07). Task 1 maps them
+ * from `GuardianMe.setup` in `GET /v1/me` (BE-AUTH-11, #8):
+ * - `availability`: any student has study availability rows.
+ * - `calendar`: any calendar connection or school event (M02).
+ * - `studentMode` (`studentModeDevice`): any non-revoked device.
+ * - `notifications`: any push token for this guardian.
  */
 export interface SetupStatus {
   availability: boolean;
