@@ -76,7 +76,12 @@ import {
   type TopicContext,
   type TutorSettings,
 } from './repo.ts';
-import { safetyOutcome, screenFindings, type SafetyFinding } from './safety.ts';
+import {
+  ADMIN_ONLY_CATEGORIES,
+  safetyOutcome,
+  screenFindings,
+  type SafetyFinding,
+} from './safety.ts';
 
 /** A student message without a reply older than this belongs to a crashed turn. */
 export const STALE_TURN_MS = 2 * 60 * 1000;
@@ -527,20 +532,26 @@ export async function runTurn(api: ApiDeps, ctx: TurnContext, emit: Emit): Promi
       excerpt: a.excerpt,
       notified: a.notifyGuardian,
     }));
-    const notifications = [...tools.notifications];
+    // BE-SAF-02 interim: a turn with an admin-only (`abuse`) alert drops the model's free-text
+    // guardian note too, so the model cannot relay what the child said to the guardian.
+    const adminOnly = safety.alerts.some((a) => ADMIN_ONLY_CATEGORIES.has(a.category));
+    const notifications = tools.notifications.filter((n) => !adminOnly || n.type !== 'tutor_note');
     const extraMessages: TutorMessageDraft[] = [];
     if (safety.protocol) {
-      notifications.push({
-        type: 'safety',
-        title: translate(
-          'notifications.safety.title',
-          { student: ctx.student.displayName },
-          ctx.locale,
-        ),
-        body: translate('notifications.safety.body', {}, ctx.locale),
-        data: { studentId: ctx.session.studentId, sessionId: ctx.session.id },
-        dedupeKey: `safety:${turnId}`,
-      });
+      // BE-SAF-02 interim: `abuse` alone stores an admin-only alert and notifies no guardian.
+      if (safety.notifyGuardian) {
+        notifications.push({
+          type: 'safety',
+          title: translate(
+            'notifications.safety.title',
+            { student: ctx.student.displayName },
+            ctx.locale,
+          ),
+          body: translate('notifications.safety.body', {}, ctx.locale),
+          data: { studentId: ctx.session.studentId, sessionId: ctx.session.id },
+          dedupeKey: `safety:${turnId}`,
+        });
+      }
       await channel.send({ event: 'safety.notice', data: { kind: 'wellbeing' } });
       extraMessages.push(
         staticTutorMessage(translate('tutor.safety.protocol', {}, ctx.locale), 'safety protocol'),

@@ -89,6 +89,7 @@ schools, subjects, template_*, app_settings: global
 | students | read/write all in family | read self | all |
 | profiles | read family adults, update self, insert own guardian profile in own family (onboarding, `guardian_self_insert`) | none | all |
 | consents, devices, calendar/email connections, processed_emails, safety_alerts | read/write | none | all |
+| safety_alerts with `category = 'abuse'` (interim, BE-SAF-02, pending professional review) | none | none | all |
 | topics, objectives, mastery*, misconceptions, achievements, plans, questions, availability | read/write | read own | all |
 | materials, chunks, uploads, sessions, messages, pillars, assessments, items, answers, study_tasks | read/write | read/write own | all |
 | notifications | read/write | read own | all |
