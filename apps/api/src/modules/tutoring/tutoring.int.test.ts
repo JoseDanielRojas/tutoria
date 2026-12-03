@@ -661,6 +661,112 @@ describe.skipIf(!TEST_DATABASE_URL)('§6 tutoring sessions', () => {
     expect(h.logs.join('')).not.toContain('pegan');
   });
 
+  async function guardianNotices(sessionId: string) {
+    return h.db
+      .selectFrom('notifications')
+      .select('type')
+      .where('family_id', '=', fam.familyId)
+      .where('type', 'in', ['safety', 'tutor_note'])
+      .where(sql<boolean>`data->>'sessionId' = ${sessionId}`)
+      .execute();
+  }
+
+  const note = (message: string) => ({
+    name: 'notify_guardian' as const,
+    input: { reason: 'wellbeing' as const, message },
+  });
+
+  it('BE-SAF-02 interim: after an abuse alert, later turns send no guardian note or safety push', async () => {
+    const s = await learner(['Fracciones de un número']);
+    const sessionId = (await openSession(s.token, s.studentId, s.topicId)).state?.session.id ?? '';
+    ai.push('tutor', tutorReply('Hola.'));
+    await turn(s.token, sessionId, { kind: 'start' });
+    ai.push('safety', structured({ findings: [{ category: 'abuse', severity: 'high' }] }));
+    ai.push('tutor', tutorReply('Gracias por contarme.'));
+    await turn(s.token, sessionId, { kind: 'text', text: 'en mi casa me pegan', via: 'keyboard' });
+
+    // Turn 2: the disclosure is still in the history; the model tries to relay it, and the
+    // classifier now reports distress. Neither may reach the guardian.
+    ai.push('safety', structured({ findings: [{ category: 'distress', severity: 'high' }] }));
+    ai.push('tutor', tutorReply('Estoy aquí.', [note('Su hija contó que en casa le pegan.')]));
+    const t = await turn(s.token, sessionId, {
+      kind: 'text',
+      text: 'tengo miedo',
+      via: 'keyboard',
+    });
+    expect(textOf(t.events)).toContain('1147'); // the child still gets the protocol text
+    expect(await guardianNotices(sessionId)).toEqual([]);
+    const alerts = await h.db
+      .selectFrom('safety_alerts')
+      .select(['category', 'notified_at'])
+      .where('session_id', '=', sessionId)
+      .orderBy('created_at')
+      .execute();
+    expect(alerts).toEqual([
+      { category: 'abuse', notified_at: null },
+      { category: 'distress', notified_at: null },
+    ]);
+  });
+
+  it('BE-SAF-02 interim: a low abuse flag stores an admin-only alert and blocks the guardian note', async () => {
+    const s = await learner(['Fracciones en la recta']);
+    const sessionId = (await openSession(s.token, s.studentId, s.topicId)).state?.session.id ?? '';
+    ai.push('tutor', tutorReply('Hola.'));
+    await turn(s.token, sessionId, { kind: 'start' });
+    ai.push(
+      'tutor',
+      tutorReply('Gracias por contarme.', [
+        note('Su hijo mencionó algo de un adulto.'),
+        {
+          name: 'flag_safety',
+          input: { category: 'abuse', severity: 'low', excerpt: 'un adulto me grita' },
+        },
+      ]),
+    );
+    await turn(s.token, sessionId, { kind: 'text', text: 'un adulto me grita', via: 'keyboard' });
+    expect(await guardianNotices(sessionId)).toEqual([]);
+    const alert = await h.db
+      .selectFrom('safety_alerts')
+      .select(['category', 'severity', 'status', 'notified_at'])
+      .where('session_id', '=', sessionId)
+      .executeTakeFirstOrThrow();
+    expect(alert).toEqual({
+      category: 'abuse',
+      severity: 'low',
+      status: 'open',
+      notified_at: null,
+    });
+  });
+
+  it('BE-SAF-02 interim: abuse with distress in one turn stores only the admin-only alert, no push', async () => {
+    const s = await learner(['Fracciones y decimales']);
+    const sessionId = (await openSession(s.token, s.studentId, s.topicId)).state?.session.id ?? '';
+    ai.push('tutor', tutorReply('Hola.'));
+    await turn(s.token, sessionId, { kind: 'start' });
+    ai.push(
+      'safety',
+      structured({
+        findings: [
+          { category: 'abuse', severity: 'medium' },
+          { category: 'distress', severity: 'high' },
+        ],
+      }),
+    );
+    ai.push('tutor', tutorReply('Gracias por contarme.'));
+    await turn(s.token, sessionId, {
+      kind: 'text',
+      text: 'me pegan y estoy triste',
+      via: 'keyboard',
+    });
+    expect(await guardianNotices(sessionId)).toEqual([]);
+    const alerts = await h.db
+      .selectFrom('safety_alerts')
+      .select('category')
+      .where('session_id', '=', sessionId)
+      .execute();
+    expect(alerts).toEqual([{ category: 'abuse' }]); // the distress excerpt is the same disclosure
+  });
+
   it('BE-X-05 turns and sessions need minor_profile and ai_processing consents', async () => {
     const s = await learner(['Fracciones impropias']);
     const sessionId = (await openSession(s.token, s.studentId, s.topicId)).state?.session.id ?? '';

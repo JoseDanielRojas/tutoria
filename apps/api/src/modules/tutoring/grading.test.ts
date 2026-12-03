@@ -135,15 +135,33 @@ describe('safety outcome (§10)', () => {
     ]);
   });
 
-  it('BE-SAF-02 distress still notifies the guardian when abuse is flagged in the same turn', () => {
+  it('BE-SAF-02 interim: abuse with distress in one turn stores only the abuse alert, notifies no one', () => {
     const o = safetyOutcome([
       { category: 'abuse', severity: 'medium', excerpt: 'x' },
-      { category: 'distress', severity: 'medium', excerpt: 'x' },
+      { category: 'distress', severity: 'high', excerpt: 'x' },
+      { category: 'personal_data', severity: 'low', excerpt: 'x' },
     ]);
-    expect(o).toMatchObject({ protocol: true, notifyGuardian: true });
+    expect(o).toMatchObject({ protocol: true, notifyGuardian: false, adminOnly: true });
     expect(o.alerts).toEqual([
       { category: 'abuse', severity: 'medium', excerpt: 'x', notifyGuardian: false },
-      { category: 'distress', severity: 'medium', excerpt: 'x', notifyGuardian: true },
+    ]);
+  });
+
+  it('BE-SAF-02 interim: a low abuse finding stores an admin-only alert and blocks guardian notes', () => {
+    const o = safetyOutcome([{ category: 'abuse', severity: 'low', excerpt: 'x' }]);
+    expect(o).toMatchObject({ protocol: false, notifyGuardian: false, adminOnly: true });
+    expect(o.alerts).toEqual([
+      { category: 'abuse', severity: 'low', excerpt: 'x', notifyGuardian: false },
+    ]);
+  });
+
+  it('BE-SAF-02 interim: after an abuse alert in the session, distress notifies no guardian', () => {
+    const o = safetyOutcome([{ category: 'distress', severity: 'high', excerpt: 'x' }], {
+      sessionAdminOnly: true,
+    });
+    expect(o).toMatchObject({ protocol: true, notifyGuardian: false, adminOnly: true });
+    expect(o.alerts).toEqual([
+      { category: 'distress', severity: 'high', excerpt: 'x', notifyGuardian: false },
     ]);
   });
 
