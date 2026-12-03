@@ -1,11 +1,14 @@
 import '../global.css';
 
+import { BarlowCondensed_800ExtraBold } from '@expo-google-fonts/barlow-condensed';
 import {
-  BarlowCondensed_600SemiBold,
-  BarlowCondensed_700Bold,
-  BarlowCondensed_800ExtraBold,
+  PlusJakartaSans_400Regular,
+  PlusJakartaSans_500Medium,
+  PlusJakartaSans_600SemiBold,
+  PlusJakartaSans_700Bold,
+  PlusJakartaSans_800ExtraBold,
   useFonts,
-} from '@expo-google-fonts/barlow-condensed';
+} from '@expo-google-fonts/plus-jakarta-sans';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -17,16 +20,21 @@ import { AuthProvider } from '@/features/auth/AuthProvider';
 import { RouteGuard } from '@/features/guard/RouteGuard';
 import { i18n } from '@/lib/i18n';
 import { initMonitoring } from '@/lib/sentry';
+import { LevelThemeProvider } from '@/theme/LevelThemeProvider';
 import { colors } from '@/theme/tokens';
 
 initMonitoring();
 void SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
-  // Barlow Condensed ships inside the app bundle (no system fallback in production, DESIGN.md).
+  // Both faces ship inside the app bundle (X01-R03): Plus Jakarta Sans for UI and reading text,
+  // Barlow Condensed 800 for cinematic titles only.
   const [loaded, error] = useFonts({
-    BarlowCondensed_600SemiBold,
-    BarlowCondensed_700Bold,
+    PlusJakartaSans_400Regular,
+    PlusJakartaSans_500Medium,
+    PlusJakartaSans_600SemiBold,
+    PlusJakartaSans_700Bold,
+    PlusJakartaSans_800ExtraBold,
     BarlowCondensed_800ExtraBold,
   });
 
@@ -41,14 +49,17 @@ export default function RootLayout() {
       <AuthProvider>
         <SafeAreaProvider>
           <StatusBar style="light" />
-          <RouteGuard>
-            <Stack
-              screenOptions={{
-                headerShown: false,
-                contentStyle: { backgroundColor: colors.ground },
-              }}
-            />
-          </RouteGuard>
+          {/* Guardian surfaces use the secondary density; the student area sets its own level. */}
+          <LevelThemeProvider level="secondary">
+            <RouteGuard>
+              <Stack
+                screenOptions={{
+                  headerShown: false,
+                  contentStyle: { backgroundColor: colors.ground },
+                }}
+              />
+            </RouteGuard>
+          </LevelThemeProvider>
         </SafeAreaProvider>
       </AuthProvider>
     </I18nextProvider>

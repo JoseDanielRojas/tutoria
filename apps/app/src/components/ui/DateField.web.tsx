@@ -1,7 +1,7 @@
 import { createElement, useState, type ChangeEvent, type CSSProperties } from 'react';
 import { Text, View } from 'react-native';
 
-import { colors, fontSize, radius, spacing } from '@/theme/tokens';
+import { colors, fontFamily, radius, spacing } from '@/theme/tokens';
 
 import { parseIsoDate, toIsoDate, type DateFieldProps } from './date-value';
 
@@ -14,8 +14,9 @@ const INPUT_STYLE: CSSProperties = {
   outline: 'none',
   background: colors.ground,
   colorScheme: 'dark',
-  fontFamily: 'inherit',
-  fontSize: fontSize.body[0],
+  fontFamily: fontFamily.sans,
+  // The level theme's body size (X01-R04), with the primary size as a fallback.
+  fontSize: 'var(--text-body, 17px)',
 };
 
 /** Web: the browser's own `<input type="date">`, styled like `TextField`. */
@@ -42,16 +43,16 @@ export function DateField({
     onBlur: () => setFocused(false),
     style: {
       ...INPUT_STYLE,
-      border: `2px solid ${focused ? colors.accent : colors.line}`,
+      border: `2px solid ${focused ? colors.focus : colors.line}`,
       color: value ? colors.text : colors['text-3'],
     },
   });
   return (
     <View className="gap-s1">
-      <Text className="text-secondary font-semibold text-text">{label}</Text>
+      <Text className="text-secondary font-sans-semibold text-text">{label}</Text>
       {input}
       {error ? (
-        <Text accessibilityLiveRegion="polite" className="text-caption text-text">
+        <Text accessibilityLiveRegion="polite" className="font-sans text-caption text-text">
           {error}
         </Text>
       ) : null}

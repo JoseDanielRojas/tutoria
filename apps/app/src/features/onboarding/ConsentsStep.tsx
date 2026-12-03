@@ -145,7 +145,7 @@ export function ConsentsStep({
     >
       {documents.status === 'loading' ? (
         <View className="items-center py-s6">
-          <ActivityIndicator color={colors.accent} />
+          <ActivityIndicator color={colors.text} />
         </View>
       ) : null}
 

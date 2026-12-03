@@ -1,5 +1,6 @@
 const path = require('path');
 const t = require('./src/theme/tokens');
+const l = require('./src/theme/levels');
 
 const px = (n) => `${n}px`;
 const mapPx = (obj) => Object.fromEntries(Object.entries(obj).map(([k, v]) => [k, px(v)]));
@@ -13,15 +14,17 @@ module.exports = {
   // The app is dark-only (DESIGN.md); Expo sets the scheme from app.json, so NativeWind must not read it from the media query.
   darkMode: 'class',
   theme: {
-    // Only DESIGN.md colors exist: no stray Tailwind palette (One Amber, Art-Only Subject Color).
+    // Only the theme's semantic roles exist: no stray Tailwind palette (X01-R02, Art-Only Subject Color).
     colors: { transparent: 'transparent', ...t.colors },
     screens: { tablet: px(t.breakpoints.tablet), desktop: px(t.breakpoints.desktop) },
     extend: {
       fontFamily: Object.fromEntries(Object.entries(t.fontFamily).map(([k, v]) => [k, [v]])),
+      // Sizes come from CSS variables set by the level theme (X01-R04, LevelThemeProvider);
+      // src/global.css holds the primary-level defaults.
       fontSize: Object.fromEntries(
-        Object.entries(t.fontSize).map(([k, [size, lh]]) => [
-          k,
-          [px(size), { lineHeight: px(lh) }],
+        l.TEXT_ROLES.map((role) => [
+          role,
+          [`var(${l.sizeVar(role)})`, { lineHeight: `var(${l.lineVar(role)})` }],
         ]),
       ),
       spacing: mapPx(t.spacing),

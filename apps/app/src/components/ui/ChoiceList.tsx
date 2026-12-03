@@ -10,7 +10,7 @@ export interface Choice<T extends string> {
 
 /**
  * Single choice from a short list, as radio rows. Selected option (DESIGN.md): Track Navy fill
- * with an amber ring, plus a check so the state never relies on color alone.
+ * with a mint `focus` ring, plus a check so the state never relies on color alone.
  */
 export function ChoiceList<T extends string>({
   label,
@@ -36,16 +36,16 @@ export function ChoiceList<T extends string>({
             onPress={() => onSelect(choice.value)}
             className={`min-h-tap flex-row items-center justify-between rounded-control px-s3 py-s2 ${
               on
-                ? 'border-[3px] border-accent bg-surface-3'
+                ? 'border-[3px] border-focus bg-surface-3'
                 : 'border-2 border-line active:bg-surface-2'
             }`}
           >
-            <Text className="text-body text-text">{choice.label}</Text>
+            <Text className="font-sans text-body text-text">{choice.label}</Text>
             {on ? (
               <SymbolView
                 name={{ ios: 'checkmark', android: 'check', web: 'check' }}
                 size={20}
-                tintColor={colors.accent}
+                tintColor={colors.focus}
               />
             ) : null}
           </Pressable>

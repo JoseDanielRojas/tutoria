@@ -99,7 +99,7 @@ export function FamilyStep({ onContinue, draftStore = familyDraftStore }: Family
       />
 
       <View className="gap-s2">
-        <Text className="text-secondary font-semibold text-text">
+        <Text className="text-secondary font-sans-semibold text-text">
           {t('onboarding.family.timezoneLabel')}
         </Text>
         {choosingTimezone ? (
@@ -114,7 +114,7 @@ export function FamilyStep({ onContinue, draftStore = familyDraftStore }: Family
           />
         ) : (
           <View className="min-h-tap flex-row items-center justify-between rounded-control bg-surface-1 pl-s3">
-            <Text className="text-body text-text">{t(timezoneLabelKey(timezone))}</Text>
+            <Text className="font-sans text-body text-text">{t(timezoneLabelKey(timezone))}</Text>
             <Button
               variant="text"
               label={t('onboarding.family.changeTimezone')}
@@ -123,7 +123,9 @@ export function FamilyStep({ onContinue, draftStore = familyDraftStore }: Family
             />
           </View>
         )}
-        <Text className="text-caption text-text-2">{t('onboarding.family.timezoneHint')}</Text>
+        <Text className="font-sans text-caption text-text-2">
+          {t('onboarding.family.timezoneHint')}
+        </Text>
       </View>
     </OnboardingFrame>
   );

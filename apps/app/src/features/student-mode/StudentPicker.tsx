@@ -95,7 +95,7 @@ export function StudentPicker({
                 size={18}
                 tintColor={colors['text-2']}
               />
-              <Text className="text-caption font-semibold text-text-2">
+              <Text className="text-caption font-sans-semibold text-text-2">
                 {t('studentPicker.guardianMode')}
               </Text>
             </Pressable>

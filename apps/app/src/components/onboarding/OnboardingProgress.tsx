@@ -16,9 +16,8 @@ function stepState(i: number, current: number): StepState {
 }
 
 /**
- * Four-segment step track (M01 design): Mastered Mint for done steps, Marquee Amber for the
- * current one, Track Navy for the rest. Done steps also carry a check, so mint never stands
- * alone (DESIGN.md).
+ * Four-segment step track (M01 design): `progress` mint for done steps, white for the current
+ * one, Track Navy for the rest. Done steps also carry a check, so mint never stands alone (X01-R02).
  */
 export function OnboardingProgress({ current }: { current: OnboardingStep }) {
   const { t } = useTranslation();
@@ -43,7 +42,7 @@ export function OnboardingProgress({ current }: { current: OnboardingStep }) {
           <View key={step} className="flex-1 gap-s1" testID={`onboarding-step-${step}-${state}`}>
             <View
               className={`h-[6px] rounded-full ${
-                state === 'done' ? 'bg-ok' : state === 'current' ? 'bg-accent' : 'bg-surface-3'
+                state === 'done' ? 'bg-progress' : state === 'current' ? 'bg-text' : 'bg-surface-3'
               }`}
             />
             <View className="flex-row items-center gap-s1">
@@ -51,13 +50,13 @@ export function OnboardingProgress({ current }: { current: OnboardingStep }) {
                 <SymbolView
                   name={{ ios: 'checkmark', android: 'check', web: 'check' }}
                   size={14}
-                  tintColor={colors.ok}
+                  tintColor={colors.progress}
                 />
               ) : null}
               <Text
                 numberOfLines={1}
                 className={`shrink text-caption ${
-                  state === 'next' ? 'text-text-2' : 'font-semibold text-text'
+                  state === 'next' ? 'text-text-2' : 'font-sans-semibold text-text'
                 }`}
               >
                 {t(`onboarding.steps.${step}`)}

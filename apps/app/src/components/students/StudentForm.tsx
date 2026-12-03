@@ -177,14 +177,14 @@ export function StudentForm({
       <Section title={t('studentForm.sections.learns')}>
         {PREFERENCES.map((key) => (
           <View key={key} className="min-h-tap flex-row items-center justify-between gap-s3">
-            <Text className="flex-1 text-body text-text">
+            <Text className="font-sans flex-1 text-body text-text">
               {t(`studentForm.preferences.${key}`)}
             </Text>
             <Switch
               accessibilityLabel={t(`studentForm.preferences.${key}`)}
               value={values.preferences[key]}
               onValueChange={(on) => set({ preferences: { ...values.preferences, [key]: on } })}
-              trackColor={{ false: colors['surface-3'], true: colors.accent }}
+              trackColor={{ false: colors['surface-3'], true: colors.focus }}
               thumbColor={colors.text}
               ios_backgroundColor={colors['surface-3']}
             />
@@ -212,7 +212,7 @@ export function StudentForm({
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <View className="gap-s4">
-      <Text accessibilityRole="header" className="font-display-bold text-row text-text">
+      <Text accessibilityRole="header" className="font-display text-row text-text">
         {title}
       </Text>
       {children}

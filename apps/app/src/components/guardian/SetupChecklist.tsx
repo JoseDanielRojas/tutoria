@@ -40,13 +40,13 @@ export function SetupChecklist({ items, onOpen, onHide, busyItem, notice }: Setu
   const { t } = useTranslation();
   const done = items.filter((item) => item.state === 'done').length;
   return (
-    <View className="gap-s3 rounded-tile bg-surface-1 p-s4">
+    <View className="gap-s3 rounded-card bg-surface-1 p-s4">
       <View className="flex-row items-start justify-between gap-s3">
         <View className="shrink gap-s1">
           <Text accessibilityRole="header" className="font-display text-row text-text">
             {t('setupChecklist.title')}
           </Text>
-          <Text className="text-secondary text-text-2">
+          <Text className="font-sans text-secondary text-text-2">
             {t('setupChecklist.progress', { done, total: items.length })}
           </Text>
         </View>
@@ -68,7 +68,7 @@ export function SetupChecklist({ items, onOpen, onHide, busyItem, notice }: Setu
               <View className="h-[40px] w-[40px] items-center justify-center rounded-full bg-surface-2">
                 <SymbolView name={ICON[item.id]} size={20} tintColor={colors.text} />
               </View>
-              <Text className="flex-1 text-body text-text">{label}</Text>
+              <Text className="font-sans flex-1 text-body text-text">{label}</Text>
               {item.state === 'done' ? (
                 <View className="flex-row items-center gap-s1">
                   <SymbolView
@@ -78,14 +78,14 @@ export function SetupChecklist({ items, onOpen, onHide, busyItem, notice }: Setu
                       web: 'check_circle',
                     }}
                     size={20}
-                    tintColor={colors.ok}
+                    tintColor={colors.progress}
                   />
-                  <Text className="text-secondary font-semibold text-text">{state}</Text>
+                  <Text className="text-secondary font-sans-semibold text-text">{state}</Text>
                 </View>
               ) : (
                 <Text
                   className={`text-secondary ${
-                    item.state === 'pending' ? 'font-semibold text-text' : 'text-text-2'
+                    item.state === 'pending' ? 'font-sans-semibold text-text' : 'text-text-2'
                   }`}
                 >
                   {state}

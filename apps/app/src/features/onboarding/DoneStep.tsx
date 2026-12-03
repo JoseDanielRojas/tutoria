@@ -38,8 +38,8 @@ export function DoneStep({ student, onStartStudentMode, onGoHome }: DoneStepProp
                   name,
                 })}
               />
-              {/* Mastered Mint never stands alone: the badge carries a check (DESIGN.md). */}
-              <View className="absolute bottom-0 right-0 h-[44px] w-[44px] items-center justify-center rounded-full border-4 border-ground bg-ok">
+              {/* Progress mint never stands alone: the badge carries a check (X01-R02). */}
+              <View className="absolute bottom-0 right-0 h-[44px] w-[44px] items-center justify-center rounded-full border-4 border-ground bg-progress">
                 <SymbolView
                   name={{ ios: 'checkmark', android: 'check', web: 'check' }}
                   size={22}
@@ -54,7 +54,9 @@ export function DoneStep({ student, onStartStudentMode, onGoHome }: DoneStepProp
               >
                 {t('onboarding.done.title', { name })}
               </Text>
-              <Text className="text-center text-body text-text-2">{t('onboarding.done.body')}</Text>
+              <Text className="font-sans text-center text-body text-text-2">
+                {t('onboarding.done.body')}
+              </Text>
             </View>
           </View>
           <View className="gap-s3">

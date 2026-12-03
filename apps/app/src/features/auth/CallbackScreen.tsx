@@ -49,8 +49,8 @@ export function CallbackScreen({ code, onAuthenticated, onRetry }: CallbackScree
           </>
         ) : (
           <View className="items-center gap-s3" accessibilityLiveRegion="polite">
-            <ActivityIndicator color={colors.accent} />
-            <Text className="text-body text-text">{t('auth.callback.loading')}</Text>
+            <ActivityIndicator color={colors.text} />
+            <Text className="font-sans text-body text-text">{t('auth.callback.loading')}</Text>
           </View>
         )}
       </View>

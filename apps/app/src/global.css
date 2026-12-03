@@ -1,3 +1,26 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Primary-level type ramp (X01-R04). LevelThemeProvider overrides it per subtree; keep it equal to
+   levelVariables('primary') in src/theme/levels.js (checked by global-css.test.ts). */
+:root {
+  --text-caption: 13px;
+  --leading-caption: 18px;
+  --text-secondary: 15px;
+  --leading-secondary: 21px;
+  --text-body: 17px;
+  --leading-body: 26px;
+  --text-lead: 20px;
+  --leading-lead: 30px;
+  --text-row: 20px;
+  --leading-row: 26px;
+  --text-action: 20px;
+  --leading-action: 24px;
+  --text-cover-title: 22px;
+  --leading-cover-title: 22px;
+  --text-title: 30px;
+  --leading-title: 36px;
+  --text-hero: 48px;
+  --leading-hero: 46px;
+}

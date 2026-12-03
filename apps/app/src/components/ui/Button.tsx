@@ -6,16 +6,16 @@ import { colors } from '@/theme/tokens';
 type Variant = 'primary' | 'outline' | 'text';
 
 const CONTAINER: Record<Variant, string> = {
-  // One Amber Rule: at most one primary per view.
-  primary: 'min-h-[60px] rounded-control bg-accent active:bg-accent-press',
+  // One Primary Rule: at most one violet primary per view (X01-R02).
+  primary: 'min-h-[60px] rounded-control bg-primary active:bg-primary-press',
   outline: 'min-h-tap rounded-full border-2 border-line active:bg-surface-2',
   text: 'min-h-tap',
 };
 
 const LABEL: Record<Variant, string> = {
-  primary: 'font-display text-action text-on-accent',
-  outline: 'text-secondary font-semibold text-text',
-  text: 'text-secondary font-semibold text-text',
+  primary: 'font-display text-action text-on-primary',
+  outline: 'text-secondary font-sans-semibold text-text',
+  text: 'text-secondary font-sans-semibold text-text',
 };
 
 export interface ButtonProps {
@@ -53,7 +53,7 @@ export function Button({
       }`}
     >
       {loading ? (
-        <ActivityIndicator color={variant === 'primary' ? colors['on-accent'] : colors.text} />
+        <ActivityIndicator color={variant === 'primary' ? colors['on-primary'] : colors.text} />
       ) : (
         <>
           {icon}

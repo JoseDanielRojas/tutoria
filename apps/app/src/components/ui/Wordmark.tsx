@@ -11,7 +11,7 @@ export function Wordmark({ size = 'row' }: { size?: 'row' | 'hero' }) {
     <View accessible accessibilityRole="header" accessibilityLabel="Frankie TutorIA">
       <Text className={`font-display text-text ${hero ? 'text-hero' : 'text-row'}`}>Frankie</Text>
       <Text className={`font-display text-text ${hero ? 'text-title' : 'text-secondary'}`}>
-        Tutor<Text className="text-accent">IA</Text>
+        Tutor<Text className="text-focus">IA</Text>
       </Text>
     </View>
   );

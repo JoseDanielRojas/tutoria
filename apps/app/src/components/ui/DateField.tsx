@@ -46,17 +46,19 @@ export function DateField({
 
   return (
     <View className="gap-s1">
-      <Text className="text-secondary font-semibold text-text">{label}</Text>
+      <Text className="text-secondary font-sans-semibold text-text">{label}</Text>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${label}: ${shown}`}
         accessibilityHint={error ?? t('dateField.hint')}
         onPress={pick}
         className={`min-h-tap justify-center rounded-control border-2 bg-ground px-s3 py-s3 ${
-          open ? 'border-accent' : 'border-line'
+          open ? 'border-focus' : 'border-line'
         }`}
       >
-        <Text className={`text-body ${value ? 'text-text' : 'text-text-3'}`}>{shown}</Text>
+        <Text className={`font-sans text-body ${value ? 'text-text' : 'text-text-3'}`}>
+          {shown}
+        </Text>
       </Pressable>
       {open ? (
         <View className="rounded-control bg-surface-1 p-s2">
@@ -80,7 +82,7 @@ export function DateField({
         </View>
       ) : null}
       {error ? (
-        <Text accessibilityLiveRegion="polite" className="text-caption text-text">
+        <Text accessibilityLiveRegion="polite" className="font-sans text-caption text-text">
           {error}
         </Text>
       ) : null}
