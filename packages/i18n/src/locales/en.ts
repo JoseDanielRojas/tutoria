@@ -260,6 +260,31 @@ export const en: Shape<Messages> = {
       },
     },
   },
+  setupChecklist: {
+    title: 'Finish setting up',
+    progress: '{{done}} of {{total}} done',
+    hide: 'Hide',
+    hideHint: 'You can show it again from Settings',
+    items: {
+      availability: 'Study schedule',
+      calendar: 'School calendar',
+      studentMode: 'Student mode on a device',
+      notifications: 'Notifications',
+    },
+    states: {
+      done: 'Done',
+      pending: 'To do',
+      soon: 'Soon',
+    },
+    loadError: 'We could not load your setup.',
+    notificationsDenied:
+      'Notifications are still off. You can turn them on in your phone settings.',
+    notificationsError: 'We could not turn on notifications. Please try again.',
+  },
+  guardianSettings: {
+    setup: 'Initial setup',
+    setupHint: 'Shows the list on the home screen again',
+  },
   guardianStudents: {
     new: {
       title: 'New student',

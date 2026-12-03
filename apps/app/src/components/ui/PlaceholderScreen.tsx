@@ -3,8 +3,19 @@ import { useTranslation } from 'react-i18next';
 import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-/** Shell placeholder: a real title from i18n and a note that the screen is built in its own task. */
-export function PlaceholderScreen({ titleKey, action }: { titleKey: string; action?: ReactNode }) {
+/**
+ * Shell placeholder: a real title from i18n and a note that the screen is built in its own task.
+ * `children` render above the note, for the parts of the screen that already exist.
+ */
+export function PlaceholderScreen({
+  titleKey,
+  action,
+  children,
+}: {
+  titleKey: string;
+  action?: ReactNode;
+  children?: ReactNode;
+}) {
   const { t } = useTranslation();
   return (
     <SafeAreaView edges={['top', 'left', 'right']} className="flex-1 bg-ground">
@@ -15,6 +26,7 @@ export function PlaceholderScreen({ titleKey, action }: { titleKey: string; acti
           </Text>
           {action}
         </View>
+        {children}
         <Text className="text-body text-text-2">{t('placeholder.body')}</Text>
       </ScrollView>
     </SafeAreaView>

@@ -257,6 +257,31 @@ export const esCR = {
       },
     },
   },
+  setupChecklist: {
+    title: 'Completa la configuración',
+    progress: '{{done}} de {{total}} listo',
+    hide: 'Ocultar',
+    hideHint: 'Puede volver a mostrarla desde Ajustes',
+    items: {
+      availability: 'Horario de estudio',
+      calendar: 'Calendario escolar',
+      studentMode: 'Modo estudiante en un dispositivo',
+      notifications: 'Notificaciones',
+    },
+    states: {
+      done: 'Listo',
+      pending: 'Pendiente',
+      soon: 'Pronto',
+    },
+    loadError: 'No pudimos cargar la configuración.',
+    notificationsDenied:
+      'Las notificaciones siguen apagadas. Puede activarlas en los ajustes del teléfono.',
+    notificationsError: 'No pudimos activar las notificaciones. Intente otra vez.',
+  },
+  guardianSettings: {
+    setup: 'Configuración inicial',
+    setupHint: 'Vuelve a mostrar la lista en el inicio',
+  },
   guardianStudents: {
     new: {
       title: 'Nuevo estudiante',
