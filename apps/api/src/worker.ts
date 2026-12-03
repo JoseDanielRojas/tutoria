@@ -11,7 +11,8 @@ import { createDb } from '@tutoria/db';
 import { PgBoss } from 'pg-boss';
 import { loadEnv } from './env.ts';
 import { registerMaterialJobs } from './jobs/register.ts';
-import { pgBossJobQueue } from './lib/jobs.ts';
+import { handleSessionSummarize } from './jobs/session-summarize.ts';
+import { pgBossJobQueue, QUEUES } from './lib/jobs.ts';
 import { createLogger, safeErrorFields } from './lib/logger.ts';
 import { createSupabaseStorage, unconfiguredStorage } from './lib/storage.ts';
 import { dbUsageRepository } from './modules/ai/privileged/usage-repo.ts';
@@ -54,7 +55,15 @@ await registerMaterialJobs(boss, {
   jobs: pgBossJobQueue(boss),
   now: () => new Date(),
 });
-logger.info('worker started');
+
+// BE-AI-05 session summaries (queue created by registerMaterialJobs → ensureQueues).
+// Job data carries ids only.
+await boss.work(QUEUES.sessionSummarize, async (jobs) => {
+  for (const job of jobs) {
+    await handleSessionSummarize({ db, ai, logger }, job.data);
+  }
+});
+logger.info({ queues: Object.values(QUEUES) }, 'worker started');
 
 let shuttingDown = false;
 function shutdown(signal: string): void {
