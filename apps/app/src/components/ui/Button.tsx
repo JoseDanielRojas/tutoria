@@ -48,7 +48,7 @@ export function Button({
       accessibilityState={{ disabled: inactive, busy: loading }}
       disabled={inactive}
       onPress={onPress}
-      className={`flex-row items-center justify-center gap-s2 px-s4 ${
+      className={`flex-row items-center justify-center gap-s2 px-s4 py-s2 ${
         off ? 'min-h-[60px] rounded-control bg-surface-3' : CONTAINER[variant]
       }`}
     >
@@ -57,7 +57,12 @@ export function Button({
       ) : (
         <>
           {icon}
-          <Text className={off ? 'font-display text-action text-text-2' : LABEL[variant]}>
+          {/* Long labels wrap centered instead of running off the edge (e.g. M01-R06). */}
+          <Text
+            className={`shrink text-center ${
+              off ? 'font-display text-action text-text-2' : LABEL[variant]
+            }`}
+          >
             {label}
           </Text>
         </>
