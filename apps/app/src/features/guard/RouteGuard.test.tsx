@@ -23,10 +23,19 @@ function screenFor(name: string) {
 /** Renders a small route tree under the real guard. Fakes are created once per test. */
 async function renderApp(
   initialUrl: string,
-  sources: { auth: AuthApi; me: MeApi; deviceSecret: () => Promise<boolean> },
+  sources: {
+    auth: AuthApi;
+    me: MeApi;
+    deviceSecret: () => Promise<boolean>;
+    guardianUnlocked?: () => boolean;
+  },
 ) {
   const Layout = () => (
-    <RouteGuard me={sources.me} deviceSecret={sources.deviceSecret}>
+    <RouteGuard
+      me={sources.me}
+      deviceSecret={sources.deviceSecret}
+      guardianUnlocked={sources.guardianUnlocked ?? (() => false)}
+    >
       <Slot />
     </RouteGuard>
   );
@@ -94,6 +103,17 @@ describe('M01-R03 root route guard', () => {
     });
     await waitFor(() => expect(screen).toHavePathname('/student/pick-profile'));
     expect(auth.hasSession).not.toHaveBeenCalled();
+  });
+
+  it('M01-AC08 a paired device unlocked with the guardian PIN opens the guardian area', async () => {
+    await renderApp('/guardian', {
+      auth: signedIn(),
+      me: meReturning({ hasFamily: true, studentCount: 1 }),
+      deviceSecret: async () => true,
+      guardianUnlocked: () => true,
+    });
+    await waitFor(() => expect(screen.getByText('guardian home')).toBeOnTheScreen());
+    expect(screen).toHavePathname('/guardian');
   });
 
   it('M01-R03 signing in re-runs the guard and leaves the auth screens', async () => {

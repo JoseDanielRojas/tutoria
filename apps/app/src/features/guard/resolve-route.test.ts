@@ -62,6 +62,21 @@ describe('M01-R03 root route guard decisions', () => {
     expect(resolveRoute(device, '/student/setup-guardian-pin')).toBe('/student/pick-profile');
   });
 
+  it('M01-R13 the exit flow can sign in again while the device is in student mode', () => {
+    const device: GuardState = { status: 'studentDevice' };
+    expect(resolveRoute(device, '/student/exit')).toBeNull();
+    expect(resolveRoute(device, '/student/reauth')).toBeNull();
+    // A magic link or a web OAuth redirect comes back here.
+    expect(resolveRoute(device, '/callback')).toBeNull();
+    expect(resolveRoute(device, '/sign-in')).toBe('/student/pick-profile');
+  });
+
+  it('M01-R13 an unlocked guardian can sign in again for a new PIN', () => {
+    expect(resolveRoute(guardian(true, 2), '/student/reauth')).toBeNull();
+    expect(resolveRoute(guardian(true, 2), '/guardian/settings/guardian-pin')).toBeNull();
+    expect(resolveRoute(guardian(true, 2), '/student/exit')).toBe('/guardian');
+  });
+
   it('M01-R14 the unlinked state stays open after DEVICE_REVOKED cleared the secret', () => {
     expect(resolveRoute({ status: 'signedOut' }, '/student/unlinked')).toBeNull();
     expect(resolveRoute(guardian(true, 2), '/student/unlinked')).toBeNull();

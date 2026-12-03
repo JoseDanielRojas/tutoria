@@ -17,7 +17,7 @@ export default function NewStudent() {
       title={t('guardianStudents.new.title')}
       continueLabel={t('guardianStudents.new.save')}
       onCreated={() => {
-        refresh();
+        void refresh();
         leave();
       }}
       onBack={leave}

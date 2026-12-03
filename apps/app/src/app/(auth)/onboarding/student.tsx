@@ -19,7 +19,7 @@ export default function OnboardingStudent() {
       onCreated={(student) => {
         rememberCreatedStudent(student);
         router.replace('/onboarding/done');
-        refresh();
+        void refresh();
       }}
       openDocument={(url) => void WebBrowser.openBrowserAsync(url)}
     />

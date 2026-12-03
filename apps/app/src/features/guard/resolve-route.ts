@@ -38,6 +38,10 @@ const FAMILY_STEPS = ['/onboarding/family', '/onboarding/consents'];
 const DONE = '/onboarding/done';
 /** Shown after `DEVICE_REVOKED` cleared the device secret (M01-R14), whatever the session. */
 const UNLINKED = '/student/unlinked';
+/** The exit flow's full sign-in (M01-R13): a magic link or a web OAuth redirect lands on it. */
+const CALLBACK = '/callback';
+/** The exit flow's sign-in; also reached from guardian mode on `RECENT_AUTH_REQUIRED`. */
+const REAUTH = '/student/reauth';
 
 function under(pathname: string, prefix: string): boolean {
   return pathname === prefix || pathname.startsWith(`${prefix}/`);
@@ -47,7 +51,7 @@ function under(pathname: string, prefix: string): boolean {
  * Where the app must go from `pathname`, or `null` to stay. Pure: the root layout applies it.
  *
  * 1. Device in student mode → student area only (`/student/pick-profile`); guardian mode needs
- *    `student/exit` first (task 11).
+ *    `student/exit` first (M01-R13). `/callback` stays open for the exit flow's sign-in.
  * 2. No session → auth screens (`/welcome`).
  * 3. Guardian without family → family step; family without students → student step (M01-R03).
  * 4. Otherwise the guardian home; auth and onboarding screens send the guardian there.
@@ -67,6 +71,7 @@ export function resolveRoute(
       return null;
 
     case 'studentDevice':
+      if (pathname === CALLBACK) return null;
       return stay(
         under(pathname, '/student') && pathname !== '/student/setup-guardian-pin',
         PICK_PROFILE,
@@ -88,8 +93,9 @@ export function resolveRoute(
         return stay(pathname === STUDENT_STEP || pathname === DONE, STUDENT_STEP);
       }
       if (pathname === DONE || under(pathname, '/guardian')) return null;
-      // Student mode starts from the guardian (task 9) and the shell preview stays in development.
-      if (pathname === '/student/setup-guardian-pin') return null;
+      // Student mode starts (or locks again) from the guardian (task 9, M01-R13); a new guardian
+      // PIN may need a fresh sign-in; the shell preview stays in development.
+      if (pathname === '/student/setup-guardian-pin' || pathname === REAUTH) return null;
       if (options.devStudentPreview && under(pathname, '/student')) return null;
       return GUARDIAN_HOME;
     }

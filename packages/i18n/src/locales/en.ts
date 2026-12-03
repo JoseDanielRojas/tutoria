@@ -369,6 +369,55 @@ export const en: Shape<Messages> = {
       pinMissing: 'First create your guardian PIN.',
     },
   },
+  // Guardian exit from student mode (M01-R13). DRAFT: copy pending review by Jose (product owner).
+  guardianExit: {
+    back: 'Back',
+    title: 'Guardian PIN',
+    body: 'Enter your guardian PIN to leave student mode.',
+    forgot: 'I forgot my PIN',
+    errors: {
+      incorrect_one: 'Wrong PIN. You have {{count}} attempt left.',
+      incorrect_other: 'Wrong PIN. You have {{count}} attempts left.',
+      offline: 'No connection. Check your internet and try again.',
+      unknown: 'We could not check the PIN. Please try again.',
+    },
+  },
+  guardianReauth: {
+    forgot: {
+      title: 'Sign in to create a new PIN',
+      body: 'For your security, confirm it is you with your account. Then you will create a new guardian PIN.',
+    },
+    locked: {
+      title: 'Too many attempts',
+      body: 'A wrong PIN was entered 5 times. For your security, sign in with your account and create a new guardian PIN.',
+    },
+    session: {
+      title: 'Sign in again',
+      body: 'Your session ended. Sign in with your account to go back to guardian mode.',
+    },
+    recentAuth: {
+      title: 'Sign in once more',
+      body: 'More than 5 minutes have passed since you signed in. For your security, sign in again to create your new PIN.',
+    },
+  },
+  guardianPinReset: {
+    title: 'Create a new guardian PIN',
+    body: 'You will use it to leave student mode on the family devices. The old PIN stops working.',
+    pin: {
+      title: 'Your new PIN',
+      hint: '4 to 6 digits.',
+    },
+    save: 'Save PIN',
+    errors: {
+      offline: 'No connection. Check your internet and try again.',
+      unknown: 'We could not save the PIN. Please try again.',
+    },
+  },
+  studentModeReturn: {
+    title: 'This device has student mode',
+    body: 'You are in guardian mode. When you are done, go back to student mode so your children can sign in.',
+    action: 'Back to student mode',
+  },
   placeholder: {
     body: 'This screen is built in its own task.',
   },

@@ -136,3 +136,28 @@ describe('M01-R01 guardian sign-in and sign-up', () => {
     await waitFor(() => expect(button('Entrar')).toBeEnabled());
   });
 });
+
+describe('M01-R13 sign-in again from the exit flow', () => {
+  it('M01-R13 shows the reason, every sign-in method and no sign-up switch', async () => {
+    await renderWithProviders(
+      <AuthScreen
+        mode="signIn"
+        intro={{ title: 'Demasiados intentos', body: 'Inicie sesión con su cuenta.' }}
+        onAuthenticated={jest.fn()}
+        onBack={jest.fn()}
+      />,
+      fakeAuthApi(),
+    );
+    expect(screen.getByRole('header')).toHaveTextContent('Demasiados intentos');
+    expect(screen.getByText('Inicie sesión con su cuenta.')).toBeOnTheScreen();
+    for (const name of [
+      'Continuar con Google',
+      'Continuar con Apple',
+      'Entrar',
+      'Enviarme un enlace para entrar',
+    ]) {
+      expect(button(name)).toBeOnTheScreen();
+    }
+    expect(screen.queryByRole('button', { name: /Crear una/ })).toBeNull();
+  });
+});
