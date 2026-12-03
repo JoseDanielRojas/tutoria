@@ -3,6 +3,7 @@
 // students cannot create notifications for their guardians under RLS. Always family-scoped.
 // Typical callers: the tutor pipeline for the engine effect `notify_guardian`
 // (pillar_to_reinforce), mastery for achievements, safety for alerts.
+import type { SafetyCategory } from '@tutoria/contracts';
 import type { Db } from '@tutoria/db';
 import { withServiceRole } from '@tutoria/db/service';
 import {
@@ -11,6 +12,7 @@ import {
   subjectNameOfObjective,
   type NotificationDraft,
 } from '../effects.ts';
+import { guardianVisible } from '../../safety/privileged/alerts.ts';
 
 type Draft = Omit<NotificationDraft, 'recipient'>;
 
@@ -82,18 +84,21 @@ export function notifyAchievement(
 
 /**
  * BE-SAF-02: immediate guardian notification for a safety alert. `high` bypasses quiet hours
- * (the dispatcher reads `data.severity`).
+ * (the dispatcher reads `data.severity`). Interim rule: admin-only categories (`abuse`) never
+ * notify a guardian; returns 0.
  */
-export function notifySafetyAlert(
+export async function notifySafetyAlert(
   db: Db,
   input: {
     familyId: string;
     studentId: string;
     alertId: string;
+    category: SafetyCategory;
     severity: 'low' | 'medium' | 'high';
     now: Date;
   },
 ): Promise<number> {
+  if (!guardianVisible(input.category)) return 0;
   return notifyGuardians(db, {
     familyId: input.familyId,
     reason: 'notify.safety',

@@ -5,6 +5,7 @@ import {
   PushTokenResponse,
   type Student,
 } from '@tutoria/contracts';
+import { sql } from 'kysely';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { runNotifyDispatch } from '../../jobs/notify-dispatch.ts';
 import { runNotifySchedule } from '../../jobs/notify-schedule.ts';
@@ -227,7 +228,7 @@ describe.skipIf(!TEST_DATABASE_URL)('M10 notifications [BE-NOT-01..04]', () => {
       expect((await runNotifyDispatch(w.deps)).sent).toBe(0);
     });
 
-    it('BE-NOT-03 quiet hours reschedule to their end; high-severity safety bypasses them', async () => {
+    it('BE-NOT-03 BE-SAF-02 quiet hours reschedule to their end; high-severity safety bypasses them; abuse never notifies', async () => {
       h.clock.now = local('2027-03-01T21:00:00');
       await notifyAchievement(h.db, {
         familyId: famA.familyId,
@@ -240,10 +241,29 @@ describe.skipIf(!TEST_DATABASE_URL)('M10 notifications [BE-NOT-01..04]', () => {
         familyId: famA.familyId,
         studentId: sofia.id,
         alertId: '9b0c0a4e-1d1f-4a4b-9a77-6c3f9f0e0003',
+        category: 'distress',
         severity: 'high',
         now: new Date(h.clock.now),
       });
       const safety = await latest('safety');
+      // BE-SAF-02 interim: an abuse alert never reaches a guardian, even at high severity.
+      expect(
+        await notifySafetyAlert(h.db, {
+          familyId: famA.familyId,
+          studentId: sofia.id,
+          alertId: '9b0c0a4e-1d1f-4a4b-9a77-6c3f9f0e0004',
+          category: 'abuse',
+          severity: 'high',
+          now: new Date(h.clock.now),
+        }),
+      ).toBe(0);
+      expect(
+        await h.db
+          .selectFrom('notifications')
+          .select('id')
+          .where(sql<boolean>`data->>'alertId' = '9b0c0a4e-1d1f-4a4b-9a77-6c3f9f0e0004'`)
+          .execute(),
+      ).toEqual([]);
       await runNotifyDispatch(w.deps);
       const a = await statusOf(achievement);
       expect(a.status).toBe('scheduled');
