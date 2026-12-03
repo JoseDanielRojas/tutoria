@@ -36,6 +36,8 @@ const AUTH_ROUTES = ['/welcome', '/sign-in', '/sign-up', '/callback'];
 /** Before the family exists: family step, then account consents (which create it). */
 const FAMILY_STEPS = ['/onboarding/family', '/onboarding/consents'];
 const DONE = '/onboarding/done';
+/** Shown after `DEVICE_REVOKED` cleared the device secret (M01-R14), whatever the session. */
+const UNLINKED = '/student/unlinked';
 
 function under(pathname: string, prefix: string): boolean {
   return pathname === prefix || pathname.startsWith(`${prefix}/`);
@@ -49,6 +51,8 @@ function under(pathname: string, prefix: string): boolean {
  * 2. No session → auth screens (`/welcome`).
  * 3. Guardian without family → family step; family without students → student step (M01-R03).
  * 4. Otherwise the guardian home; auth and onboarding screens send the guardian there.
+ *
+ * The unlinked state (`/student/unlinked`) stays reachable once the device secret is gone.
  */
 export function resolveRoute(
   state: GuardState,
@@ -69,10 +73,12 @@ export function resolveRoute(
       );
 
     case 'signedOut':
+      if (pathname === UNLINKED) return null;
       if (options.devStudentPreview && under(pathname, '/student')) return null;
       return stay(AUTH_ROUTES.includes(pathname), WELCOME);
 
     case 'guardian': {
+      if (pathname === UNLINKED) return null;
       const { hasFamily, studentCount } = state.me;
       if (!hasFamily) return stay(FAMILY_STEPS.includes(pathname), FAMILY_STEP);
       // The done screen opens right after the first student is created, before `refresh()`

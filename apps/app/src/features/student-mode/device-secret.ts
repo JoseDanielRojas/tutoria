@@ -18,6 +18,10 @@ export interface DevicePairing {
 /** Keeps the `POST /v1/devices` result. Only the secure-store adapter ever holds it (M01-R10). */
 export interface DevicePairingStore {
   save(pairing: DevicePairing): Promise<void>;
+  /** The pairing to authenticate `POST /v1/student-sessions`, or null when the device has none. */
+  load(): Promise<DevicePairing | null>;
+  /** On `DEVICE_REVOKED` (M01-R14): the device leaves student mode. */
+  clear(): Promise<void>;
 }
 
 export function createDevicePairingStore(kv: SecureKV = secureStore): DevicePairingStore {
@@ -26,6 +30,18 @@ export function createDevicePairingStore(kv: SecureKV = secureStore): DevicePair
       // The id first: a stored secret alone switches the guard to student mode.
       await kv.setItem(DEVICE_ID_KEY, deviceId);
       await kv.setItem(DEVICE_SECRET_KEY, deviceSecret);
+    },
+    async load() {
+      const [deviceId, deviceSecret] = await Promise.all([
+        kv.getItem(DEVICE_ID_KEY),
+        kv.getItem(DEVICE_SECRET_KEY),
+      ]);
+      return deviceId && deviceSecret ? { deviceId, deviceSecret } : null;
+    },
+    async clear() {
+      // The secret first: without it the guard no longer treats the device as in student mode.
+      await kv.removeItem(DEVICE_SECRET_KEY);
+      await kv.removeItem(DEVICE_ID_KEY);
     },
   };
 }

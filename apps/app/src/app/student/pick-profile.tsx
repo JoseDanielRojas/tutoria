@@ -1,6 +1,26 @@
-import { PlaceholderScreen } from '@/components/ui/PlaceholderScreen';
+import { useRouter } from 'expo-router';
+import { useCallback } from 'react';
 
-// Route-guard target for a device in student mode (M01-R11); the screen is M01 task 10.
+import { useGuard } from '@/features/guard/RouteGuard';
+import { chooseStudent } from '@/features/student-mode/chosen-student';
+import { StudentPicker } from '@/features/student-mode/StudentPicker';
+
+// Route-guard target for a device in student mode (M01-R11).
 export default function PickProfile() {
-  return <PlaceholderScreen titleKey="studentMode.pickProfile" />;
+  const router = useRouter();
+  const { refresh } = useGuard();
+  const unlinked = useCallback(() => {
+    router.replace('/student/unlinked');
+    refresh();
+  }, [router, refresh]);
+  return (
+    <StudentPicker
+      onChoose={(student) => {
+        chooseStudent(student);
+        router.push('/student/pin');
+      }}
+      onDeviceRevoked={unlinked}
+      onGuardianMode={() => router.push('/student/exit')}
+    />
+  );
 }
