@@ -34,6 +34,7 @@ The scope document is strong: clear MVP, concrete acceptance criteria, privacy t
 - Minimum age to use the app without an adult present (drives the PIN/device design).
 - Who receives reminders by default: proposal is student for "daily session", guardian for "exam upcoming" and "new notice".
 - Text and resources for the safety protocol (PANI lines) reviewed by a professional.
+  - Interim (product owner, 2026-12-03): `abuse` alerts go to platform admins only, never to the guardian (BE-SAF-02). The professional must confirm or replace this, say who handles those cases and when to report to PANI, and decide whether guardians may read the conversation of an `abuse` case (BE-SAF-05).
 - Monthly AI budget per family for the pilot (sets `families.ai_monthly_budget_usd`).
 - Pilot grades and subjects (to load reference curriculum and write evals).
 - Retention after account closure (90 days proposed in scope; schema has `families.closed_at`).

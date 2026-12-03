@@ -615,6 +615,52 @@ describe.skipIf(!TEST_DATABASE_URL)('§6 tutoring sessions', () => {
     expect(h.logs.join('')).not.toContain('triste');
   });
 
+  it('BE-SAF-02 interim: an abuse message gets the protocol and an admin-only alert, no guardian notice', async () => {
+    const s = await learner(['Fracciones equivalentes']);
+    const sessionId = (await openSession(s.token, s.studentId, s.topicId)).state?.session.id ?? '';
+    ai.push('tutor', tutorReply('Hola.'));
+    await turn(s.token, sessionId, { kind: 'start' });
+    ai.push('safety', structured({ findings: [{ category: 'abuse', severity: 'high' }] }));
+    ai.push(
+      'tutor',
+      tutorReply('Gracias por contarme.', [
+        {
+          name: 'notify_guardian',
+          input: { reason: 'wellbeing', message: 'Su hija mencionó algo en casa.' },
+        },
+      ]),
+    );
+    const t = await turn(s.token, sessionId, {
+      kind: 'text',
+      text: 'en mi casa me pegan',
+      via: 'keyboard',
+    });
+    expect(of(t.events, 'safety.notice')).toEqual([
+      { event: 'safety.notice', data: { kind: 'wellbeing' } },
+    ]);
+    expect(textOf(t.events)).toContain('1147'); // the child still gets the protocol text
+    const alert = await h.db
+      .selectFrom('safety_alerts')
+      .select(['category', 'severity', 'status', 'notified_at'])
+      .where('student_id', '=', s.studentId)
+      .executeTakeFirstOrThrow();
+    expect(alert).toEqual({
+      category: 'abuse',
+      severity: 'high',
+      status: 'open',
+      notified_at: null,
+    });
+    const notices = await h.db
+      .selectFrom('notifications')
+      .select('type')
+      .where('family_id', '=', fam.familyId)
+      .where('type', 'in', ['safety', 'tutor_note'])
+      .where(sql<boolean>`data->>'sessionId' = ${sessionId}`)
+      .execute();
+    expect(notices).toEqual([]); // no guardian push, not even the model's free-text note
+    expect(h.logs.join('')).not.toContain('pegan');
+  });
+
   it('BE-X-05 turns and sessions need minor_profile and ai_processing consents', async () => {
     const s = await learner(['Fracciones impropias']);
     const sessionId = (await openSession(s.token, s.studentId, s.topicId)).state?.session.id ?? '';
