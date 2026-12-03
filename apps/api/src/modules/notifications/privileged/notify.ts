@@ -12,7 +12,7 @@ import {
   subjectNameOfObjective,
   type NotificationDraft,
 } from '../effects.ts';
-import { guardianVisible } from '../../safety/privileged/alerts.ts';
+import { guardianVisible } from '../../../lib/safety-policy.ts';
 
 type Draft = Omit<NotificationDraft, 'recipient'>;
 
