@@ -1,4 +1,4 @@
-import { resolveRoute, type GuardState } from './resolve-route';
+import { blockingErrorRoute, resolveRoute, type GuardState } from './resolve-route';
 
 const guardian = (hasFamily: boolean, studentCount: number): GuardState => ({
   status: 'guardian',
@@ -90,5 +90,53 @@ describe('M01-R03 root route guard decisions', () => {
     ).toBeNull();
     expect(resolveRoute(guardian(true, 1), '/student', { devStudentPreview: true })).toBeNull();
     expect(resolveRoute({ status: 'signedOut' }, '/student')).toBe('/welcome');
+  });
+});
+
+describe('M01-R14 M01-R16 blocking API errors', () => {
+  const student: GuardState = { status: 'studentDevice' };
+  const aiConsent = {
+    code: 'CONSENT_REQUIRED',
+    consent: 'ai_processing',
+    studentId: 's1',
+  } as const;
+
+  it('M01-R14 DEVICE_REVOKED shows the unlinked state, whoever is signed in', () => {
+    for (const state of [student, guardian(true, 2), { status: 'signedOut' } as const]) {
+      expect(blockingErrorRoute({ code: 'DEVICE_REVOKED' }, state)).toBe('/student/unlinked');
+    }
+  });
+
+  it('M01-AC10 CONSENT_REQUIRED shows the student the friendly blocked state', () => {
+    expect(blockingErrorRoute(aiConsent, student)).toBe('/student/blocked');
+    expect(resolveRoute(student, '/student/blocked')).toBeNull();
+  });
+
+  it('M01-AC10 CONSENT_REQUIRED takes the guardian to that consent', () => {
+    expect(blockingErrorRoute(aiConsent, guardian(true, 1))).toEqual({
+      pathname: '/guardian/settings/consents',
+      params: { consent: 'ai_processing', studentId: 's1' },
+    });
+    expect(
+      blockingErrorRoute(
+        { code: 'CONSENT_REQUIRED', consent: 'terms', studentId: null },
+        guardian(true, 1),
+      ),
+    ).toEqual({ pathname: '/guardian/settings/consents', params: { consent: 'terms' } });
+  });
+
+  it('M01-R16 the blocked state is for students only', () => {
+    expect(resolveRoute(guardian(true, 1), '/student/blocked')).toBe('/guardian');
+    expect(resolveRoute({ status: 'signedOut' }, '/student/blocked')).toBe('/welcome');
+  });
+
+  it('M01-R16 CONSENT_REQUIRED without a known mode stays put', () => {
+    for (const state of [
+      { status: 'loading' },
+      { status: 'error' },
+      { status: 'signedOut' },
+    ] as const) {
+      expect(blockingErrorRoute(aiConsent, state)).toBeNull();
+    }
   });
 });

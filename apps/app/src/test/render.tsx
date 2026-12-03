@@ -33,6 +33,7 @@ export function fakeAuthApi(overrides: Partial<AuthApi> = {}): jest.Mocked<AuthA
     signInWithProvider: jest.fn(ok),
     completeRedirect: jest.fn(ok),
     hasSession: jest.fn(async () => false),
+    signOut: jest.fn(async () => undefined),
     onSessionChange: jest.fn(() => () => undefined),
     ...overrides,
   } as jest.Mocked<AuthApi>;

@@ -1,5 +1,7 @@
 import type { Href } from 'expo-router';
 
+import type { BlockingError } from './blocking-errors';
+
 /**
  * What the root guard knows about this device and user (M01-R03). Built from the stored device
  * secret, the guardian session and `GET /v1/me`.
@@ -38,6 +40,10 @@ const FAMILY_STEPS = ['/onboarding/family', '/onboarding/consents'];
 const DONE = '/onboarding/done';
 /** Shown after `DEVICE_REVOKED` cleared the device secret (M01-R14), whatever the session. */
 const UNLINKED = '/student/unlinked';
+/** A student whose request needs a consent the guardian has not given (M01-R16). */
+const BLOCKED = '/student/blocked';
+/** Where the guardian reviews consents (Ajustes, M01-R15). */
+const CONSENTS = '/guardian/settings/consents';
 /** The exit flow's full sign-in (M01-R13): a magic link or a web OAuth redirect lands on it. */
 const CALLBACK = '/callback';
 /** The exit flow's sign-in; also reached from guardian mode on `RECENT_AUTH_REQUIRED`. */
@@ -99,5 +105,29 @@ export function resolveRoute(
       if (options.devStudentPreview && under(pathname, '/student')) return null;
       return GUARDIAN_HOME;
     }
+  }
+}
+
+/**
+ * Where a blocking API error takes the app (M01-R14, M01-R16), or `null` to stay:
+ * - `DEVICE_REVOKED` → the unlinked state, whoever is signed in;
+ * - `CONSENT_REQUIRED` → a device in student mode shows the friendly blocked state; the guardian
+ *   goes to the missing consent (the consent and, when it is per student, the student id).
+ */
+export function blockingErrorRoute(error: BlockingError, state: GuardState): Href | null {
+  if (error.code === 'DEVICE_REVOKED') return UNLINKED;
+  switch (state.status) {
+    case 'studentDevice':
+      return BLOCKED;
+    case 'guardian':
+      return {
+        pathname: CONSENTS,
+        params: {
+          consent: error.consent,
+          ...(error.studentId ? { studentId: error.studentId } : {}),
+        },
+      };
+    default:
+      return null;
   }
 }
