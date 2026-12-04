@@ -45,6 +45,24 @@ tutoria/
 
 Dependency rule: `apps/*` → `packages/*`; `packages/engine` and `packages/contracts` depend on nothing internal; `packages/ai` → `contracts`, `engine`; `packages/db` → nothing internal. The app (`apps/app`) imports only `contracts` and `i18n`.
 
+## Local setup
+
+Requirements: Node 22 (`.nvmrc`), pnpm 10 (`corepack enable`), Docker (for the local Supabase stack, Postgres 17).
+
+```
+pnpm i                      install
+pnpm db:start               supabase start: Postgres 17, Auth, Storage (applies supabase/migrations)
+cp apps/api/.env.example apps/api/.env
+pnpm dev                    api (http://localhost:3000/healthz) + worker
+pnpm lint | typecheck | test
+pnpm db:reset               re-apply migrations + seed
+pnpm db:test                RLS isolation test (supabase/tests/rls_isolation.sql)
+pnpm db:types               regenerate packages/db/src/generated/types.ts after a migration
+TEST_DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres pnpm test:integration
+```
+
+`pnpm db:test` and `pnpm db:types` use `DATABASE_URL`, defaulting to the local stack (`127.0.0.1:54322`). CI (`.github/workflows/ci.yml`) runs lint, typecheck, test and, on a Supabase Postgres 17 stack, the migrations, the RLS test and the `packages/db` integration tests.
+
 ## Who owns what
 
 | Developer A (frontend) | Developer B (backend + AI) | Both |

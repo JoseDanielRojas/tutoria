@@ -1,0 +1,29 @@
+{
+  "name": "@tutoria/engine",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Pure TS tutor engine: pillar state machine, mastery, planner, FSRS. No I/O.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --coverage"
+  },
+  "devDependencies": {
+    "@tutoria/config": "workspace:*",
+    "@types/node": "^22.20.7",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10.16.0",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "date-fns": "^4.4.0",
+    "date-fns-tz": "^3.2.0",
+    "mathjs": "^15.3.0",
+    "ts-fsrs": "^5.4.2"
+  }
+}

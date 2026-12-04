@@ -1,0 +1,16 @@
+prompt: grade
+id: grade-respuesta-abierta-parcial
+description: An open answer with one of two required causes gets partial credit.
+input:
+  level: secondary
+  question:
+    type: open_answer
+    stem: Explicá dos causas de la independencia de Centroamérica en 1821.
+  answerKey:
+    modelAnswer: Las ideas de la Ilustración y la independencia de México (Plan de Iguala).
+  rubric: 1 punto por cada causa correcta (máximo 2). Correcta con 2 causas.
+  answer: Porque llegaron las ideas de la Ilustración que hablaban de libertad.
+expect:
+  correct: false
+  minScore: 0.3
+  maxScore: 0.7

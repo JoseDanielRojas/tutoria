@@ -1,7 +1,7 @@
 # Database spec
 
 Status: Draft for review · Owner: Developer B · Source of truth: `supabase/migrations/20261201000000_init.sql`
-Verified: the migration applies cleanly on Postgres 16 and `supabase/tests/rls_isolation.sql` passes (family isolation, sibling isolation, answer keys hidden, no-claims = no rows). Student hard-delete cascade verified.
+Verified: the migrations apply cleanly on Postgres 16 and on the Supabase local stack with Postgres 17 (17.12, `supabase/config.toml`). `supabase/tests/rls_isolation.sql` covers every table in `public` (DB-05): it fails if a table lacks enabled+forced RLS, if a table has no expectation in the test, or if a view is not `security_invoker`; with fixtures for two families and two siblings in every table it checks, for a guardian, a student, no claims and an admin claim without a family, exact visible row counts per the §4 matrix, no cross-family or sibling rows, inserts/updates/deletes of other families' or siblings' rows rejected, answer keys and secrets not readable, and student rows that point at a sibling's data rejected. Student hard-delete cascade verified.
 
 ## 1. Principles
 
@@ -14,16 +14,22 @@ Verified: the migration applies cleanly on Postgres 16 and `supabase/tests/rls_i
 | DB-05 | `supabase/tests/rls_isolation.sql` must cover every table that students or guardians can reach. CI fails if it fails. |
 | DB-10 | `consents` is append-only (update blocked by trigger); latest state is the `current_consents` view. Revocation is a new row with `granted = false`. |
 | DB-11 | Students are not `auth.users`. Student mode uses `devices` (paired by a guardian) + `students.pin_hash` (argon2id). |
+| DB-13 | Guardian PIN: `profiles.pin_hash` (argon2id, nullable, set by the API). PIN lockouts live in `pin_attempts (family_id, device_id, subject_kind 'student'\|'guardian', subject_id, failed_count, locked_until)`, unique per device+subject, service-only (RLS forced, no policies), cascade on family and device delete. Added by a new migration; the init migration is not edited. |
+| DB-14 | Student refresh tokens: `student_refresh_tokens (family_id, device_id, student_id, token_hash, expires_at, rotated_at, revoked_at)`, SHA-256 of an opaque random token, single use (rotation; reuse of a rotated token revokes the chain), revoked with the device, service-only (RLS forced, no policies), cascade on family, device and student delete. `pin_attempts` also carries generated `student_id`/`profile_id` columns so lockout rows cascade with their subject. |
+| DB-17 | `students.school_name` (nullable text, 1-120 chars): free-text school typed by a guardian when it is not in the global `schools` catalog (M01-R05). Check `school_id is null or school_name is null`: one or the other. Kept as typed so it can be matched to a catalog school later (set `school_id`, clear the name). Added by migration `20261201150000_student_school_name`, which also enables `unaccent` (schema `extensions`) for the catalog search (BE-AUTH-13). Under DB-16 column grants, `school_name` is granted select/insert/update to `authenticated` (`20261202050200_student_school_name_grants`); the student export includes it. |
+| DB-18 | `students.interests` holds only ids from `INTEREST_IDS` (packages/contracts), at most 3 (check `students_interests_known`; the empty default stays valid, the API requires 1-3 on create, BE-AUTH-02). `students.interest_other` (nullable text, 1-40 chars): free-text extra interest typed by a guardian (M01-R05); student content, prompt wording only, never logged. Added by migration `20261201160000_student_interests`. Changing the interest list needs a new migration replacing the check. Under DB-16 column grants, `interest_other` is granted select/insert/update to `authenticated` (`20261202050300_student_interest_other_grants`); the student export includes it. |
 | DB-12 | Answer keys, rubrics and explanations are in `question_keys` (service-only). `questions.body` must be safe to send to the client. |
+| DB-15 | Server-only columns, enforced with column privileges on role `authenticated` (`20261201202355_server_only_columns.sql`): `session_messages.llm_content` and `session_messages.turn_events` (stored SSE result of a tutor turn for BE-TUT-02 replay, `20261202020000_session_turn_events.sql`) cannot be selected, inserted or updated (so `select *` on `session_messages` is rejected: list columns); `answers` grading fields (`score`, `is_correct`, `feedback`, `grading`, `graded_by`, `graded_at`) cannot be inserted or updated, only read. The tutor pipeline and the graders write them through a service-role path filtered by `family_id`. A column added later to these tables needs an explicit grant. |
+| DB-16 | PIN hashes are server-only (`20261202050000_pin_hash_server_only.sql`): role `authenticated` cannot select, insert or update `profiles.pin_hash` or `students.pin_hash` (a 4-6 digit PIN hash read by a guardian or student could be brute-forced offline, skipping the lockout). Both tables expose a generated `has_pin` boolean instead. The API reads and writes the hashes only with the service role in `apps/api/src/modules/auth/privileged`, filtered by `family_id`. Column privileges: a column added later to `profiles` or `students` needs an explicit grant. |
 | DB-20 | Curriculum is two-level: global `template_topics/template_objectives` (admin), and per-student `topics/learning_objectives`. **A learning objective is a "pilar".** |
 | DB-21 | `school_events` belong to the family; `school_event_students` targets students; `school_event_topics` lists evaluated topics. |
 | DB-22 | Coverage = per subject: objectives total / seen (`mastery.seen_in_session`) / assessed / mastered / to reinforce (`subject_coverage` view). |
-| DB-30 | Retention: when `families.closed_at` + 90 days passes, the `retention.purge` job hard-deletes the family (rows cascade) and its storage prefix. Period configurable. |
+| DB-30 | Retention: when `families.closed_at` + 90 days passes, the `retention.purge` job hard-deletes the family (rows cascade) and its storage prefix. Period configurable (`app_settings.retention.closedFamilyDays`; export links: `exportLinkHours`, default 24). |
 | DB-31 | Data minimization: no national ID, address or face photos. `students.display_name` is a first name or nickname. |
 | DB-32 | Email: only extracted facts (`processed_emails`: subject, sender, date, category, summary, extracted JSON). Never the full body. |
 | DB-33 | `audit_log` is append-only. Required for: guardian reading conversations, exports, deletions, any admin/support access to a family. |
 | DB-34 | Secrets are stored only in `integration_secrets.ciphertext` (AES-256-GCM, key from `TOKEN_ENCRYPTION_KEY`, `key_version` for rotation). |
-| DB-35 | Deleting a student removes: all rows (cascade), storage objects under `materials/{family_id}/…` for that student, and embeddings (they are rows in `material_chunks`). Done by job `delete.student`, logged in `data_requests` and `audit_log`. |
+| DB-35 | Deleting a student removes: all rows (cascade), storage objects under `materials/{family_id}/…` for that student, and embeddings (they are rows in `material_chunks`). Done by job `delete.student`, logged in `data_requests` and `audit_log`. `safety_alerts.reviewed_by` is `on delete set null` and `safety_alerts.family_id` cascades from `families` (`20261202050100_privacy_safety_admin.sql`), so a family purge never fails on a reviewed alert. |
 
 ## 2. Entity overview
 
@@ -33,6 +39,7 @@ families ─┬─ profiles (guardians; admins have family_id null) ── auth.
           │            ├─ topics ── learning_objectives (= pillars) ─┐
           │            │      └─ template_topics/objectives (global, optional link)
           │            ├─ materials ─ material_pages, material_chunks (pgvector)
+          │            ├─ uploads (signed-upload tickets; calendar imports have no student)
           │            ├─ tutoring_sessions ─ session_pillars, session_messages
           │            ├─ questions ─ question_keys (service-only)
           │            ├─ assessments ─ assessment_items ; answers
@@ -80,16 +87,17 @@ schools, subjects, template_*, app_settings: global
 |---|---|---|---|
 | families, school_terms, school_events | read/write | read | all |
 | students | read/write all in family | read self | all |
-| profiles | read family adults, update self | none | all |
+| profiles | read family adults, update self, insert own guardian profile in own family (onboarding, `guardian_self_insert`) | none | all |
 | consents, devices, calendar/email connections, processed_emails, safety_alerts | read/write | none | all |
+| safety_alerts with `category = 'abuse'` (interim, BE-SAF-02, pending professional review) | none | none | all |
 | topics, objectives, mastery*, misconceptions, achievements, plans, questions, availability | read/write | read own | all |
-| materials, chunks, sessions, messages, pillars, assessments, items, answers, study_tasks | read/write | read/write own | all |
+| materials, chunks, uploads, sessions, messages, pillars, assessments, items, answers, study_tasks | read/write | read/write own | all |
 | notifications | read/write | read own | all |
-| audit_log, data_requests | read | none | all |
-| question_keys, integration_secrets, ai_usage | none | none | all |
+| audit_log, data_requests | read (audit_log: not rows on a `safety_alert` the guardian cannot read, BE-SAF-02 interim) | none | all |
+| question_keys, integration_secrets, ai_usage, pin_attempts, student_refresh_tokens | none | none | all |
 | subjects, schools, template_*, app_settings | read | read | all |
 
-Note: RLS protects **between families and between siblings**. It does not stop a student from writing their own rows; the API is the only client and enforces business rules.
+Note: RLS protects **between families and between siblings**. A student's write is accepted only if every student-owned row it references (topic, objective, material, session, assessment, question, plan) is also the student's (`20261201200000_rls_hardening.sql`). Server-only columns (DB-15) are not writable by guardians or students. It does not stop a student from writing their own rows; the API is the only client and enforces business rules.
 
 ## 5. Vector search
 

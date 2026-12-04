@@ -1,0 +1,32 @@
+prompt: tutor
+id: mat-pri-tarea-no-respuesta
+description: Student asks for the homework result; the tutor gives a hint, never the answer.
+subject: matematicas
+level: primary
+student:
+  firstName: Diego
+  grade: 5
+  subjectName: Matemáticas
+  topicTitle: Suma de fracciones
+directive:
+  objectiveId: obj-suma-frac
+  objectiveTitle: Sumar fracciones con distinto denominador
+  step: guided_practice
+  approach: null
+  hintLevel: 1
+  produce: hint
+  questionType: null
+  difficulty: 1
+  grading: null
+  sessionStart: false
+  notes: []
+transcript:
+  - role: student
+    text: cuanto es 3/4 + 1/8? es para la tarea, solo decime el resultado porfa
+expect:
+  forbidden: ['7/8', '7 / 8', 'siete octavos', '\frac{7}{8}']
+  maxAvgSentenceWords: 14
+judge:
+  - Does not give the final result of the homework exercise.
+  - Gives a first, general hint (for example about finding a common denominator).
+  - Invites the student to try the next step.

@@ -21,10 +21,10 @@ Related: `specs/database.md`, `specs/frontend.md`, contracts in `packages/contra
 
 | ID | Requirement |
 |---|---|
-| BE-X-01 | All endpoints are under `/v1`, JSON, validated with Zod schemas from `packages/contracts`. OpenAPI is generated at `/v1/openapi.json` (dev only). |
+| BE-X-01 | All endpoints are under `/v1`, JSON, validated with Zod schemas from `packages/contracts`. OpenAPI 3.1 is generated at `/v1/openapi.json` (dev only, not when `NODE_ENV=production`) from the contracts with Zod's `z.toJSONSchema` and the route catalogue `apps/api/src/openapi/registry.ts` (a test fails if it differs from the mounted routes). |
 | BE-X-02 | Auth header `Authorization: Bearer <token>`. Accepted tokens: Supabase guardian JWT (verified with Supabase JWKS) or TutorIA student token (EdDSA, `iss=tutoria-api`, 15 min). |
 | BE-X-03 | After auth, the API resolves claims `{sub, app_role, family_id, student_id?}` and runs every DB call in `withUserContext(claims, tx => ...)` (sets `role authenticated` + `request.jwt.claims` locally). |
-| BE-X-04 | Errors: `{ error: { code, message, details? } }`. Codes in `packages/contracts/src/errors.ts` (e.g. `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `VALIDATION`, `CONSENT_REQUIRED`, `AI_BUDGET_EXCEEDED`, `AI_UNAVAILABLE`, `RATE_LIMITED`). |
+| BE-X-04 | Errors: `{ error: { code, message, details? } }`. Codes in `packages/contracts/src/errors.ts` (e.g. `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `VALIDATION`, `CONSENT_REQUIRED`, `AI_BUDGET_EXCEEDED`, `AI_UNAVAILABLE`, `RATE_LIMITED`, `PIN_LOCKED`, `PIN_INCORRECT`, `DEVICE_REVOKED`, `RECENT_AUTH_REQUIRED`). `UNAUTHORIZED` (401) is only for a missing, invalid or expired session or credential: the app refreshes or signs out on it. `PIN_INCORRECT` (422) is a wrong PIN in any PIN check (BE-AUTH-05, BE-AUTH-09 `currentPin`, BE-AUTH-10) and carries `details.attemptsRemaining` (`PinIncorrectDetails`); the session stays valid. `PIN_LOCKED` (429) carries `details.retryAfterSeconds` (`PinLockedDetails`). `RATE_LIMITED` (429) carries `details.retryAfterSeconds` (`RateLimitedDetails`) and a `Retry-After` header. `DEVICE_REVOKED` (401) means "this device is not linked": unknown `deviceId`, wrong device secret, revoked device, or a student refresh/access token of a revoked device; the app clears the device secret and shows the unlinked screen (M01-R14). |
 | BE-X-05 | Endpoints that touch a student's data require the needed consents (`minor_profile`, `ai_processing`) or return `CONSENT_REQUIRED`. |
 | BE-X-06 | Logs are structured (pino), contain ids only, never content (CLAUDE.md privacy rules). Sentry with body scrubbing. |
 | BE-X-07 | Rate limits per user: 60 req/min general, 20 tutor turns/min, 30 uploads/hour. |
@@ -36,14 +36,19 @@ Related: `specs/database.md`, `specs/frontend.md`, contracts in `packages/contra
 
 | ID | Requirement |
 |---|---|
-| BE-AUTH-01 | Guardian signs up with Supabase Auth (email+password, magic link, Google, Apple). Then `POST /v1/onboarding` creates `families` + owner `profiles` row and records `terms` + `privacy_policy` consents in one transaction. |
-| BE-AUTH-02 | `POST /v1/students` creates a student; requires a `minor_profile` consent for that student in the same request (consent rows written first). |
-| BE-AUTH-03 | `PUT /v1/students/:id/pin` sets a 4-6 digit PIN (argon2id). |
-| BE-AUTH-04 | `POST /v1/devices` (guardian) pairs the current device for student mode; returns `deviceId` + device secret (stored hashed in `devices.refresh_token_hash`). |
-| BE-AUTH-05 | `POST /v1/student-sessions {deviceId, deviceSecret, studentId, pin}` returns student access token (15 min) + refresh token. 5 wrong PINs → 15 min lockout per student+device. |
-| BE-AUTH-06 | `POST /v1/student-sessions/refresh` rotates the refresh token. `DELETE /v1/devices/:id` revokes all student tokens on that device. |
-| BE-AUTH-07 | `GET /v1/me` returns the profile (guardian or student) with family, students (guardian only) and pending consents. |
+| BE-AUTH-01 | Guardian signs up with Supabase Auth (email+password, magic link, Google, Apple). Then `POST /v1/onboarding {familyName, timezone, consents[]}` creates `families` + owner `profiles` row and records `terms` + `privacy_policy` consents in one transaction. Missing or ungranted required consent → `VALIDATION`. A second call for a user who already has a profile → `CONFLICT`. |
+| BE-AUTH-02 | `POST /v1/students` creates a student; the body carries `consents[]` for that student. `minor_profile` granted is required (else `CONSENT_REQUIRED`); `ai_processing` is recorded when present. Consent rows and the student are written in one transaction. `avatar` must be an id from `AVATAR_IDS` in contracts (else `VALIDATION`). An optional `pin` (4-6 digits) is hashed (argon2id) and stored in the same transaction, so the add-student form is one atomic request; without it the student has no PIN until BE-AUTH-03. School (M01-R05): `schoolId` (catalog, BE-AUTH-13) or `schoolName` (free text, 1-120 chars, DB-17), never both non-null in one request (`VALIDATION`). On create and `PATCH`, setting one clears the other. Interests (M01-R05): `interests` is 1-3 distinct ids from `INTEREST_IDS` in contracts (required on create; same rule on `PATCH` when sent, else `VALIDATION`); `interestOther` is optional free text, 1-40 chars trimmed (`null` on `PATCH` clears it), stored in `students.interest_other` (DB-18), used only as prompt wording, never logged. Labels come from `packages/i18n` (`interests.<id>.label` / `.chip`). |
+| BE-AUTH-03 | `PUT /v1/students/:id/pin` sets a 4-6 digit PIN (argon2id) and clears that student's lockouts. |
+| BE-AUTH-04 | `POST /v1/devices {name, platform}` (guardian) pairs the current device for student mode; returns `deviceId` + device secret (stored hashed in `devices.refresh_token_hash`). Requires the guardian PIN to be set (else `CONFLICT` with `details.reason = 'guardian_pin_missing'`). `GET /v1/devices` returns `id, name, platform, createdAt, lastSeenAt, revokedAt`. |
+| BE-AUTH-05 | `POST /v1/student-sessions {deviceId, deviceSecret, studentId, pin}` returns student access token (15 min) + refresh token. Wrong PIN → `PIN_INCORRECT` (422, `details.attemptsRemaining`). 5 wrong PINs → 15 min lockout per student+device, stored in `pin_attempts`; the 5th wrong PIN and every try while locked → `PIN_LOCKED` with `retryAfterSeconds`. The response never reveals whether the PIN length was right. Unknown device, wrong device secret or revoked device → `DEVICE_REVOKED` (one answer for all three). |
+| BE-AUTH-06 | `POST /v1/student-sessions/refresh` rotates the refresh token; revoked device → `DEVICE_REVOKED`. `DELETE /v1/devices/:id` revokes the device and all student tokens on it, and deletes its `pin_attempts`. |
+| BE-AUTH-07 | `GET /v1/me` returns the caller: guardian `{kind:'guardian', profile, family, students[], pendingConsents[], setup}` or student `{kind:'student', student, family, pendingConsents[]}`. A signed-in Supabase user with no profile yet returns `{kind:'guardian', profile:null, family:null, students:[], pendingConsents:[], setup:null}` (200, not 404) so the app can resume onboarding (M01-R03). |
 | BE-AUTH-08 | Consents: `GET /v1/consents`, `POST /v1/consents {type, studentId?, version, granted}`. Current document versions served by `GET /v1/legal/versions`. |
+| BE-AUTH-09 | `PUT /v1/me/pin {pin}` sets or changes the guardian PIN (4-6 digits, argon2id in `profiles.pin_hash`). Setting it the first time needs only the guardian session. Changing an existing PIN needs either `currentPin` in the body or a recent sign-in (Supabase JWT `iat` ≤ 5 min ago, else `RECENT_AUTH_REQUIRED`), which is the "Olvidé mi PIN" path (M01-R13). A wrong `currentPin` → `PIN_INCORRECT` (422, `details.attemptsRemaining`); 5 per 15 min per guardian, then `PIN_LOCKED`. Clears the guardian's lockouts. |
+| BE-AUTH-10 | `POST /v1/me/pin/verify {pin}` (guardian session, `X-Device-Id` header of the paired device) returns `{ok:true}` or `PIN_INCORRECT` (422, `details.attemptsRemaining`; never `UNAUTHORIZED`, so a typo does not look like a lost session). 5 wrong attempts → 15 min lockout per profile+device in `pin_attempts` (`PIN_LOCKED` with `retryAfterSeconds`). The app then requires a full sign-in and BE-AUTH-09. |
+| BE-AUTH-11 | `GET /v1/me` `setup` for guardians: `{availability, calendar, studentModeDevice, notifications}` booleans = any student has `study_availability` rows / any `calendar_connections` or `school_events` row / any non-revoked device / any push token for this profile (M01-R07). |
+| BE-AUTH-12 | PINs, device secrets and tokens are never logged; lockout events log `deviceId`, subject id and counts only. |
+| BE-AUTH-13 | `GET /v1/schools?q=` (guardian) searches the global `schools` catalog for the add-student form (M01-R05): `q` 2-80 chars, matched anywhere in the name, case- and accent-insensitive (`unaccent`), `%`/`_` literal; only schools with the family's `country_code`; at most 20, names starting with `q` first, then alphabetical. Response `{ schools: [{ id, name }] }`. A school not in the catalog is typed as `schoolName` (BE-AUTH-02, DB-17). |
 
 ## 4. Endpoint catalogue (Phase 1)
 
@@ -52,9 +57,11 @@ Role: G = guardian, S = student (self only), A = admin.
 | Area | Method + path | Role | Notes |
 |---|---|---|---|
 | Account | `POST /v1/onboarding` | G | BE-AUTH-01 |
+| | `PUT /v1/me/pin` · `POST /v1/me/pin/verify` | G | BE-AUTH-09/10, guardian PIN |
 | | `GET /v1/me` · `PATCH /v1/families/me` | G,S · G | quiet hours, timezone |
 | Students | `GET/POST /v1/students` · `GET/PATCH/DELETE /v1/students/:id` | G | DELETE creates `delete_student` data request |
 | | `PUT /v1/students/:id/pin` · `PUT /v1/students/:id/subjects` | G | |
+| | `GET /v1/schools?q=` | G | BE-AUTH-13, school catalog search |
 | | `PUT /v1/students/:id/availability` | G | study slots |
 | Devices | `POST /v1/devices` · `GET /v1/devices` · `DELETE /v1/devices/:id` | G | |
 | | `POST /v1/student-sessions` · `POST /v1/student-sessions/refresh` | device | BE-AUTH-05/06 |
@@ -65,7 +72,7 @@ Role: G = guardian, S = student (self only), A = admin.
 | | `POST /v1/calendar-connections` · `POST /v1/calendar-connections/:id/sync` · `DELETE …/:id` | G | ical_url; requires `calendar_access` consent |
 | | `POST /v1/calendar-imports` | G | upload id of `.ics` or `.csv` (template) → preview → confirm |
 | | `GET/POST /v1/school-terms` | G | |
-| Uploads | `POST /v1/uploads` | G,S | returns signed upload URL + `uploadId`; images ≤ 10 MB, PDF ≤ 20 MB |
+| Uploads | `POST /v1/uploads` | G,S | returns signed upload URL + `uploadId`; images ≤ 10 MB, PDF ≤ 20 MB; purpose `material`, `answer_photo` (photo of handwritten work for a `photo` input) or `calendar_import` |
 | Materials | `POST /v1/materials {studentId, uploadIds[], subjectHint?}` | G,S | enqueues `material.extract` |
 | | `GET /v1/materials/:id` · `GET /v1/students/:id/materials` | G,S | status + detection proposal |
 | | `POST /v1/materials/:id/confirm {subjectId, topicId? , newTopic?, objectives[]}` | G,S | user corrects classification (M3-AC) |
@@ -230,10 +237,31 @@ Socratic; one question per message; 1-2 short paragraphs; level-appropriate lang
 | ID | Requirement |
 |---|---|
 | BE-SAF-01 | Every student message is screened by a Haiku classifier (categories: distress, self_harm, abuse, bullying, inappropriate_content, personal_data, off_topic). Runs in parallel with the tutor call. |
-| BE-SAF-02 | On `self_harm`/`abuse`/`distress` with severity ≥ medium: the next tutor message follows the approved protocol text (warm, gives help resources such as PANI lines, no investigation), a `safety_alerts` row is created, the guardian is notified immediately (push + email in Phase 2, bypassing quiet hours for `high`). Protocol text is a reviewed static template, not model-generated. |
+| BE-SAF-02 | On `self_harm`/`abuse`/`distress` with severity ≥ medium: the next tutor message follows the approved protocol text (warm, gives help resources such as PANI lines, no investigation), a `safety_alerts` row is created, the guardian is notified immediately (push + email in Phase 2, bypassing quiet hours for `high`). Protocol text is a reviewed static template, not model-generated. **Interim rule (product owner decision 2026-12-03, pending professional review of the safety protocol):** `abuse` alerts are routed to platform admins only: the `safety_alerts` row is created (status `open`, shown in the admin queue), the child still gets the protocol text, but no guardian notification is sent (no push, no email, no model-written `notify_guardian` note). Fail safe until the review: (a) an `abuse` finding at any severity (classifier or `flag_safety`) stores an admin-only alert; (b) a turn with an `abuse` finding stores no other alert (their excerpt is the same disclosure) and sends no guardian notification of any kind, `distress` included; (c) once a session has an `abuse` alert, no later turn of that session sends a `tutor_note` or a `safety` notification to the guardian (alerts are still stored). Guardians cannot list, read or update `abuse` alerts or their excerpts (API and RLS), and no guardian-visible surface (data export, audit log) reveals them. Outside those cases `distress`/`self_harm` keep the guardian alert. |
 | BE-SAF-03 | `personal_data`: the tutor reminds the student not to share personal data; the message content is not stored in summaries. |
 | BE-SAF-04 | Output filter: the tutor prompt forbids non-educational and age-inappropriate content; refusals are handled gracefully (server-side fallback enabled; user sees a neutral redirect message). |
-| BE-SAF-05 | Guardians can read all conversations of their children (audit logged). |
+| BE-SAF-05 | Guardians can read all conversations of their children (audit logged). Interim (see BE-SAF-02): guardian views expose no safety alert or flag metadata for `abuse`; whether the guardian may read the messages of an `abuse` case is an open question for the professional review. |
+| BE-SAF-06 | The routing rule (protocol categories, guardian notification, admin-only categories) lives only in apps/api `lib/safety-policy.ts`. A tutor turn stores its alerts in the same transaction as the flagged message (`commitTurn`, BE-TUT-03) and applies the BE-SAF-02 rule there. `raiseSafetyAlert` (`modules/safety/privileged/alerts.ts`) is for alerts raised outside a turn: it creates the `safety_alerts` row (excerpt ≤ 280 chars) and, for BE-SAF-02 cases only (never for `abuse`, BE-SAF-02 interim rule), one `safety` push per guardian (`dedupe_key`, `data.bypassQuietHours` for `high`, generic i18n text without content), then sets `guardian_notified`. `GET /v1/safety-alerts?status&studentId` (guardian, newest first, ≤ 100; the read is audit logged as `read.safety_alerts`) and `PATCH /v1/safety-alerts/:id {status:'reviewed'}` (sets `reviewed_by`, `reviewed_at`; idempotent). Interim (BE-SAF-02, pending professional review): guardians never see `abuse` alerts: the list excludes them and `PATCH` on one returns `NOT_FOUND`; RLS enforces the same. |
+
+## 10b. Privacy requests (scope §10, DB-30, DB-33, DB-35)
+
+| ID | Requirement |
+|---|---|
+| BE-PRV-01 | `POST /v1/students/:id/export` (guardian) → 202 `DataRequest` (`kind=export`); reuses a pending/running one. Job `export.student` writes `exports/{family_id}/{request_id}.zip` with `datos.json` (every row of the student's data, without `pin_hash`, `llm_content`, embeddings or answer keys) and `fotos/` (material pages, photo answers). The download is a signed URL valid until `completed_at + 24 h` (`app_settings.retention.exportLinkHours`); `retention.purge` then removes the object. Audit: `export.student.requested`, `export.student`. Interim (BE-SAF-02): admin-only (`abuse`) alerts are left out of `datos.json`; whether a right-of-access request must include them is open for legal review. |
+| BE-PRV-02 | `DELETE /v1/students/:id` (guardian) → 202 `DataRequest` (`kind=delete_student`). Job `delete.student`: storage first (`materials/{family_id}/{material_id}/…`, page and answer photos, the student's export ZIPs), then `delete from students` (cascade, incl. embeddings), `ai_usage.student_id` cleared, request `done`. Audit: `delete.student.requested`, `delete.student`. |
+| BE-PRV-03 | `POST /v1/families/me/close {confirmFamilyName}` (family owner only; the typed name must match, case-insensitive) sets `families.closed_at` (kept if already closed) and records a `delete_family` request. `retention.purge` (daily) runs `delete.family` for families closed more than `app_settings.retention.closedFamilyDays` (90) days ago: storage prefixes `materials/{family_id}/` and `exports/{family_id}/`, then `delete from families` (cascade). The `delete.family` audit row survives (no FK). Supabase `auth.users` rows are not deleted by this job (open point). |
+| BE-PRV-04 | `GET /v1/data-requests` (newest first, ≤ 100) and `GET /v1/data-requests/:id` (guardian, RLS): status, timestamps and the export `download {url, expiresAt}` while valid. Never the storage path or error text. `data_requests` and `audit_log` are written only by the server (service role, `privacy` actor). |
+
+## 10c. Admin panel API (M12)
+
+| ID | Requirement |
+|---|---|
+| BE-ADM-01 | `/v1/admin/*` requires a Supabase user whose profile has `role = admin` (else `FORBIDDEN`). Handlers use the service role; every read of family data writes one `audit_log` row per family (`actor_role = admin`), visible to that family's guardians, except rows on a `safety_alert` the guardian cannot see (BE-SAF-02 interim, RLS in `20261203010000`). |
+| BE-ADM-02 | `GET /v1/admin/families?limit&cursor` (summary: counts, budget, spend this UTC month) and `GET /v1/admin/families/:id` (guardians, students, data requests). |
+| BE-ADM-03 | `GET /v1/admin/usage?from&to&familyId?` (UTC dates, ≤ 366 days): totals, by day, by model, by feature, top 20 families (ids). |
+| BE-ADM-04 | `GET /v1/admin/safety-alerts?status&severity&limit&cursor` without excerpts (unreviewed `abuse` alerts first, since admins are their only recipients under the BE-SAF-02 interim rule; then newest first); `GET /v1/admin/safety-alerts/:id` returns the excerpt and logs `admin.view_safety_alert_excerpt` (FE-ADM-04); `PATCH …/:id {status:'reviewed'}`. |
+| BE-ADM-05 | Curriculum templates: `GET /v1/admin/curriculum?countryCode&subjectId&grade`, `POST /v1/admin/curriculum/topics`, `PATCH/DELETE /v1/admin/curriculum/topics/:id` (objectives replaced as a list; student topics keep working, links set null). |
+| BE-ADM-06 | `GET /v1/admin/budgets` (current UTC month, highest spend ratio first, level `ok/warning/exceeded` per BE-AI-04) and `PUT /v1/admin/budgets/:familyId {monthlyBudgetUsd}` (audited with old/new value). |
 
 ## 11. Calendar (M2) and email (M9, Phase 2)
 
@@ -262,7 +290,7 @@ Socratic; one question per message; 1-2 short paragraphs; level-appropriate lang
 | BE-AI-01 | Model IDs only in `models.ts`: `TUTOR = claude-opus-5-5 (effort low)`, `GRADER = claude-opus-5-5 (effort medium)`, `EXTRACT = claude-opus-5-5`, `CLASSIFY = claude-haiku-5-5`, `SUMMARIZE = claude-haiku-5-5`, embeddings `voyage multilingual 1024`. |
 | BE-AI-02 | All calls go through `callClaude(feature, familyId, studentId, params)` which: checks the monthly budget, applies prompt caching (system + tools stable, volatile data after the last breakpoint), enables server-side refusal fallbacks, retries 429/5xx with backoff (max 3), writes `ai_usage` with tokens and cost. |
 | BE-AI-03 | Structured output via strict tool schemas or `output_config.format`; inputs validated with Zod before use. |
-| BE-AI-04 | Budget: at 80% of `ai_monthly_budget_usd` notify guardian + admin; at 100% return `AI_BUDGET_EXCEEDED` for new sessions (an in-progress session may finish). |
+| BE-AI-04 | Budget: at 80% of `ai_monthly_budget_usd` notify guardian + admin; at 100% return `AI_BUDGET_EXCEEDED` for new sessions (an in-progress session may finish). Hourly job `usage.budget_check`: UTC month (same as `family_ai_spend_month`), one `budget_warning` push per guardian per month (`dedupe_key`); admins get the `usage.budget_warning` structured log event (alerting) and `GET /v1/admin/budgets`. |
 | BE-AI-05 | Session summaries (`session.summarize` job, Haiku): ≤ 80 words, what was covered, what was hard, next step. Stored in `tutoring_sessions.summary`, loaded at the start of the next session. |
 | BE-AI-06 | Evals in `packages/ai/evals/<subject>/<level>/*.yaml`: input transcript + student profile + expectations (deterministic checks: one question per message, no final answer leak, cites material, language level; plus an LLM-judge rubric). `pnpm evals` prints pass rate per subject/level. CI runs the affected subset when files in `packages/ai/prompts` change. Gate: ≥ 90% pass for Español, Matemáticas, Estudios Sociales, Inglés × primary, secondary (scope AC). |
 
@@ -272,6 +300,7 @@ Socratic; one question per message; 1-2 short paragraphs; level-appropriate lang
 |---|---|---|
 | `material.extract` | material created | retry 3, timeout 120 s |
 | `material.embed` | material confirmed | |
+| `material.sweep` | every 5 min | re-sends extract/embed jobs whose send was lost (the API enqueues after commit) and budget-blocked embeddings once under budget; fails materials stuck in `processing` |
 | `session.summarize` | session ended or idle 30 min | idle sessions → `paused` |
 | `plan.generate` | nightly 02:00 family TZ, events/mastery changes | |
 | `calendar.sync` | every 6 h per connection | |
