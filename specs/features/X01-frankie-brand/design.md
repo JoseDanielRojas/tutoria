@@ -18,7 +18,7 @@ The first brand values below come from the brand spec. **(derived)** marks value
 
 | Role | Value | Use |
 |---|---|---|
-| `ground` | `#08082C` | App background: the deep space blue of the brand art (2026-12-03) |
+| `ground` | `#05051D` | App background: the deep space blue of the brand art (2026-12-03) |
 | `surface-1` | `#16163E` (derived, same indigo hue) | Panels, nav, dock |
 | `surface-2` | `#1F1F4C` (derived, same indigo hue) | Lifted/focused tile, options, chips |
 | `surface-3` | `#343A5E` (derived) | Tracks, selected option, disabled fills |

@@ -41,7 +41,7 @@ Adopt the brand as the visual direction of the app. It is a **redesign of the id
 
 ### What stays in DESIGN.md
 
-- The navy ground with tonal surfaces. The values move to the deep space blue of the brand art, `#08082C`, with surfaces in the same indigo hue (`#16163E`, `#1F1F4C`) (2026-12-03; the brand spec v1.0 had `#101329`, `#20243D` and `#292E4B`).
+- The navy ground with tonal surfaces. The values move to the deep space blue of the brand art, `#05051D`, with surfaces in the same indigo hue (`#16163E`, `#1F1F4C`) (2026-12-03; the brand spec v1.0 had `#101329`, `#20243D` and `#292E4B`).
 - **Never-Dim-Text.** Out-of-focus things recede by surface and art opacity, never by text opacity.
 - **Lift-Not-Line.** The current item lifts 2-4 px, gets a ring (now mint) and moves up one surface step. Reduce Motion removes the lift and keeps the ring.
 - **Art-Only Subject Color.**

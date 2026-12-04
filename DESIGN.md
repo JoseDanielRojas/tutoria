@@ -7,7 +7,7 @@ colors:
   surface-2: "#1e2440"
   surface-3: "#283057"
   line: "#2c3354"
-  stage: "#040418"
+  stage: "#020210"
   text: "#f3f4f8"
   text-2: "#a9b0c8"
   text-3: "#7f88a6"
