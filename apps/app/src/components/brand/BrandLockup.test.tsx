@@ -2,7 +2,7 @@ import { screen } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 
 import { renderWithProviders } from '@/test/render';
-import { brandLockup } from '@/theme/tokens';
+import { brandLockup, colors } from '@/theme/tokens';
 
 import { BrandLockup } from './BrandLockup';
 
@@ -23,22 +23,20 @@ describe('X01-R01 BrandLockup', () => {
     expect(lockup).toHaveTextContent('FRANKIETUTORIA', { exact: true });
   });
 
-  it('X01-AC02 colors TUTORIA along the gradient and ends in mint on IA', async () => {
+  it('X01-AC02 sets FRANKIE in violet, TUTOR in white and IA in mint', async () => {
     await renderWithProviders(<BrandLockup />);
-    expect(colorOf('FRANKIE')).toBe(brandLockup.frankie);
-    const letters = screen.getAllByText(/^[TUORIA]$/, { includeHiddenElements: true });
-    const colors = letters.map((l) => StyleSheet.flatten(l.props.style)?.color);
-    expect(colors).toEqual([...brandLockup.tutoria]);
-    expect(colors.slice(-2)).toEqual([brandLockup.swoosh, brandLockup.swoosh]);
-    expect(colors[0]).not.toBe(brandLockup.swoosh);
+    expect(colorOf('FRANKIE')).toBe(colors.primary);
+    expect(colorOf('TUTOR')).toBe(colors.text);
+    expect(colorOf('IA')).toBe(colors.progress);
+    expect([brandLockup.frankie, brandLockup.tutor, brandLockup.ia]).toEqual([
+      colors.primary,
+      colors.text,
+      colors.progress,
+    ]);
   });
 
   it('X01-R01 the monochrome variant uses one color everywhere', async () => {
     await renderWithProviders(<BrandLockup variant="mono" monoColor="#ffffff" />);
-    expect(colorOf('FRANKIE')).toBe('#ffffff');
-    const letters = screen.getAllByText(/^[TUORIA]$/, { includeHiddenElements: true });
-    for (const l of letters) expect(StyleSheet.flatten(l.props.style)?.color).toBe('#ffffff');
-    const swoosh = screen.getByTestId('brand-lockup-swoosh', { includeHiddenElements: true });
-    expect(StyleSheet.flatten(swoosh.props.style)?.borderColor).toBe('#ffffff');
+    for (const part of ['FRANKIE', 'TUTOR', 'IA']) expect(colorOf(part)).toBe('#ffffff');
   });
 });

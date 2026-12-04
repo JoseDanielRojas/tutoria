@@ -31,7 +31,7 @@ describe('X01-R02 theme contrast', () => {
   });
 
   it('X01-R01 every lockup color reads on ground as large text (3:1)', () => {
-    for (const color of [brandLockup.frankie, ...brandLockup.tutoria, brandLockup.swoosh]) {
+    for (const color of [brandLockup.frankie, brandLockup.tutor, brandLockup.ia]) {
       expect(ratio(color, colors.ground)).toBeGreaterThanOrEqual(3);
     }
   });
