@@ -1,0 +1,39 @@
+import { sql, type Kysely, type Transaction } from 'kysely';
+import { z } from 'zod';
+
+/**
+ * Service-role access (bypasses RLS). Exposed only through the `@tutoria/db/service`
+ * subpath so it is never imported by accident; apps/api restricts that import to
+ * workers and admin modules via ESLint (DB-04, CLAUDE.md privacy rules).
+ *
+ * Callers MUST still filter every query by `scope.familyId`. Admin reads of family
+ * data MUST also write `audit_log` (DB-33).
+ */
+export const ServiceScope = z
+  .object({
+    actor: z.enum(['worker', 'admin']),
+    /** Family the work is scoped to. `null` only for cross-family maintenance jobs. */
+    familyId: z.guid().nullable(),
+    /** Short machine-readable reason, e.g. a queue name (`material.extract`). Never content. */
+    reason: z.string().min(1).max(100),
+  })
+  .strict();
+export type ServiceScope = z.infer<typeof ServiceScope>;
+
+export async function withServiceRole<DBT, R>(
+  db: Kysely<DBT>,
+  scope: ServiceScope,
+  fn: (tx: Transaction<DBT>, scope: ServiceScope) => Promise<R>,
+): Promise<R> {
+  const parsed = ServiceScope.parse(scope);
+  return db.transaction().execute(async (tx) => {
+    // No user claims in service context: app.current_*() return null.
+    await sql`select set_config('request.jwt.claims', '', true)`.execute(tx);
+    // Traceability only (visible in pg_stat_activity / logs); not a security boundary.
+    await sql`select set_config('application_name', ${`tutoria:${parsed.actor}:${parsed.reason}`.slice(0, 63)}, true)`.execute(
+      tx,
+    );
+    await sql`set local role service_role`.execute(tx);
+    return fn(tx, parsed);
+  });
+}
