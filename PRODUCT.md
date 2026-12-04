@@ -50,14 +50,20 @@ Not a generic chat: every lesson is built from the student's own class material 
 ## Brand Commitments
 
 - The product name is **Frankie TutorIA** (decided by Developer A, 2026-12-02). "IA" is always capitalized so the wordplay (tutoría + inteligencia artificial) reads in the logo, the app and all communication (scope, opening line).
-- **Frankie is also the tutor.** The fixed teacher character who explains, asks and praises is called Frankie, and speaks in the first person ("Soy Frankie"). Copy names the tutor as Frankie, never as "la IA" or "el sistema".
-- No existing logo, colors or typography: the identity is being created from scratch together with the design system.
+- **Frankie is also the tutor.** The fixed teacher character who explains, asks and praises is called Frankie, and speaks in the first person ("Soy Frankie"). Copy names the tutor as Frankie, never as "la IA" or "el sistema". Frankie comes in two selectable presentation styles, **Frankie Amigable** (warm, patient, step by step) and **Frankie Dinámico** (curious, challenges and experiments). The student chooses; both styles share the same engine, pillars, hints and grading, and nothing is inferred about the child from the choice.
+- **Brand identity: FRANKIE TUTORIA** (`docs/brand/`, brand spec v1.0 and product deck, 2026-12-02; decisions in `docs/adr/0001-frankie-brand-identity.md`).
+  - Night-blue ground with violet, electric blue and mint, plus yellow for celebrations.
+  - The logo is FRANKIE TUTORIA in capitals, in one gradient that ends in mint on "IA".
+  - Cinematic covers and finite rails.
+  - Slogan: «Nunca estudias solo». To guardians: «Su propio tutor. Tu tranquilidad.»
+  - Never promise grades or guaranteed results.
+  - Pending approval: the final logotype, the avatar art, the typeface, and the product name in running text («Frankie TutorIA» today vs «Frankie Tutoría» in the brand spec).
 - Voice: a warm, patient private teacher, not a chat. Short sentences at primary level, praises effort and reasoning, never compares students, never judges an error.
 
 ## Evidence on Hand
 
 - Scope document: `docs/ALCANCE.pdf`. Specs: `specs/frontend.md`, `specs/backend.md`, `specs/database.md`.
-- No real users, testimonials, screenshots, illustrations, mascots or school partnerships exist yet. Do not fabricate them.
+- No real users, testimonials, screenshots, illustrations, mascots or school partnerships exist yet. Do not fabricate them. The brand deck (`docs/brand/frankie-product-deck.pdf`) contains concept renders of Frankie, covers and screens with fictitious data; they are not production art or real results.
 
 ## Product Principles
 
@@ -66,6 +72,7 @@ Not a generic chat: every lesson is built from the student's own class material 
 3. **Calm motivation.** Streaks, goals and badges for mastery only; no leaderboards, punishments, or mechanics that push for more screen time.
 4. **Safe by default for minors.** Privacy, safety notices and guardian oversight are designed in, styled calmly, never as afterthoughts or errors.
 5. **One family, many levels.** The same product must feel right for a 7-year-old and for their guardian; level theming adapts density and tone, not the identity.
+6. **Children fall in love with the experience; parents trust the system.** The cinematic presentation never outranks the academic priority: what the engine and the plan say the student needs comes first, and the screen says why.
 
 ## Accessibility & Inclusion
 

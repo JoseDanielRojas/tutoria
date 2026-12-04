@@ -14,6 +14,7 @@ specs/
     _TEMPLATE.md
     M01-accounts/      spec.md  design.md  tasks.md
     M02-calendar/
+    X01-frankie-brand/ cross-cutting slices (X<nn>) that are not one scope module
     ...                one folder per module M1..M12 (scope section 3)
 ```
 
@@ -29,7 +30,7 @@ System specs describe **how the whole thing works** and change rarely. Feature s
 ## Requirement IDs
 
 - System specs: `BE-<AREA>-<nn>`, `FE-<AREA>-<nn>`, `DB-<nn>`.
-- Feature specs: `M<module>-R<nn>` for requirements, `M<module>-AC<nn>` for acceptance criteria.
+- Feature specs: `M<module>-R<nn>` for requirements, `M<module>-AC<nn>` for acceptance criteria. Cross-cutting feature specs use `X<nn>-R<nn>` and `X<nn>-AC<nn>`.
 - IDs are never reused or renumbered; deleted requirements are struck through.
 - Tests reference IDs in their names: `it('M6-AC03 grades a photo answer with per-step feedback', ...)`.
 
