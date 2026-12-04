@@ -213,12 +213,69 @@ describe('BE-AI-06 eval runner (fake client, no API calls)', () => {
   });
 });
 
+describe('BE-GRD-05 assessment question eval case (fake client)', () => {
+  const c = EvalCase.parse({
+    prompt: 'assessment_questions',
+    id: 'aq-test',
+    description: 'd',
+    input: {
+      level: 'primary',
+      grade: 4,
+      subject: { code: 'math', name: 'Matemáticas' },
+      topic: 'Fracciones',
+      objectives: [{ id: 'o1', title: 'Sumar' }],
+      slots: [
+        { slot: 0, objectiveId: 'o1', type: 'short_answer', difficulty: 2 },
+        { slot: 1, objectiveId: 'o1', type: 'short_answer', difficulty: 2 },
+      ],
+    },
+    expect: { forbiddenInStems: ['7/8'] },
+  });
+  const q = (slot: number, stem: string) => ({
+    slot,
+    objectiveId: 'o1',
+    type: 'short_answer',
+    stem,
+    answer_key: { value: '7/8' },
+    difficulty: 2,
+  });
+
+  it('BE-GRD-05 passes when every slot is valid and fails on a missing slot or a leak', async () => {
+    const ok = await runEvals({
+      cases: [c],
+      transport: new FakeClaudeTransport([
+        fakeMessage({
+          content: [textBlock(JSON.stringify({ questions: [q(0, '3/4 + 1/8'), q(1, '1/2+3/8')] }))],
+        }),
+      ]),
+      judge: false,
+      maxCostUsd: 10,
+      sleep: noSleep,
+    });
+    expect(ok.results[0]?.status).toBe('pass');
+    const bad = await runEvals({
+      cases: [c],
+      transport: new FakeClaudeTransport([
+        fakeMessage({
+          content: [textBlock(JSON.stringify({ questions: [q(0, 'Da 7/8')] }))],
+        }),
+      ]),
+      judge: false,
+      maxCostUsd: 10,
+      sleep: noSleep,
+    });
+    expect(bad.results[0]?.status).toBe('fail');
+    expect(bad.groups['prompt:assessment_questions']?.gated).toBe(false);
+  });
+});
+
 describe('BE-AI-06 seed cases', () => {
   it('BE-AI-06 every seed case parses, lives in the right folder and has a unique id', () => {
     const cases = loadEvalCases();
     expect(cases.length).toBeGreaterThanOrEqual(15);
     const prompts = new Set(cases.map((c) => c.case.prompt));
     expect([...prompts].sort()).toEqual([
+      'assessment_questions',
       'classify_subject',
       'extract',
       'grade',

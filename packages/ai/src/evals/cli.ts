@@ -8,7 +8,14 @@ import type { EvalPrompt } from './case.ts';
 import { filterCases, loadEvalCases } from './loader.ts';
 import { formatReport, runEvals } from './runner.ts';
 
-const PROMPTS: readonly EvalPrompt[] = ['tutor', 'grade', 'safety', 'classify_subject', 'extract'];
+const PROMPTS: readonly EvalPrompt[] = [
+  'tutor',
+  'grade',
+  'safety',
+  'classify_subject',
+  'extract',
+  'assessment_questions',
+];
 
 function out(line: string): void {
   process.stdout.write(`${line}\n`);

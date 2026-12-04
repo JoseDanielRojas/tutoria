@@ -8,3 +8,5 @@ export * from './mastery.ts';
 export * from './planner.ts';
 export * from './grading/math.ts';
 export * from './grading/rule-graders.ts';
+export * from './grading/llm-recheck.ts';
+export * from './assessment.ts';
