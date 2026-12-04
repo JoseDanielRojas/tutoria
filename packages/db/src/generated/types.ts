@@ -87,7 +87,7 @@ export type Timestamp = ColumnType<Date, Date | string, Date | string>;
 
 export type TopicSource = "manual" | "material" | "template";
 
-export type UploadPurpose = "calendar_import" | "material";
+export type UploadPurpose = "answer_photo" | "calendar_import" | "material";
 
 export type UploadStatus = "attached" | "pending";
 
@@ -553,6 +553,10 @@ export interface SessionMessages {
   role: MessageRole;
   seq: number;
   session_id: string;
+  /**
+   * Server only [DB-15]: {turnId, events[]} of the tutor turn this message answered, for BE-TUT-02 replay.
+   */
+  turn_events: Json | null;
   ui_components: Generated<Json>;
 }
 

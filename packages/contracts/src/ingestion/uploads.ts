@@ -13,6 +13,10 @@ export const MaterialContentType = z.enum([
 ]);
 export type MaterialContentType = z.infer<typeof MaterialContentType>;
 
+/** Photos of handwritten work answering a tutor or assessment question (§6.1 `photo` input). */
+export const AnswerPhotoContentType = z.enum(['image/jpeg', 'image/png', 'image/webp']);
+export type AnswerPhotoContentType = z.infer<typeof AnswerPhotoContentType>;
+
 /** Files for `POST /v1/calendar-imports` (BE-CAL-04). */
 export const CalendarImportContentType = z.enum(['text/calendar', 'text/csv']);
 export type CalendarImportContentType = z.infer<typeof CalendarImportContentType>;
@@ -32,8 +36,9 @@ export const UPLOAD_MAX_BYTES: Readonly<Record<UploadContentType, number>> = {
 const SizeBytes = z.number().int().positive();
 
 /**
- * `POST /v1/uploads` body. `studentId` names the student the material belongs to: required
- * for a guardian, optional (and must be self) for a student. No file names are sent (DB-31).
+ * `POST /v1/uploads` body. `studentId` names the student the material or photo answer belongs
+ * to: required for a guardian, optional (and must be self) for a student. No file names are
+ * sent (DB-31).
  */
 export const CreateUploadRequest = z
   .discriminatedUnion('purpose', [
@@ -42,6 +47,15 @@ export const CreateUploadRequest = z
         purpose: z.literal('material'),
         studentId: Id.optional(),
         contentType: MaterialContentType,
+        sizeBytes: SizeBytes,
+      })
+      .strict(),
+    z
+      .object({
+        /** A photo of handwritten work, then sent as `{ kind: 'photo', uploadId }` (§6.1). */
+        purpose: z.literal('answer_photo'),
+        studentId: Id.optional(),
+        contentType: AnswerPhotoContentType,
         sizeBytes: SizeBytes,
       })
       .strict(),
@@ -69,7 +83,7 @@ export type CreateUploadRequest = z.infer<typeof CreateUploadRequest>;
 
 /**
  * `POST /v1/uploads` response: the app sends the file with `method` to `uploadUrl` (adding
- * `headers`), then references `uploadId` in `POST /v1/materials`.
+ * `headers`), then references `uploadId` in `POST /v1/materials` or in a photo answer.
  */
 export const UploadTicket = z.object({
   uploadId: Id,

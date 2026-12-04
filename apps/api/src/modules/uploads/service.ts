@@ -18,7 +18,8 @@ export const UPLOAD_ATTACH_WINDOW_MS = 24 * 3600_000;
 
 /**
  * `POST /v1/uploads` [BE-ING-01]: records the upload and returns a signed upload URL for a
- * private bucket. Size and type limits come from the contract (images ≤ 10 MB, PDF ≤ 20 MB)
+ * private bucket. Material pages and photo answers (BE-TUT-03, BE-GRD-03) belong to a student
+ * and are sent to the AI, so they need the AI consents and budget; calendar imports do not. Size and type limits come from the contract (images ≤ 10 MB, PDF ≤ 20 MB)
  * and are checked again against the stored object when the upload is used.
  */
 export async function createUpload(
@@ -27,7 +28,7 @@ export async function createUpload(
   body: CreateUploadRequest,
 ): Promise<UploadTicket> {
   let studentId: string | null = null;
-  if (body.purpose === 'material') {
+  if (body.purpose === 'material' || body.purpose === 'answer_photo') {
     studentId = body.studentId ?? (auth.kind === 'student' ? auth.studentId : null);
     if (studentId === null) {
       throw new AppError('VALIDATION', undefined, 'studentId required', [
