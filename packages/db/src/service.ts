@@ -7,13 +7,15 @@ import { z } from 'zod';
  * workers, admin modules and the privileged auth repos via ESLint (DB-04, CLAUDE.md
  * privacy rules). `actor: 'auth'` covers identity lookups that must run before user
  * claims exist (BE-X-03) and service-only auth tables such as `pin_attempts` (DB-13).
+ * `tutor` and `grader` cover server-only columns and tables written inline in a request
+ * (`session_messages.llm_content`, `answers` grading fields, `question_keys`; DB-12, DB-15).
  *
  * Callers MUST still filter every query by `scope.familyId`. Admin reads of family
  * data MUST also write `audit_log` (DB-33).
  */
 export const ServiceScope = z
   .object({
-    actor: z.enum(['worker', 'admin', 'auth']),
+    actor: z.enum(['worker', 'admin', 'auth', 'tutor', 'grader']),
     /** Family the work is scoped to. `null` only for cross-family maintenance jobs. */
     familyId: z.guid().nullable(),
     /** Short machine-readable reason, e.g. a queue name (`material.extract`). Never content. */
