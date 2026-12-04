@@ -1,10 +1,14 @@
+import type { AiUsageRepository } from '@tutoria/ai';
 import type { Db } from '@tutoria/db';
 import type { AuthDeps } from './lib/auth/middleware.ts';
 import type { StudentTokenKeys } from './lib/auth/student-token.ts';
 import type { SupabaseTokenConfig } from './lib/auth/supabase-token.ts';
 import { InMemoryIdempotencyStore, type IdempotencyStore } from './lib/idempotency.ts';
+import type { JobQueue } from './lib/jobs.ts';
 import type { Logger } from './lib/logger.ts';
 import { InMemoryRateLimiter, type RateLimiter } from './lib/rate-limit.ts';
+import { unconfiguredStorage, type ObjectStorage } from './lib/storage.ts';
+import { dbUsageRepository } from './modules/ai/privileged/usage-repo.ts';
 import { findProfileByAuthUser, studentDeviceStatus } from './modules/auth/privileged/identity.ts';
 
 /** Everything the `/v1` modules need. Built once in server.ts, or per test. */
@@ -15,6 +19,12 @@ export interface ApiDeps {
   rateLimiter: RateLimiter;
   idempotency: IdempotencyStore;
   now: () => Date;
+  /** Private file storage (BE-ING-01). */
+  storage: ObjectStorage;
+  /** pg-boss sender (§14). */
+  jobs: JobQueue;
+  /** Family AI budget state for request-time gates (BE-AI-04). */
+  aiUsage: AiUsageRepository;
 }
 
 export interface CreateApiDepsOptions {
@@ -25,7 +35,15 @@ export interface CreateApiDepsOptions {
   now?: () => Date;
   rateLimiter?: RateLimiter;
   idempotency?: IdempotencyStore;
+  storage?: ObjectStorage;
+  jobs?: JobQueue;
+  aiUsage?: AiUsageRepository;
 }
+
+/** Used when no queue is wired: sends fail and the `material.sweep` job re-enqueues later. */
+const noQueue: JobQueue = {
+  send: () => Promise.reject(new Error('job queue not configured')),
+};
 
 export function createApiDeps(options: CreateApiDepsOptions): ApiDeps {
   const now = options.now ?? (() => new Date());
@@ -36,6 +54,9 @@ export function createApiDeps(options: CreateApiDepsOptions): ApiDeps {
     now,
     rateLimiter: options.rateLimiter ?? new InMemoryRateLimiter(() => now().getTime()),
     idempotency: options.idempotency ?? new InMemoryIdempotencyStore(() => now().getTime()),
+    storage: options.storage ?? unconfiguredStorage,
+    jobs: options.jobs ?? noQueue,
+    aiUsage: options.aiUsage ?? dbUsageRepository(db, 'ingest'),
     auth: {
       supabase: options.supabase,
       studentKeys: options.studentKeys,
