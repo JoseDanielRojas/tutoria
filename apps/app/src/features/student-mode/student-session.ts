@@ -1,13 +1,9 @@
+import { StudentSessionResponse } from '@tutoria/contracts';
+
 import { secureStore, type SecureKV } from '@/platform/secure-store';
 
-/** `StudentSessionResponse` in the contract (#8). */
-export interface StudentSession {
-  studentId: string;
-  accessToken: string;
-  accessTokenExpiresAt: string;
-  refreshToken: string;
-  refreshTokenExpiresAt: string;
-}
+/** `StudentSessionResponse` (BE-AUTH-05): what the API returns and the device stores. */
+export type StudentSession = StudentSessionResponse;
 
 /** Where the student tokens live. Task 1's API client reads and rotates them (BE-AUTH-06). */
 export const STUDENT_SESSION_KEY = 'tutoria.student-session';
@@ -20,25 +16,12 @@ export interface StudentSessionStore {
   clear(): Promise<void>;
 }
 
-/** The fields a stored or refreshed session must have; anything else is not a session. */
+/** A stored or refreshed session, parsed with the contract; anything else is not a session. */
 export function toStudentSession(value: unknown): StudentSession | null {
-  if (typeof value !== 'object' || value === null) return null;
-  const v = value as Record<string, unknown>;
-  const keys = [
-    'studentId',
-    'accessToken',
-    'accessTokenExpiresAt',
-    'refreshToken',
-    'refreshTokenExpiresAt',
-  ] as const;
-  if (!keys.every((k) => typeof v[k] === 'string' && v[k] !== '')) return null;
-  return {
-    studentId: v.studentId as string,
-    accessToken: v.accessToken as string,
-    accessTokenExpiresAt: v.accessTokenExpiresAt as string,
-    refreshToken: v.refreshToken as string,
-    refreshTokenExpiresAt: v.refreshTokenExpiresAt as string,
-  };
+  const parsed = StudentSessionResponse.safeParse(value);
+  if (!parsed.success) return null;
+  // Empty tokens cannot authenticate anything.
+  return parsed.data.accessToken && parsed.data.refreshToken ? parsed.data : null;
 }
 
 /** Tokens go only through the secure-store adapter, like the device secret (M01-R10). */

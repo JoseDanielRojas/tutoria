@@ -5,7 +5,7 @@ import {
 } from './student-session';
 
 const SESSION: StudentSession = {
-  studentId: 'stu_1',
+  studentId: '7d0c3f2a-1b2c-4d5e-8f90-a1b2c3d4e5f6',
   accessToken: 'a',
   accessTokenExpiresAt: '2026-12-03T12:15:00Z',
   refreshToken: 'r',

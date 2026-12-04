@@ -25,7 +25,7 @@ const auth = (init: RequestInit) => (init.headers as Record<string, string>).Aut
 
 function session(n: number, accessTokenExpiresAt = LATER): StudentSession {
   return {
-    studentId: 'stu_1',
+    studentId: '7d0c3f2a-1b2c-4d5e-8f90-a1b2c3d4e5f6',
     accessToken: `access-${n}`,
     accessTokenExpiresAt,
     refreshToken: `refresh-${n}`.padEnd(40, 'x'),
