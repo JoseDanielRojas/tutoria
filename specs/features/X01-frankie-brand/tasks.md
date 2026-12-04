@@ -16,7 +16,7 @@ One task per PR (`feat/<req-id>-<slug>`), in order. Owner: Developer A unless ma
   - migrate the existing primitives (`Button`, `TextField`, `Checkbox`, `ChoiceList`, `PillRadioGroup`, `ChipMultiSelect`, `AvatarGrid`, nav) to the semantic roles.
 
   Covers X01-R02, X01-R03, X01-R04, X01-R05. Test: `src/theme/contrast.test.ts` (X01-AC01), `LevelThemeProvider.test.tsx` (X01-AC10), plus the existing component tests unchanged.
-- [ ] 2. **`BrandLockup` and `BrandIsotype`** (react-native-svg, gradient, monochrome); they replace `Wordmark` in the rail, auth and onboarding. Covers X01-R01. Test: component (X01-AC02).
+- [ ] 2. **`BrandLockup` and `BrandIsotype`** (react-native-svg, flat brand colors, monochrome); they replace `Wordmark` in the rail, auth and onboarding. Covers X01-R01. Test: component (X01-AC02).
 - [ ] 3. **`Skeleton`, `EmptyState`, `ErrorState`** and **`ContentRail`** (finite, keyboard and buttons). Covers X01-R07, X01-R14, X01-R16. Test: component (X01-AC04).
 - [ ] 4. **Catalog pieces:**
   - `AdventureCover` (cover key, fallback, lift with Reduce Motion), `HeroMission`, `SubjectTile`, `MasteryIndicator`, `ContinueLearningCard`, `UpcomingExamCard`;

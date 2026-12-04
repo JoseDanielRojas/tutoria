@@ -30,7 +30,7 @@ The first brand values below come from the brand spec. **(derived)** marks value
 | `reward` / `on-reward` | `#FFCA68` / dark ink (derived) | Celebrations only |
 | `reinforce` / `on-reinforce` | `#FF8A5C` / `#2A0F04` (kept) | «A reforzar», always with the word |
 | `danger` | `#FF8291` | Guardian-side destructive confirmations and form errors only |
-| `brand-gradient` | `#6254E8` 0-55 % → `#338BCB` 80 % → `#38D9B5` 100 %, at 100° | Logo and the hero accent stroke only |
+| `brand-gradient` | `#6254E8` 0-55 % → `#338BCB` 80 % → `#38D9B5` 100 %, at 100° | The hero accent stroke only; the logo uses flat colors (X01-R01) |
 | `subjectArt` | unchanged (art only) | Cover art and fallbacks |
 | radius | `card` 16, `control` 12, `pill` 999 | Cards and covers, controls, chips |
 
