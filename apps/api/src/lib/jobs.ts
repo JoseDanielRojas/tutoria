@@ -1,5 +1,7 @@
 // Job queue seam (pg-boss, specs/backend.md §14). The API only sends; src/worker.ts works.
+// Payloads carry ids only (never content) and are validated with Zod by the handlers.
 import type { PgBoss, Queue } from 'pg-boss';
+import { z } from 'zod';
 
 export const QUEUES = {
   /** BE-ING-02..04, BE-ING-07: per material, retry 3, timeout 120 s (§14). */
@@ -20,6 +22,18 @@ export const QUEUES = {
   retentionPurge: 'retention.purge',
   /** BE-AI-04: hourly cron. */
   usageBudgetCheck: 'usage.budget_check',
+  /** BE-CAL-03: sync one ical_url connection. */
+  calendarSync: 'calendar.sync',
+  /** BE-CAL-03: cron, enqueues `calendar.sync` for connections not synced for 6 h. */
+  calendarSyncDue: 'calendar.sync.due',
+  /** BE-PLN-05: (re)generate one student's week. */
+  planGenerate: 'plan.generate',
+  /** BE-PLN-05: cron, enqueues `plan.generate` for families at 02:00 local time. */
+  planNightly: 'plan.nightly',
+  /** BE-NOT-01: cron, creates daily_session / exam_upcoming rows at 03:00 local time. */
+  notifySchedule: 'notify.schedule',
+  /** BE-NOT-03: cron every minute, sends due notifications. */
+  notifyDispatch: 'notify.dispatch',
 } as const;
 export type QueueName = (typeof QUEUES)[keyof typeof QUEUES];
 
@@ -71,7 +85,54 @@ export const QUEUE_OPTIONS: Readonly<Record<QueueName, Omit<Queue, 'name'>>> = {
   },
   'retention.purge': { policy: 'singleton', retryLimit: 1, expireInSeconds: 1800 },
   'usage.budget_check': { policy: 'singleton', retryLimit: 1, expireInSeconds: 600 },
+  // `short`: one queued job per singletonKey (connection / student); a running one may coexist.
+  'calendar.sync': {
+    policy: 'short',
+    retryLimit: 3,
+    retryDelay: 60,
+    retryBackoff: true,
+    expireInSeconds: 300,
+  },
+  // Crons: one queued + one active.
+  'calendar.sync.due': { policy: 'stately', retryLimit: 0, expireInSeconds: 300 },
+  'plan.generate': {
+    policy: 'short',
+    retryLimit: 3,
+    retryDelay: 30,
+    retryBackoff: true,
+    expireInSeconds: 300,
+  },
+  'plan.nightly': { policy: 'stately', retryLimit: 0, expireInSeconds: 600 },
+  'notify.schedule': { policy: 'stately', retryLimit: 0, expireInSeconds: 600 },
+  'notify.dispatch': { policy: 'stately', retryLimit: 0, expireInSeconds: 120 },
 };
+
+const Id = z.guid();
+const LocalDate = z.iso.date();
+
+/** `calendar.sync` payload [BE-CAL-03]. */
+export const CalendarSyncJob = z.object({ familyId: Id, connectionId: Id }).strict();
+export type CalendarSyncJob = z.infer<typeof CalendarSyncJob>;
+
+export const PLAN_GENERATE_REASONS = [
+  'nightly',
+  'exam_event',
+  'mastery_needs_reinforcement',
+] as const;
+/** `plan.generate` payload [BE-PLN-05]. */
+export const PlanGenerateJob = z
+  .object({
+    familyId: Id,
+    studentId: Id,
+    /** Any date of the week (family timezone); default: the current week. */
+    week: LocalDate.optional(),
+    reason: z.enum(PLAN_GENERATE_REASONS),
+  })
+  .strict();
+export type PlanGenerateJob = z.infer<typeof PlanGenerateJob>;
+
+/** Cron jobs carry no data. */
+export const EmptyJob = z.object({}).passthrough();
 
 export interface SendOptions {
   /**
@@ -79,6 +140,8 @@ export interface SendOptions {
    * data request id for export/delete jobs.
    */
   singletonKey: string;
+  /** Delay the job (pg-boss `startAfter`). */
+  startAfter?: Date;
 }
 
 export interface JobQueue {
@@ -99,14 +162,28 @@ export async function ensureQueues(boss: PgBoss): Promise<void> {
 export function pgBossJobQueue(boss: PgBoss): JobQueue {
   return {
     async send(queue, data, options) {
-      await boss.send(queue, { ...data }, { singletonKey: options.singletonKey });
+      await boss.send(
+        queue,
+        { ...data },
+        {
+          singletonKey: options.singletonKey,
+          ...(options.startAfter === undefined ? {} : { startAfter: options.startAfter }),
+        },
+      );
     },
   };
 }
 
-/** Records sends (tests). */
+export interface SentJob {
+  queue: QueueName;
+  data: Record<string, unknown>;
+  singletonKey: string;
+  startAfter?: Date;
+}
+
+/** Records sends instead of sending them (tests). */
 export class InMemoryJobQueue implements JobQueue {
-  readonly sent: { queue: QueueName; data: Record<string, unknown>; singletonKey: string }[] = [];
+  readonly sent: SentJob[] = [];
   failNext = false;
 
   send(
@@ -118,13 +195,14 @@ export class InMemoryJobQueue implements JobQueue {
       this.failNext = false;
       return Promise.reject(new Error('queue unavailable'));
     }
-    this.sent.push({ queue, data: { ...data }, singletonKey: options.singletonKey });
+    this.sent.push({ queue, data: { ...data }, ...options });
     return Promise.resolve();
   }
 
-  take(queue: QueueName): Record<string, unknown>[] {
-    const out = this.sent.filter((s) => s.queue === queue).map((s) => s.data);
-    this.sent.splice(0, this.sent.length, ...this.sent.filter((s) => s.queue !== queue));
+  /** Removes and returns the recorded jobs of `queue` (all queues when omitted). */
+  take(queue?: QueueName): SentJob[] {
+    const out = this.sent.filter((j) => queue === undefined || j.queue === queue);
+    for (const j of out) this.sent.splice(this.sent.indexOf(j), 1);
     return out;
   }
 }

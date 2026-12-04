@@ -6,7 +6,7 @@ import { noSleep } from '@tutoria/ai/testing';
 import { createDb, type Db } from '@tutoria/db';
 import { sql } from 'kysely';
 import { createApp } from '../app.ts';
-import { createApiDeps, type ApiDeps } from '../deps.ts';
+import { createApiDeps, type ApiDeps, type CreateApiDepsOptions } from '../deps.ts';
 import { generateStudentKeys } from '../lib/auth/student-token.ts';
 import { InMemoryJobQueue } from '../lib/jobs.ts';
 import type { RateLimiter } from '../lib/rate-limit.ts';
@@ -62,6 +62,8 @@ export interface HarnessOptions {
   /** Claude transport for packages/ai (never the network). Default: `FakeTutoriaAi`. */
   transport?: ClaudeTransport;
   photos?: TutorPhotoResolver;
+  /** Replaces API seams (calendar/planner tests bring their own queue, uploads or secrets). */
+  deps?: Pick<CreateApiDepsOptions, 'jobs' | 'uploads' | 'secrets'>;
 }
 
 export async function createHarness(options: HarnessOptions = {}): Promise<Harness> {
@@ -98,6 +100,7 @@ export async function createHarness(options: HarnessOptions = {}): Promise<Harne
     studentKeys: generateStudentKeys(),
     rateLimiter: options.rateLimiter ?? noLimit,
     storage,
+    ...options.deps,
   });
   const app = createApp({ logger, api });
   const users: string[] = [];

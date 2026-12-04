@@ -3,13 +3,17 @@ import type { ApiDeps } from './deps.ts';
 import type { AppEnv } from './lib/hono-env.ts';
 import { assessmentRoutes } from './modules/assessments/routes.ts';
 import { adminRoutes } from './modules/admin/routes.ts';
+import { calendarRoutes } from './modules/calendar/routes.ts';
 import { consentRoutes } from './modules/consents/routes.ts';
 import { curriculumRoutes } from './modules/curriculum/routes.ts';
 import { conversationRoutes } from './modules/conversations/routes.ts';
 import { deviceRoutes } from './modules/devices/routes.ts';
+import { familyRoutes } from './modules/families/routes.ts';
 import { guardianPinRoutes } from './modules/guardian-pin/routes.ts';
 import { materialRoutes } from './modules/materials/routes.ts';
 import { meRoutes } from './modules/me/routes.ts';
+import { plannerRoutes } from './modules/planner/routes.ts';
+import { notificationRoutes } from './modules/notifications/routes.ts';
 import { onboardingRoutes } from './modules/onboarding/routes.ts';
 import { progressRoutes } from './modules/progress/routes.ts';
 import { privacyRoutes } from './modules/privacy/routes.ts';
@@ -50,5 +54,9 @@ export function v1Routes(api: ApiDeps): Hono<AppEnv> {
     let doc: Record<string, unknown> | undefined;
     v1.get('/openapi.json', (c) => c.json((doc ??= buildOpenApiDocument())));
   }
+  v1.route('/', familyRoutes(api));
+  v1.route('/', calendarRoutes(api));
+  v1.route('/', plannerRoutes(api));
+  v1.route('/', notificationRoutes(api));
   return v1;
 }

@@ -110,6 +110,9 @@ begin
       values (pg_temp.id('c2', f.c), f.fam, f.guardian, 'exam_upcoming', 'push');
     insert into notifications (id, family_id, recipient_profile_id, channel, type, title, body, scheduled_for)
       values (pg_temp.id('c3', f.c), f.fam, f.guardian, 'push', 'exam_upcoming', 't', 'b', now());
+    -- BE-CAL-04 import preview (guardian-only)
+    insert into calendar_imports (id, family_id, format, label, created_by)
+      values (pg_temp.id('73', f.c), f.fam, 'csv', 'CSV', f.guardian);
     insert into ai_usage (family_id, feature, model) values (f.fam, 'tutor_turn', 'fixture');
     insert into audit_log (actor_id, actor_role, family_id, action, entity_type)
       values (f.guardian, 'guardian', f.fam, 'read.conversation', 'tutoring_session');
@@ -243,6 +246,7 @@ insert into expect (tbl, fam_expr, guardian_mode, student_mode, owner_expr, stud
   ('learning_objectives',      'family_id', 'family', 'own',    '(select t.student_id from topics t where t.id = topic_id)', false),
   ('school_terms',             'family_id', 'family', 'family', null, false),
   ('calendar_connections',     'family_id', 'family', 'none',   null, false),
+  ('calendar_imports',         'family_id', 'family', 'none',   null, false),
   ('school_events',            'family_id', 'family', 'family', null, false),
   ('school_event_students',    'family_id', 'family', 'own',    'student_id', false),
   ('school_event_topics',      'family_id', 'family', 'own',    '(select t.student_id from topics t where t.id = topic_id)', false),
@@ -268,7 +272,7 @@ insert into expect (tbl, fam_expr, guardian_mode, student_mode, owner_expr, stud
   ('email_connections',        'family_id', 'family', 'none',   null, false),
   ('processed_emails',         'family_id', 'family', 'none',   null, false),
   ('integration_secrets',      'family_id', 'denied', 'denied', null, false),
-  ('notification_preferences', 'family_id', 'family', 'none',   null, false),
+  ('notification_preferences', 'family_id', 'family', 'own',    'recipient_student_id', true),
   ('notifications',            'family_id', 'family', 'own',    'recipient_student_id', false),
   ('safety_alerts',            'family_id', 'family', 'none',   null, false),
   ('ai_usage',                 'family_id', 'none',   'none',   null, false),
