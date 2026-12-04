@@ -459,10 +459,40 @@ export const esCR = {
       unknown: 'No pudimos guardar el PIN. Intente otra vez.',
     },
   },
-  // DRAFT: copy pending review by Jose (product owner).
+  // DRAFT: pending review by Jose (product owner) and legal counsel, mainly the consequences.
   guardianConsents: {
     title: 'Autorizaciones',
+    body: 'Lo que usted autorizó para su familia y para cada estudiante. Puede retirarlo o volver a darlo cuando quiera.',
     required: 'Para seguir con las clases, revise esta autorización: {{consent}}.',
+    requiredFor: 'Para que {{name}} siga con las clases, revise esta autorización: {{consent}}.',
+    account: 'Cuenta de la familia',
+    status: {
+      granted: 'Aceptada el {{date}} · versión {{version}}',
+      outdated: 'Hay una versión nueva ({{version}}). Revísela y acéptela para seguir.',
+      revoked: 'Retirada el {{date}}',
+      missing: 'Todavía no se ha aceptado',
+    },
+    grant: {
+      outdated: 'Aceptar la versión nueva',
+      revoked: 'Aceptar de nuevo',
+      missing: 'Aceptar',
+    },
+    revoke: 'Retirar',
+    actionLabel: '{{action}}: {{consent}}',
+    actionLabelFor: '{{action}}: {{consent}} de {{name}}',
+    confirm: {
+      title: '¿Retirar «{{consent}}»?',
+      account: 'Sus hijos no podrán tener clases hasta que la vuelva a aceptar.',
+      student: '{{name}} no podrá tener clases hasta que la vuelva a autorizar.',
+      action: 'Retirar',
+      cancel: 'Cancelar',
+    },
+    errors: {
+      load: 'No pudimos cargar las autorizaciones.',
+      outdated: 'Este documento cambió. Revise la versión nueva.',
+      offline: 'Sin conexión. Revise su internet y vuelva a intentarlo.',
+      unknown: 'No pudimos guardar el cambio. Intente otra vez.',
+    },
   },
   studentModeReturn: {
     title: 'Este dispositivo tiene el modo estudiante',

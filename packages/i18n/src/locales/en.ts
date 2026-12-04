@@ -458,7 +458,38 @@ export const en: Shape<Messages> = {
   },
   guardianConsents: {
     title: 'Permissions',
+    body: 'What you allowed for your family and for each student. You can withdraw it or give it again at any time.',
     required: 'To continue with the lessons, please review this permission: {{consent}}.',
+    requiredFor:
+      'For {{name}} to continue with the lessons, please review this permission: {{consent}}.',
+    account: 'Family account',
+    status: {
+      granted: 'Accepted on {{date}} · version {{version}}',
+      outdated: 'There is a new version ({{version}}). Review and accept it to continue.',
+      revoked: 'Withdrawn on {{date}}',
+      missing: 'Not accepted yet',
+    },
+    grant: {
+      outdated: 'Accept the new version',
+      revoked: 'Accept again',
+      missing: 'Accept',
+    },
+    revoke: 'Withdraw',
+    actionLabel: '{{action}}: {{consent}}',
+    actionLabelFor: '{{action}}: {{consent}} for {{name}}',
+    confirm: {
+      title: 'Withdraw “{{consent}}”?',
+      account: 'Your children will not be able to have lessons until you accept it again.',
+      student: '{{name}} will not be able to have lessons until you allow it again.',
+      action: 'Withdraw',
+      cancel: 'Cancel',
+    },
+    errors: {
+      load: 'We could not load the permissions.',
+      outdated: 'This document changed. Please review the new version.',
+      offline: 'No connection. Check your internet and try again.',
+      unknown: 'We could not save the change. Please try again.',
+    },
   },
   studentModeReturn: {
     title: 'This device has student mode',
