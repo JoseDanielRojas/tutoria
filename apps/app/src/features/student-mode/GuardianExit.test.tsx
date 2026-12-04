@@ -5,6 +5,7 @@ import { renderWithProviders } from '@/test/render';
 import type { DevicePairing, DevicePairingStore } from './device-secret';
 import { GuardianExit } from './GuardianExit';
 import type {
+  ChangeGuardianPinResult,
   GuardianPinApi,
   ResetGuardianPinResult,
   VerifyGuardianPinResult,
@@ -20,6 +21,9 @@ function fakeApi(): jest.Mocked<GuardianPinApi> {
       async () => ({ ok: true }),
     ),
     reset: jest.fn<Promise<ResetGuardianPinResult>, [string]>(async () => ({ ok: true })),
+    change: jest.fn<Promise<ChangeGuardianPinResult>, [{ currentPin: string; pin: string }]>(
+      async () => ({ ok: true }),
+    ),
   };
 }
 

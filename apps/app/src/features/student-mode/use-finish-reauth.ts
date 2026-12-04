@@ -18,7 +18,11 @@ export function useFinishReauth(): (reason: ReauthReason) => Promise<void> {
     async (reason: ReauthReason) => {
       unlockGuardianMode();
       await refresh();
-      router.replace(needsNewPin(reason) ? '/guardian/settings/guardian-pin' : '/guardian');
+      router.replace(
+        needsNewPin(reason)
+          ? { pathname: '/guardian/settings/guardian-pin', params: { mode: 'reset' } }
+          : '/guardian',
+      );
     },
     [router, refresh],
   );
