@@ -280,6 +280,8 @@ export const esCR = {
   },
   // DRAFT: Ajustes copy pending review by Jose (product owner).
   guardianSettings: {
+    students: 'Estudiantes',
+    studentsError: 'No pudimos cargar los estudiantes.',
     addStudent: 'Agregar estudiante',
     devices: 'Dispositivos',
     devicesHint: 'Dónde está activo el modo estudiante',
@@ -287,6 +289,26 @@ export const esCR = {
     consentsHint: 'Lo que usted autorizó para su familia',
     setup: 'Configuración inicial',
     setupHint: 'Vuelve a mostrar la lista en el inicio',
+  },
+  // DRAFT: copy pending review by Jose (product owner).
+  studentEdit: {
+    title: 'Estudiante',
+    catalogSchool: 'La escuela guardada',
+    save: 'Guardar cambios',
+    saved: 'Cambios guardados.',
+    loadError: 'No pudimos cargar los datos del estudiante.',
+    notFound: 'Este estudiante ya no está en su familia.',
+    pin: {
+      title: 'PIN de {{name}}',
+      hint: 'Escriba el PIN nuevo dos veces. {{name}} lo usará la próxima vez que entre al modo estudiante.',
+      action: 'Cambiar PIN',
+      changed: 'Listo: el PIN de {{name}} cambió.',
+    },
+    errors: {
+      validation: 'Revise los datos e intente otra vez.',
+      offline: 'Sin conexión. Revise su internet y vuelva a intentarlo.',
+      unknown: 'No pudimos guardar los cambios. Intente otra vez.',
+    },
   },
   devices: {
     title: 'Dispositivos',

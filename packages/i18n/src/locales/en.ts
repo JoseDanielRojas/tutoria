@@ -282,6 +282,8 @@ export const en: Shape<Messages> = {
     notificationsError: 'We could not turn on notifications. Please try again.',
   },
   guardianSettings: {
+    students: 'Students',
+    studentsError: 'We could not load the students.',
     addStudent: 'Add a student',
     devices: 'Devices',
     devicesHint: 'Where student mode is on',
@@ -289,6 +291,25 @@ export const en: Shape<Messages> = {
     consentsHint: 'What you have authorized for your family',
     setup: 'Initial setup',
     setupHint: 'Shows the list on the home screen again',
+  },
+  studentEdit: {
+    title: 'Student',
+    catalogSchool: 'The saved school',
+    save: 'Save changes',
+    saved: 'Changes saved.',
+    loadError: 'We could not load the student.',
+    notFound: 'This student is no longer in your family.',
+    pin: {
+      title: '{{name}}’s PIN',
+      hint: 'Type the new PIN twice. {{name}} will use it the next time they enter student mode.',
+      action: 'Change PIN',
+      changed: 'Done: {{name}}’s PIN changed.',
+    },
+    errors: {
+      validation: 'Check the details and try again.',
+      offline: 'No connection. Check your internet and try again.',
+      unknown: 'We could not save the changes. Please try again.',
+    },
   },
   devices: {
     title: 'Devices',

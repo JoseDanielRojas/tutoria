@@ -126,3 +126,74 @@ export const pendingStudentsApi: StudentsApi = {
   listSubjects: () => Promise.reject(new Error('GET /v1/subjects is not in the contract yet')),
   createStudent: async () => ({ ok: false, error: 'unknown' }),
 };
+
+/** `Student` as `GET /v1/students` and `GET /v1/students/:id` return it to the guardian. */
+export interface Student {
+  id: string;
+  displayName: string;
+  /** `YYYY-MM-DD`. */
+  birthDate: string;
+  grade: number;
+  level: SchoolLevel;
+  schoolId: string | null;
+  /** Free-text school; non-null only when `schoolId` is null. */
+  schoolName: string | null;
+  primaryLanguage: string;
+  interests: InterestId[];
+  interestOther: string | null;
+  preferences: StudentPreferences;
+  avatar: AvatarId | null;
+  subjectIds: string[];
+  /** Whether a student PIN is set. The hash never leaves the server. */
+  hasPin: boolean;
+}
+
+/**
+ * `UpdateStudentRequest` (`PATCH /v1/students/:id`). `null` clears a field; `schoolId` and
+ * `schoolName` are never both non-null.
+ */
+export interface UpdateStudentRequest {
+  displayName?: string;
+  birthDate?: string;
+  grade?: number;
+  level?: SchoolLevel;
+  schoolId?: string | null;
+  schoolName?: string | null;
+  primaryLanguage?: string;
+  interests?: InterestId[];
+  interestOther?: string | null;
+  preferences?: StudentPreferences;
+  avatar?: AvatarId;
+  subjectIds?: string[];
+}
+
+export type StudentSettingsError = 'validation' | 'offline' | 'unknown';
+
+export type SaveResult = { ok: true } | { ok: false; error: StudentSettingsError };
+
+/**
+ * Students in Ajustes (M01-R15). Task 1 wires it to the API client:
+ * - `listStudents`: `GET /v1/students`;
+ * - `getStudent`: `GET /v1/students/:id`, `null` on `NOT_FOUND`;
+ * - `updateStudent`: `PATCH /v1/students/:id`;
+ * - `setStudentPin`: `PUT /v1/students/:id/pin` (BE-AUTH-03). The PIN is never stored or logged.
+ * Reads reject when they cannot load.
+ */
+export interface StudentSettingsApi extends SchoolsApi {
+  listStudents(): Promise<Student[]>;
+  getStudent(id: string): Promise<Student | null>;
+  listSubjects(): Promise<SubjectSummary[]>;
+  updateStudent(id: string, request: UpdateStudentRequest): Promise<SaveResult>;
+  setStudentPin(id: string, pin: string): Promise<SaveResult>;
+}
+
+const studentsNotWired = () => Promise.reject(new Error('Students API is wired in M01 task 1'));
+
+export const pendingStudentSettingsApi: StudentSettingsApi = {
+  ...pendingSchoolsApi,
+  listStudents: studentsNotWired,
+  getStudent: studentsNotWired,
+  listSubjects: studentsNotWired,
+  updateStudent: studentsNotWired,
+  setStudentPin: studentsNotWired,
+};
