@@ -30,7 +30,7 @@ export interface SettingsHomeProps {
 /**
  * Ajustes (M01-R15), grouped lists: the students (each opens its edit screen) with "Agregar
  * estudiante", which reaches the same add-student flow as the home (M01-R19); devices and
- * consents; the initial setup. The guardian PIN change follows in its own PR.
+ * consents; the guardian PIN and the initial setup.
  */
 export function SettingsHome({
   onNavigate,
@@ -126,6 +126,12 @@ export function SettingsHome({
         />
       </View>
       <View className="gap-s1 rounded-card bg-surface-1 p-s2">
+        <ListRow
+          label={t('guardianSettings.guardianPin')}
+          hint={t('guardianSettings.guardianPinHint')}
+          icon={{ ios: 'lock', android: 'lock', web: 'lock' }}
+          onPress={() => onNavigate('/guardian/settings/guardian-pin')}
+        />
         <ListRow
           label={t('guardianSettings.setup')}
           hint={t('guardianSettings.setupHint')}

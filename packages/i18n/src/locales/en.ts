@@ -289,6 +289,8 @@ export const en: Shape<Messages> = {
     devicesHint: 'Where student mode is on',
     consents: 'Permissions',
     consentsHint: 'What you have authorized for your family',
+    guardianPin: 'Guardian PIN',
+    guardianPinHint: 'To leave student mode',
     setup: 'Initial setup',
     setupHint: 'Shows the list on the home screen again',
   },
@@ -444,6 +446,23 @@ export const en: Shape<Messages> = {
       incorrect_other: 'Wrong PIN. You have {{count}} attempts left.',
       offline: 'No connection. Check your internet and try again.',
       unknown: 'We could not check the PIN. Please try again.',
+    },
+  },
+  guardianPinChange: {
+    title: 'Guardian PIN',
+    body: 'You use it to leave student mode on your family’s devices. Once you change it, the old PIN stops working.',
+    current: 'Current PIN',
+    new: {
+      title: 'New PIN',
+      hint: '4 to 6 digits.',
+    },
+    save: 'Save PIN',
+    changed: 'Done: your PIN changed. Use it the next time you leave student mode.',
+    errors: {
+      locked_one: 'Too many attempts. Wait {{count}} minute or use “I forgot my PIN”.',
+      locked_other: 'Too many attempts. Wait {{count}} minutes or use “I forgot my PIN”.',
+      offline: 'No connection. Check your internet and try again.',
+      unknown: 'We could not save the PIN. Please try again.',
     },
   },
   guardianReauth: {

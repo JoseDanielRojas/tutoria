@@ -287,6 +287,8 @@ export const esCR = {
     devicesHint: 'Dónde está activo el modo estudiante',
     consents: 'Autorizaciones',
     consentsHint: 'Lo que usted autorizó para su familia',
+    guardianPin: 'PIN de encargado',
+    guardianPinHint: 'Para salir del modo estudiante',
     setup: 'Configuración inicial',
     setupHint: 'Vuelve a mostrar la lista en el inicio',
   },
@@ -448,6 +450,24 @@ export const esCR = {
       incorrect_other: 'PIN incorrecto. Le quedan {{count}} intentos.',
       offline: 'Sin conexión. Revise su internet y vuelva a intentarlo.',
       unknown: 'No pudimos revisar el PIN. Intente otra vez.',
+    },
+  },
+  // DRAFT: copy pending review by Jose (product owner).
+  guardianPinChange: {
+    title: 'PIN de encargado',
+    body: 'Lo usa para salir del modo estudiante en los dispositivos de la familia. Al cambiarlo, el PIN anterior deja de funcionar.',
+    current: 'PIN actual',
+    new: {
+      title: 'PIN nuevo',
+      hint: 'De 4 a 6 números.',
+    },
+    save: 'Guardar PIN',
+    changed: 'Listo: su PIN cambió. Úselo la próxima vez que salga del modo estudiante.',
+    errors: {
+      locked_one: 'Demasiados intentos. Espere {{count}} minuto o use «Olvidé mi PIN».',
+      locked_other: 'Demasiados intentos. Espere {{count}} minutos o use «Olvidé mi PIN».',
+      offline: 'Sin conexión. Revise su internet y vuelva a intentarlo.',
+      unknown: 'No pudimos guardar el PIN. Intente otra vez.',
     },
   },
   guardianReauth: {

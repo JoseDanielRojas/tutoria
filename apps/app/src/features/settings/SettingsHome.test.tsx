@@ -79,6 +79,17 @@ describe('M01-R15 Ajustes home', () => {
     ]);
   });
 
+  it('M01-R15 opens the guardian PIN change', async () => {
+    const onNavigate = jest.fn();
+    await renderWithProviders(
+      <SettingsHome onNavigate={onNavigate} store={fakeStore()} api={studentsApi([])} />,
+    );
+
+    await fireEvent.press(screen.getByRole('button', { name: 'PIN de encargado' }));
+
+    expect(onNavigate).toHaveBeenCalledWith('/guardian/settings/guardian-pin');
+  });
+
   it('M01-R07 "Configuración inicial" shows the checklist on the home again', async () => {
     const onNavigate = jest.fn();
     const store = fakeStore();
