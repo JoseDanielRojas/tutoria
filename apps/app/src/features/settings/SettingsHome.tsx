@@ -1,34 +1,117 @@
 import type { Href } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 
+import { StudentAvatar } from '@/components/students/StudentAvatar';
+import { Button } from '@/components/ui/Button';
 import { ListRow } from '@/components/ui/ListRow';
+import { Notice } from '@/components/ui/Notice';
 import { SettingsFrame } from '@/components/ui/SettingsFrame';
 import {
   checklistVisibilityStore,
   type ChecklistVisibilityStore,
 } from '@/features/setup/checklist-visibility';
+import {
+  pendingStudentSettingsApi,
+  type Student,
+  type StudentSettingsApi,
+} from '@/features/students/students-api';
+import { colors } from '@/theme/tokens';
+
+type Students = { status: 'loading' } | { status: 'error' } | { status: 'ready'; list: Student[] };
 
 export interface SettingsHomeProps {
   onNavigate: (href: Href) => void;
   store?: ChecklistVisibilityStore;
+  api?: Pick<StudentSettingsApi, 'listStudents'>;
 }
 
 /**
- * Ajustes (M01-R15), a grouped list. M01 task 13 lands in parts: devices, consents and the initial
- * setup here; the students list and the guardian PIN change follow in their own PRs. "Agregar
- * estudiante" reaches the same add-student flow as the home (M01-R19).
+ * Ajustes (M01-R15), grouped lists: the students (each opens its edit screen) with "Agregar
+ * estudiante", which reaches the same add-student flow as the home (M01-R19); devices and
+ * consents; the initial setup. The guardian PIN change follows in its own PR.
  */
-export function SettingsHome({ onNavigate, store = checklistVisibilityStore }: SettingsHomeProps) {
+export function SettingsHome({
+  onNavigate,
+  store = checklistVisibilityStore,
+  api = pendingStudentSettingsApi,
+}: SettingsHomeProps) {
   const { t } = useTranslation();
+  const [students, setStudents] = useState<Students>({ status: 'loading' });
+
+  const fetchStudents = useCallback(() => {
+    let active = true;
+    api.listStudents().then(
+      (list) => {
+        if (active) setStudents({ status: 'ready', list });
+      },
+      () => {
+        if (active) setStudents({ status: 'error' });
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, [api]);
+
+  useEffect(fetchStudents, [fetchStudents]);
+
   return (
     <SettingsFrame title={t('nav.guardian.settings')}>
+      <View className="gap-s3">
+        <Text accessibilityRole="header" className="font-display text-row text-text">
+          {t('guardianSettings.students')}
+        </Text>
+        {students.status === 'loading' ? (
+          <ActivityIndicator color={colors.text} accessibilityLabel={t('common.loading')} />
+        ) : null}
+        {students.status === 'error' ? (
+          <View className="gap-s3">
+            <Notice tone="error" message={t('guardianSettings.studentsError')} />
+            <View className="self-start">
+              <Button
+                variant="outline"
+                label={t('common.retry')}
+                onPress={() => {
+                  setStudents({ status: 'loading' });
+                  fetchStudents();
+                }}
+              />
+            </View>
+          </View>
+        ) : null}
+        <View className="gap-s1 rounded-card bg-surface-1 p-s2">
+          {students.status === 'ready'
+            ? students.list.map((student) => (
+                <ListRow
+                  key={student.id}
+                  label={student.displayName}
+                  hint={t('studentForm.grade.optionLong', { grade: student.grade })}
+                  leading={
+                    <StudentAvatar
+                      avatar={student.avatar}
+                      iconSize={20}
+                      className="h-[40px] w-[40px]"
+                    />
+                  }
+                  onPress={() =>
+                    onNavigate({
+                      pathname: '/guardian/settings/students/[id]',
+                      params: { id: student.id },
+                    })
+                  }
+                />
+              ))
+            : null}
+          <ListRow
+            label={t('guardianSettings.addStudent')}
+            icon={{ ios: 'person.badge.plus', android: 'person_add', web: 'person_add' }}
+            onPress={() => onNavigate('/guardian/students/new')}
+          />
+        </View>
+      </View>
       <View className="gap-s1 rounded-card bg-surface-1 p-s2">
-        <ListRow
-          label={t('guardianSettings.addStudent')}
-          icon={{ ios: 'person.badge.plus', android: 'person_add', web: 'person_add' }}
-          onPress={() => onNavigate('/guardian/students/new')}
-        />
         <ListRow
           label={t('guardianSettings.devices')}
           hint={t('guardianSettings.devicesHint')}

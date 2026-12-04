@@ -8,8 +8,10 @@ import {
   type CreateStudentRequest,
   type InterestId,
   type SchoolLevel,
+  type Student,
   type StudentConsentType,
   type StudentPreferences,
+  type UpdateStudentRequest,
 } from './students-api';
 
 export const GRADES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] as const;
@@ -71,7 +73,13 @@ export type StudentFormField =
 /** i18n key per problem; only shown after the guardian tries to save. */
 export type StudentFormErrors = Partial<Record<StudentFormField, string>>;
 
-export function validateStudentForm(values: StudentFormValues): StudentFormErrors {
+/**
+ * `pin: false` for the edit form in Ajustes, where the PIN is changed on its own (M01-R15).
+ */
+export function validateStudentForm(
+  values: StudentFormValues,
+  { pin = true }: { pin?: boolean } = {},
+): StudentFormErrors {
   const errors: StudentFormErrors = {};
   const name = values.displayName.trim();
   if (!name || name.length > DISPLAY_NAME_MAX) errors.displayName = 'studentForm.name.required';
@@ -84,7 +92,7 @@ export function validateStudentForm(values: StudentFormValues): StudentFormError
     errors.interests = 'studentForm.interests.required';
   }
   if (!values.avatar) errors.avatar = 'studentForm.avatar.required';
-  if (pinProblem(values.pin, values.pinConfirm)) errors.pin = 'studentForm.pin.invalid';
+  if (pin && pinProblem(values.pin, values.pinConfirm)) errors.pin = 'studentForm.pin.invalid';
   return errors;
 }
 
@@ -117,5 +125,59 @@ export function toCreateStudentRequest(
     avatar: values.avatar,
     consents: consents.map(({ type, version }) => ({ type, version, granted: true })),
     pin: values.pin,
+  };
+}
+
+/**
+ * The edit form for a saved student (M01-R15). `catalogSchoolName` labels a catalog school: the
+ * `Student` response has its id but not its name (contract gap, see the PR).
+ */
+export function fromStudent(student: Student, catalogSchoolName: string): StudentFormValues {
+  const language = LANGUAGES.find((l) => l === student.primaryLanguage) ?? 'es';
+  let school: StudentFormValues['school'] = { kind: 'none' };
+  if (student.schoolId) school = { kind: 'catalog', id: student.schoolId, name: catalogSchoolName };
+  else if (student.schoolName) school = { kind: 'manual', name: student.schoolName };
+  return {
+    ...EMPTY_STUDENT_FORM,
+    displayName: student.displayName,
+    birthDate: student.birthDate,
+    grade: student.grade,
+    level: student.level,
+    // The saved level was chosen already: a grade change does not override it.
+    levelChosen: true,
+    school,
+    primaryLanguage: language,
+    subjectIds: student.subjectIds,
+    interests: student.interests,
+    interestOther: student.interestOther ?? '',
+    preferences: student.preferences,
+    avatar: student.avatar,
+  };
+}
+
+/**
+ * The `PATCH /v1/students/:id` body with every form field. Call only when
+ * `validateStudentForm(values, { pin: false })` returned no errors. Empty optional fields are sent
+ * as `null` so that clearing them in the form clears them on the server.
+ */
+export function toUpdateStudentRequest(values: StudentFormValues): UpdateStudentRequest {
+  const { school } = values;
+  if (!values.birthDate || !values.grade || !values.level || !values.avatar) {
+    throw new Error('toUpdateStudentRequest called with an incomplete form');
+  }
+  const interestOther = values.interestOther.trim();
+  return {
+    displayName: values.displayName.trim(),
+    birthDate: values.birthDate,
+    grade: values.grade,
+    level: values.level,
+    schoolId: school.kind === 'catalog' ? school.id : null,
+    schoolName: school.kind === 'manual' ? school.name.trim() : null,
+    primaryLanguage: values.primaryLanguage,
+    subjectIds: values.subjectIds,
+    interests: values.interests,
+    interestOther: interestOther || null,
+    preferences: values.preferences,
+    avatar: values.avatar,
   };
 }

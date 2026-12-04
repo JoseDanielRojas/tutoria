@@ -1,11 +1,14 @@
 import {
   EMPTY_STUDENT_FORM,
+  fromStudent,
   levelForGrade,
   toCreateStudentRequest,
+  toUpdateStudentRequest,
   validateStudentForm,
   withGrade,
   type StudentFormValues,
 } from './student-form';
+import type { Student } from './students-api';
 
 const CONSENTS = [
   { type: 'minor_profile' as const, version: '1.0' },
@@ -100,5 +103,81 @@ describe('M01-R05 student form rules', () => {
     );
     expect(full.subjectIds).toEqual(['math']);
     expect(full.interestOther).toBe('trenes');
+  });
+});
+
+const saved: Student = {
+  id: 's1',
+  displayName: 'Sofía',
+  birthDate: '2016-06-14',
+  grade: 4,
+  level: 'primary',
+  schoolId: 'school-1',
+  schoolName: null,
+  primaryLanguage: 'es',
+  interests: ['soccer'],
+  interestOther: null,
+  preferences: { moreExamples: true, moreVisual: false, shortSessions: false },
+  avatar: 'avatar-05',
+  subjectIds: ['math'],
+  hasPin: true,
+};
+
+describe('M01-R15 student edit form', () => {
+  it('M01-R15 fills the form from the saved student, without a PIN', () => {
+    const values = fromStudent(saved, 'La escuela guardada');
+
+    expect(values).toMatchObject({
+      displayName: 'Sofía',
+      birthDate: '2016-06-14',
+      grade: 4,
+      level: 'primary',
+      levelChosen: true,
+      school: { kind: 'catalog', id: 'school-1', name: 'La escuela guardada' },
+      interestOther: '',
+      avatar: 'avatar-05',
+      pin: '',
+    });
+    expect(validateStudentForm(values, { pin: false })).toEqual({});
+    expect(validateStudentForm(values).pin).toBe('studentForm.pin.invalid');
+  });
+
+  it('M01-R15 keeps a typed school and falls back to Spanish for an unknown language', () => {
+    const values = fromStudent(
+      { ...saved, schoolId: null, schoolName: 'Escuela Los Ángeles', primaryLanguage: 'fr' },
+      'x',
+    );
+
+    expect(values.school).toEqual({ kind: 'manual', name: 'Escuela Los Ángeles' });
+    expect(values.primaryLanguage).toBe('es');
+  });
+
+  it('M01-R15 sends every field and clears the ones left empty', () => {
+    const values = {
+      ...fromStudent(saved, 'x'),
+      displayName: ' Sofi ',
+      school: { kind: 'none' as const },
+    };
+
+    expect(toUpdateStudentRequest(values)).toEqual({
+      displayName: 'Sofi',
+      birthDate: '2016-06-14',
+      grade: 4,
+      level: 'primary',
+      schoolId: null,
+      schoolName: null,
+      primaryLanguage: 'es',
+      subjectIds: ['math'],
+      interests: ['soccer'],
+      interestOther: null,
+      preferences: saved.preferences,
+      avatar: 'avatar-05',
+    });
+    // Never both school fields.
+    const manual = toUpdateStudentRequest({
+      ...values,
+      school: { kind: 'manual', name: ' Liceo ' },
+    });
+    expect([manual.schoolId, manual.schoolName]).toEqual([null, 'Liceo']);
   });
 });

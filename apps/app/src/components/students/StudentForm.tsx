@@ -58,6 +58,7 @@ export function StudentForm({
   showErrors,
   subjects,
   schoolsApi,
+  withPin = true,
   now = new Date(),
 }: {
   values: StudentFormValues;
@@ -68,6 +69,8 @@ export function StudentForm({
   /** Subject catalog; the section is hidden while it is empty. */
   subjects: readonly SubjectSummary[];
   schoolsApi: SchoolsApi;
+  /** False in Ajustes, where the PIN is changed on its own (M01-R15). */
+  withPin?: boolean;
   now?: Date;
 }) {
   const { t } = useTranslation();
@@ -199,12 +202,14 @@ export function StudentForm({
         error={error('avatar')}
       />
 
-      <PinFields
-        pin={values.pin}
-        confirm={values.pinConfirm}
-        onChange={({ pin, confirm }) => set({ pin, pinConfirm: confirm })}
-        showErrors={showErrors}
-      />
+      {withPin ? (
+        <PinFields
+          pin={values.pin}
+          confirm={values.pinConfirm}
+          onChange={({ pin, confirm }) => set({ pin, pinConfirm: confirm })}
+          showErrors={showErrors}
+        />
+      ) : null}
     </View>
   );
 }
