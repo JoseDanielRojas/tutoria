@@ -21,5 +21,11 @@ One task per PR (`feat/<req-id>-<slug>`), in order. Owner: Developer A unless ma
 - [ ] 10. Profile picker + `PinPad` + student session start, `PIN_INCORRECT` / `PIN_LOCKED` / `DEVICE_REVOKED` handling — covers M01-R11, M01-R12, test: component + Maestro (M01-AC07, M01-AC11).
 - [ ] 11. Exit student mode with guardian PIN, forgot-PIN full sign-in and reset — covers M01-R13, test: Maestro (M01-AC08).
 - [ ] 12. Unlinked and student-blocked full-screen states; `CONSENT_REQUIRED` routing — covers M01-R14, M01-R16, test: component + mock-API e2e (M01-AC09, M01-AC10).
-- [ ] 13. Ajustes: students (edit, change PIN), devices (list, revoke), consents (view, revoke, re-grant), guardian PIN, initial setup — covers M01-R15, test: component + Playwright.
+- [ ] 13. Ajustes: students (edit, change PIN), devices (list, revoke), consents (view, revoke, re-grant), guardian PIN, initial setup — covers M01-R15, test: component + Playwright. Split in four stacked PRs to keep them reviewable:
+  - 13a. Ajustes home (with "Agregar estudiante", M01-R19, and "Configuración inicial") and devices (#35);
+  - 13b. consents: view, withdraw with the consequence, give again; the `CONSENT_REQUIRED` target (M01-R16) (#36);
+  - 13c. students: the list in Ajustes, edit, change the student PIN (#37);
+  - 13d. guardian PIN: change with the current PIN, "Olvidé mi PIN" through the full sign-in (#38).
+
+  The Playwright run moves to task 14, because it needs a running Supabase. Open questions for **[B]**: the catalog school name in `Student` (#37), and what withdrawing an account consent blocks (#36).
 - [ ] 14. End-to-end pass: two students from sign-up to picker on web (Playwright) and iOS/Android (Maestro), including the Playwright `auth.spec.ts` from task 2; a11y audit of all M01 screens — covers M01-AC01, M01-AC11, M01-R17.
