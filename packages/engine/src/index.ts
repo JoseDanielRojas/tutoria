@@ -1,3 +1,10 @@
-// Pure TS tutor engine (specs/backend.md §6.4, §8, §9). No I/O allowed in this package.
-// TODO(M5): pillar state machine `step(state, event)` [BE-ENG-18], mastery [BE-ENG-01..05], planner [BE-PLN-01].
+// Pure TS tutor engine (specs/backend.md §6.4, §7, §8, §9). No I/O allowed in this package.
 export const ENGINE_PACKAGE = '@tutoria/engine' as const;
+
+export * from './enums.ts';
+export * from './pillar-machine.ts';
+export * from './local-time.ts';
+export * from './mastery.ts';
+export * from './planner.ts';
+export * from './grading/math.ts';
+export * from './grading/rule-graders.ts';
