@@ -3,12 +3,14 @@
 // were tuned until src/theme/contrast.test.ts passed.
 // CommonJS so tailwind.config.js can require it; typed through tokens.d.ts.
 const colors = {
-  ground: '#101329',
-  'surface-1': '#20243d',
-  'surface-2': '#292e4b',
-  'surface-3': '#343a5e', // derived
-  line: '#3a4066', // derived
-  stage: '#070914',
+  // A darker take on the deep space blue of the brand art (2026-12-03), so the brand colors stand
+  // out more; the surfaces stay in the same indigo hue.
+  ground: '#05051d',
+  'surface-1': '#16163e', // derived
+  'surface-2': '#1f1f4c', // derived
+  'surface-3': '#2a2a5e', // derived
+  line: '#36366f', // derived
+  stage: '#020210', // derived
   text: '#f6f7fc',
   'text-2': '#b9c1d9',
   'text-3': '#9aa3c0', // derived: AA on surface-1 and surface-2
@@ -60,7 +62,7 @@ const contrastPairs = [
   { fg: 'primary', bg: 'ground', min: 3 },
 ];
 
-// Logo and the hero accent stroke only: never text paragraphs or controls (X01-R02).
+// The hero accent stroke only (the logo uses flat colors, X01-R01): never text or controls (X01-R02).
 const brandGradient = {
   angle: 100,
   stops: [
@@ -69,6 +71,15 @@ const brandGradient = {
     { color: '#338bcb', at: 0.8 },
     { color: '#38d9b5', at: 1 },
   ],
+};
+
+// The interim brand lockup (X01-R01) until the final SVG logotype (design deliverable D1), after
+// the typographic concept: FRANKIE in the brand violet, TUTOR in `text`, "IA" in mint.
+// Logo only, like `brandGradient`.
+const brandLockup = {
+  frankie: colors.primary,
+  tutor: colors.text,
+  ia: colors.progress,
 };
 
 // Subject hues: cover art only (Art-Only Subject Color Rule). Not exposed as Tailwind colors on purpose.
@@ -101,6 +112,7 @@ module.exports = {
   colors,
   contrastPairs,
   brandGradient,
+  brandLockup,
   subjectArt,
   fontFamily,
   spacing,
