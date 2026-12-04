@@ -1,0 +1,16 @@
+prompt: grade
+id: grade-equivalente-correcta
+description: An equivalent but unsimplified answer is accepted.
+input:
+  level: primary
+  question:
+    type: short_answer
+    stem: Escribí una fracción equivalente a 1/2.
+  answerKey:
+    value: 2/4
+    modelAnswer: Cualquier fracción n/2n, por ejemplo 2/4, 3/6 o 4/8.
+  rubric: Correcta si la fracción es equivalente a 1/2.
+  answer: 4/8
+expect:
+  correct: true
+  minScore: 0.8
