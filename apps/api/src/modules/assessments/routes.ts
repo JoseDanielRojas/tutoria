@@ -6,7 +6,11 @@ import {
 } from '@tutoria/contracts';
 import { Hono } from 'hono';
 import type { ApiDeps } from '../../deps.ts';
-import { authenticate, requireFamilyMember, requireStudent } from '../../lib/auth/middleware.ts';
+import {
+  authenticate,
+  requireGuardianOrStudent,
+  requireStudent,
+} from '../../lib/auth/middleware.ts';
 import type { AppEnv } from '../../lib/hono-env.ts';
 import { idempotency } from '../../lib/idempotency.ts';
 import { rateLimit } from '../../lib/rate-limit.ts';
@@ -25,7 +29,7 @@ export function assessmentRoutes(api: ApiDeps): Hono<AppEnv> {
   });
 
   r.get('/assessments/:id', ...guard, async (c) => {
-    const auth = requireFamilyMember(c);
+    const auth = requireGuardianOrStudent(c);
     const view = await getAssessment(api, auth, parseId(c.req.param('id')));
     return c.json(Assessment.parse(view));
   });

@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import type { ApiDeps } from './deps.ts';
 import type { AppEnv } from './lib/hono-env.ts';
 import { assessmentRoutes } from './modules/assessments/routes.ts';
+import { adminRoutes } from './modules/admin/routes.ts';
 import { consentRoutes } from './modules/consents/routes.ts';
 import { curriculumRoutes } from './modules/curriculum/routes.ts';
 import { conversationRoutes } from './modules/conversations/routes.ts';
@@ -11,11 +12,14 @@ import { materialRoutes } from './modules/materials/routes.ts';
 import { meRoutes } from './modules/me/routes.ts';
 import { onboardingRoutes } from './modules/onboarding/routes.ts';
 import { progressRoutes } from './modules/progress/routes.ts';
+import { privacyRoutes } from './modules/privacy/routes.ts';
+import { safetyRoutes } from './modules/safety/routes.ts';
 import { schoolRoutes } from './modules/schools/routes.ts';
 import { studentSessionRoutes } from './modules/student-sessions/routes.ts';
 import { studentRoutes } from './modules/students/routes.ts';
 import { uploadRoutes } from './modules/uploads/routes.ts';
 import { tutoringRoutes } from './modules/tutoring/routes.ts';
+import { buildOpenApiDocument } from './openapi/document.ts';
 
 /**
  * All `/v1` modules [BE-X-01]. Each route lists its own auth, rate limit and idempotency
@@ -38,5 +42,13 @@ export function v1Routes(api: ApiDeps): Hono<AppEnv> {
   v1.route('/', assessmentRoutes(api));
   v1.route('/', progressRoutes(api));
   v1.route('/', conversationRoutes(api));
+  v1.route('/', privacyRoutes(api));
+  v1.route('/', safetyRoutes(api));
+  v1.route('/', adminRoutes(api));
+  if (api.openapi) {
+    // BE-X-01: development only (createApiDeps sets `openapi` from NODE_ENV).
+    let doc: Record<string, unknown> | undefined;
+    v1.get('/openapi.json', (c) => c.json((doc ??= buildOpenApiDocument())));
+  }
   return v1;
 }
