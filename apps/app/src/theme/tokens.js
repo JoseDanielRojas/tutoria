@@ -3,13 +3,14 @@
 // were tuned until src/theme/contrast.test.ts passed.
 // CommonJS so tailwind.config.js can require it; typed through tokens.d.ts.
 const colors = {
-  // The deep space blue of the brand art (2026-12-03), with the surfaces in the same indigo hue.
-  ground: '#08082c',
+  // A darker take on the deep space blue of the brand art (2026-12-03), so the brand colors stand
+  // out more; the surfaces stay in the same indigo hue.
+  ground: '#05051d',
   'surface-1': '#16163e', // derived
   'surface-2': '#1f1f4c', // derived
   'surface-3': '#2a2a5e', // derived
   line: '#36366f', // derived
-  stage: '#040418', // derived
+  stage: '#020210', // derived
   text: '#f6f7fc',
   'text-2': '#b9c1d9',
   'text-3': '#9aa3c0', // derived: AA on surface-1 and surface-2
