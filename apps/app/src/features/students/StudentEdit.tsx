@@ -16,7 +16,7 @@ import {
   type StudentFormValues,
 } from './student-form';
 import {
-  pendingStudentSettingsApi,
+  studentSettingsApi,
   type StudentSettingsApi,
   type StudentSettingsError,
   type SubjectSummary,
@@ -48,11 +48,7 @@ export interface StudentEditProps {
  * PIN, saved with `PATCH /v1/students/:id`; and, on its own, a new student PIN for
  * `PUT /v1/students/:id/pin`. Consents are changed in Autorizaciones, not here.
  */
-export function StudentEdit({
-  studentId,
-  onBack,
-  api = pendingStudentSettingsApi,
-}: StudentEditProps) {
+export function StudentEdit({ studentId, onBack, api = studentSettingsApi }: StudentEditProps) {
   const { t } = useTranslation();
   const [load, setLoad] = useState<Load>({ status: 'loading' });
   const [values, setValues] = useState<StudentFormValues | null>(null);

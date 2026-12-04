@@ -1,6 +1,8 @@
+import { appM1 } from '@/api/app';
+import { offlineOrUnknown, type M1Api } from '@/api/m1';
 import type { DevicePlatform } from '@/features/student-mode/student-mode-api';
 
-/** `Device` in the contract (#8). Dates are ISO 8601 instants. */
+/** `Device` in the contract. Dates are ISO 8601 instants. */
 export interface Device {
   id: string;
   name: string;
@@ -18,7 +20,7 @@ export type ListDevicesResult =
 export type RevokeDeviceResult = { ok: true } | { ok: false; error: DevicesError };
 
 /**
- * The family's student-mode devices in Ajustes (M01-R15). Task 1 wires it to the API client:
+ * The family's student-mode devices in Ajustes (M01-R15):
  * - `list`: `GET /v1/devices` (`DeviceList`), revoked devices included;
  * - `revoke`: `DELETE /v1/devices/:id`. The device's next call answers `DEVICE_REVOKED` and it
  *   shows the unlinked state (M01-R14).
@@ -28,6 +30,19 @@ export interface DevicesApi {
   revoke(deviceId: string): Promise<RevokeDeviceResult>;
 }
 
-const notWired = () => Promise.reject(new Error('Devices API is wired in M01 task 1'));
+export function createDevicesApi(m1: M1Api): DevicesApi {
+  return {
+    async list() {
+      const result = await m1.listDevices();
+      return result.ok
+        ? { ok: true, devices: result.data.devices }
+        : { ok: false, error: offlineOrUnknown(result.error) };
+    },
+    async revoke(deviceId) {
+      const result = await m1.revokeDevice(deviceId);
+      return result.ok ? { ok: true } : { ok: false, error: offlineOrUnknown(result.error) };
+    },
+  };
+}
 
-export const pendingDevicesApi: DevicesApi = { list: notWired, revoke: notWired };
+export const devicesApi = createDevicesApi(appM1);

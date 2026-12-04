@@ -18,7 +18,7 @@ import {
   type StudentFormValues,
 } from './student-form';
 import {
-  pendingStudentsApi,
+  studentsApi,
   type CreateStudentError,
   type LegalDocument,
   type StudentConsentType,
@@ -70,7 +70,7 @@ export function AddStudent({
   onCreated,
   onBack,
   openDocument,
-  api = pendingStudentsApi,
+  api = studentsApi,
 }: AddStudentProps) {
   const { t } = useTranslation();
   const [values, setValues] = useState<StudentFormValues>(EMPTY_STUDENT_FORM);

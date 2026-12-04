@@ -107,6 +107,14 @@ describe('M01-R14 M01-R16 blocking API errors', () => {
     }
   });
 
+  it('M01-R20 a student session that cannot be refreshed goes back to the picker', () => {
+    expect(blockingErrorRoute({ code: 'STUDENT_SIGNED_OUT' }, student)).toBe(
+      '/student/pick-profile',
+    );
+    // Guardian mode on the same device keeps its own session.
+    expect(blockingErrorRoute({ code: 'STUDENT_SIGNED_OUT' }, guardian(true, 1))).toBeNull();
+  });
+
   it('M01-AC10 CONSENT_REQUIRED shows the student the friendly blocked state', () => {
     expect(blockingErrorRoute(aiConsent, student)).toBe('/student/blocked');
     expect(resolveRoute(student, '/student/blocked')).toBeNull();

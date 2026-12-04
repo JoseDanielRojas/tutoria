@@ -8,7 +8,7 @@ import { SettingsFrame } from '@/components/ui/SettingsFrame';
 import { confirmDestructive, type ConfirmDestructive } from '@/platform/confirm';
 import { colors } from '@/theme/tokens';
 
-import { pendingDevicesApi, type Device, type DevicesApi, type DevicesError } from './devices-api';
+import { devicesApi, type Device, type DevicesApi, type DevicesError } from './devices-api';
 
 type Load = { status: 'loading' } | { status: 'error' } | { status: 'ready'; devices: Device[] };
 
@@ -30,7 +30,7 @@ export interface DeviceListProps {
  */
 export function DeviceList({
   onBack,
-  api = pendingDevicesApi,
+  api = devicesApi,
   confirm = confirmDestructive,
   timeZone,
 }: DeviceListProps) {

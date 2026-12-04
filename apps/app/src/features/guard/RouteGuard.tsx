@@ -20,7 +20,7 @@ import { isGuardianUnlocked } from '@/features/student-mode/guardian-unlock';
 import { leaveRevokedDevice } from '@/features/student-mode/leave-device';
 
 import { onBlockingError, type BlockingError } from './blocking-errors';
-import { pendingMeApi, type MeApi } from './me-api';
+import { meApi, type MeApi } from './me-api';
 import { blockingErrorRoute, resolveRoute, type GuardState } from './resolve-route';
 
 interface GuardContextValue {
@@ -62,7 +62,7 @@ export interface RouteGuardProps {
  */
 export function RouteGuard({
   children,
-  me = pendingMeApi,
+  me = meApi,
   deviceSecret = hasDeviceSecret,
   guardianUnlocked = isGuardianUnlocked,
   leaveDevice = leaveRevokedDevice,

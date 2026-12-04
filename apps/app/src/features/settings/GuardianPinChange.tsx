@@ -8,7 +8,7 @@ import { Notice } from '@/components/ui/Notice';
 import { SettingsFrame } from '@/components/ui/SettingsFrame';
 import { TextField } from '@/components/ui/TextField';
 import {
-  pendingGuardianPinApi,
+  guardianPinApi,
   type ChangeGuardianPinResult,
   type GuardianPinApi,
 } from '@/features/student-mode/guardian-pin-api';
@@ -33,7 +33,7 @@ export interface GuardianPinChangeProps {
 export function GuardianPinChange({
   onBack,
   onForgot,
-  api = pendingGuardianPinApi,
+  api = guardianPinApi,
 }: GuardianPinChangeProps) {
   const { t } = useTranslation();
   const [currentPin, setCurrentPin] = useState('');

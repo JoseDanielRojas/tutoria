@@ -13,7 +13,7 @@ import {
   type ChecklistVisibilityStore,
 } from '@/features/setup/checklist-visibility';
 import {
-  pendingStudentSettingsApi,
+  studentSettingsApi,
   type Student,
   type StudentSettingsApi,
 } from '@/features/students/students-api';
@@ -35,7 +35,7 @@ export interface SettingsHomeProps {
 export function SettingsHome({
   onNavigate,
   store = checklistVisibilityStore,
-  api = pendingStudentSettingsApi,
+  api = studentSettingsApi,
 }: SettingsHomeProps) {
   const { t } = useTranslation();
   const [students, setStudents] = useState<Students>({ status: 'loading' });

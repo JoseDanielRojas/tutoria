@@ -11,7 +11,7 @@ import { colors } from '@/theme/tokens';
 
 import { devicePairingStore, type DevicePairingStore } from './device-secret';
 import {
-  pendingStudentDeviceApi,
+  studentDeviceApi,
   type DeviceStudent,
   type StudentDeviceApi,
   type StudentDeviceError,
@@ -41,7 +41,7 @@ export function StudentPicker({
   onChoose,
   onDeviceRevoked,
   onGuardianMode,
-  api = pendingStudentDeviceApi,
+  api = studentDeviceApi,
   store = devicePairingStore,
 }: StudentPickerProps) {
   const { t } = useTranslation();

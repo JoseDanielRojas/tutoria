@@ -1,3 +1,7 @@
+import type { ConsentType } from '@tutoria/contracts';
+
+import { appM1 } from '@/api/app';
+import { dataOf, hasValidationCode, offlineOrUnknown, type M1Api } from '@/api/m1';
 import type { LegalDocument } from '@/features/onboarding/onboarding-api';
 
 /**
@@ -40,7 +44,7 @@ export type RecordConsentResult =
   { ok: true; state: ConsentState } | { ok: false; error: ConsentsError };
 
 /**
- * Consents in Ajustes (M01-R15). Task 1 wires it to the API client:
+ * Consents in Ajustes (M01-R15):
  * - `listConsents`: `GET /v1/consents` (`ConsentList`);
  * - `listStudents`: `GET /v1/students` (`StudentList`), for the per-student groups;
  * - `getLegalDocuments`: `GET /v1/legal/versions`, for the current versions and "Leer completo";
@@ -54,11 +58,27 @@ export interface ConsentsApi {
   record(request: ConsentRequest): Promise<RecordConsentResult>;
 }
 
-const notWired = () => Promise.reject(new Error('Consents API is wired in M01 task 1'));
+/** The screen only sends the types it shows; the contract checks the rest. */
+const asConsentType = (type: string) => type as ConsentType;
 
-export const pendingConsentsApi: ConsentsApi = {
-  listConsents: notWired,
-  listStudents: notWired,
-  getLegalDocuments: notWired,
-  record: notWired,
-};
+export function createConsentsApi(m1: M1Api): ConsentsApi {
+  return {
+    listConsents: async () => (await dataOf(m1.listConsents())).consents,
+    listStudents: async () =>
+      (await dataOf(m1.listStudents())).students.map(({ id, displayName }) => ({
+        id,
+        displayName,
+      })),
+    getLegalDocuments: async () => (await dataOf(m1.legalVersions())).documents,
+    async record({ type, ...request }) {
+      const result = await m1.recordConsent({ ...request, type: asConsentType(type) });
+      if (result.ok) return { ok: true, state: result.data };
+      if (hasValidationCode(result.error, 'outdated_version')) {
+        return { ok: false, error: 'outdated' };
+      }
+      return { ok: false, error: offlineOrUnknown(result.error) };
+    },
+  };
+}
+
+export const consentsApi = createConsentsApi(appM1);

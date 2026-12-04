@@ -10,7 +10,7 @@ import { colors } from '@/theme/tokens';
 
 import { familyDraftStore, type DraftStore } from './family-draft';
 import {
-  pendingOnboardingApi,
+  onboardingApi,
   type AccountConsentType,
   type CreateFamilyError,
   type LegalDocument,
@@ -57,7 +57,7 @@ export function ConsentsStep({
   onMissingFamily,
   onBack,
   openDocument,
-  api = pendingOnboardingApi,
+  api = onboardingApi,
   draftStore = familyDraftStore,
 }: ConsentsStepProps) {
   const { t } = useTranslation();

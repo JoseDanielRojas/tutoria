@@ -1,10 +1,10 @@
-/**
- * Onboarding calls the consents step needs. The shapes mirror `packages/contracts` in #8
- * (`LegalDocument`, `ConsentGrant`, `OnboardingRequest`); task 1 replaces them with the contract
- * types and implements this interface with the generated API client.
- */
+import { appM1 } from '@/api/app';
+import { dataOf, offlineOrUnknown, type M1Api } from '@/api/m1';
+
+/** The onboarding calls the consents step needs (M01-R04). */
 export type AccountConsentType = 'terms' | 'privacy_policy';
 
+/** `LegalDocument` in the contract, with `type` open so screens can skip later modules' types. */
 export interface LegalDocument {
   type: string;
   version: string;
@@ -41,9 +41,22 @@ export interface OnboardingApi {
   createFamily(request: CreateFamilyRequest): Promise<CreateFamilyResult>;
 }
 
-/** Until the API client exists (task 1), the step shows its load-error state. */
-export const pendingOnboardingApi: OnboardingApi = {
-  getLegalDocuments: () =>
-    Promise.reject(new Error('GET /v1/legal/versions arrives with the API client (M01 task 1)')),
-  createFamily: async () => ({ ok: false, error: 'unknown' }),
-};
+/**
+ * `GET /v1/legal/versions` and `POST /v1/onboarding` (BE-AUTH-01, BE-AUTH-08). `CONFLICT` means
+ * the profile exists already (`profile_exists`), so the guard re-routes.
+ */
+export function createOnboardingApi(m1: M1Api): OnboardingApi {
+  return {
+    getLegalDocuments: async () => (await dataOf(m1.legalVersions())).documents,
+    async createFamily(request) {
+      const result = await m1.onboard(request);
+      if (result.ok) return { ok: true };
+      const { error } = result;
+      if (error.kind === 'conflict') return { ok: false, error: 'alreadyCreated' };
+      if (error.kind === 'validation') return { ok: false, error: 'validation' };
+      return { ok: false, error: offlineOrUnknown(error) };
+    },
+  };
+}
+
+export const onboardingApi = createOnboardingApi(appM1);

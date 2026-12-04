@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/Button';
 import { Notice } from '@/components/ui/Notice';
 
 import { checklistVisibilityStore, type ChecklistVisibilityStore } from './checklist-visibility';
-import { pendingSetupApi, type SetupApi, type SetupStatus } from './setup-api';
+import { setupApi, type SetupApi, type SetupStatus } from './setup-api';
 import {
   CALENDAR_SETUP_AVAILABLE,
   buildSetupItems,
@@ -48,7 +48,7 @@ export interface GuardianSetupProps {
 export function GuardianSetup({
   onNavigate,
   refreshKey,
-  api = pendingSetupApi,
+  api = setupApi,
   store = checklistVisibilityStore,
   calendarAvailable = CALENDAR_SETUP_AVAILABLE,
 }: GuardianSetupProps) {

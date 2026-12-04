@@ -29,6 +29,38 @@ import type { ApiError, Schema } from './errors';
 /** A parsed response, or the app error the screens switch on. */
 export type M1Result<T> = { ok: true; data: T } | { ok: false; error: ApiError };
 
+/** Thrown by `dataOf` for reads whose screens show a load error; carries the kind only. */
+export class ApiFailure extends Error {
+  constructor(readonly error: ApiError) {
+    super(`API ${error.kind}`);
+    this.name = 'ApiFailure';
+  }
+}
+
+/** The data of a read, or an `ApiFailure` for the screens whose loads reject. */
+export async function dataOf<T>(result: Promise<M1Result<T>>): Promise<T> {
+  const settled = await result;
+  if (settled.ok) return settled.data;
+  throw new ApiFailure(settled.error);
+}
+
+/** `offline` stays `offline`; any other error is `unknown` for screens with no finer state. */
+export const offlineOrUnknown = (error: ApiError): 'offline' | 'unknown' =>
+  error.kind === 'offline' ? 'offline' : 'unknown';
+
+/**
+ * Whether a `VALIDATION` error names `code` in its `details`. The API sends
+ * `[{ path, code }]` there (BE-X-04); the contract leaves `details` open, so this reads it
+ * defensively.
+ */
+export function hasValidationCode(error: ApiError, code: string): boolean {
+  if (error.kind !== 'validation' || !Array.isArray(error.details)) return false;
+  return error.details.some(
+    (issue: unknown) =>
+      typeof issue === 'object' && issue !== null && 'code' in issue && issue.code === code,
+  );
+}
+
 /** `204 No Content`: the client gives `null` for an empty body. */
 const NO_CONTENT: Schema<null> = {
   safeParse: (value) => (value === null ? { success: true, data: null } : { success: false }),

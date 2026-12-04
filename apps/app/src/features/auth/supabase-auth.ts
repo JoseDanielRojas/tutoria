@@ -24,6 +24,17 @@ export function createSupabase(
   });
 }
 
+let shared: SupabaseClient | null | undefined;
+
+/**
+ * The app's one Supabase client, shared by `AuthProvider` and the API client so a single refresh
+ * loop owns the guardian session. Built on first use.
+ */
+export function appSupabase(): SupabaseClient | null {
+  if (shared === undefined) shared = createSupabase();
+  return shared;
+}
+
 function fail(error: AuthErrorLike): AuthResult {
   return { ok: false, error: authErrorKey(error) };
 }

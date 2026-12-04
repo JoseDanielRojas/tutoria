@@ -10,7 +10,7 @@ import { TextField } from '@/components/ui/TextField';
 
 import { devicePairingStore, type DevicePairingStore } from './device-secret';
 import {
-  pendingStudentModeApi,
+  studentModeApi,
   type DevicePlatform,
   type StudentModeApi,
   type StudentModeError,
@@ -43,7 +43,7 @@ export function StudentModeSetup({
   defaultDeviceName,
   onPaired,
   onCancel,
-  api = pendingStudentModeApi,
+  api = studentModeApi,
   store = devicePairingStore,
 }: StudentModeSetupProps) {
   const { t } = useTranslation();
