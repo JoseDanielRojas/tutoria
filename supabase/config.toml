@@ -25,7 +25,7 @@ enabled = false
 enabled = true
 
 [db.seed]
-# Seeds after migrations on `supabase db reset`. supabase/seed.sql lands in its own PR.
+# Seeds after migrations on `supabase db reset`. supabase/seed.sql is empty until the seed PR.
 enabled = true
 sql_paths = ["./seed.sql"]
 

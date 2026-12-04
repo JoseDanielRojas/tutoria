@@ -4,14 +4,16 @@ import { z } from 'zod';
 /**
  * Service-role access (bypasses RLS). Exposed only through the `@tutoria/db/service`
  * subpath so it is never imported by accident; apps/api restricts that import to
- * workers and admin modules via ESLint (DB-04, CLAUDE.md privacy rules).
+ * workers, admin modules and the privileged auth repos via ESLint (DB-04, CLAUDE.md
+ * privacy rules). `actor: 'auth'` covers identity lookups that must run before user
+ * claims exist (BE-X-03) and service-only auth tables such as `pin_attempts` (DB-13).
  *
  * Callers MUST still filter every query by `scope.familyId`. Admin reads of family
  * data MUST also write `audit_log` (DB-33).
  */
 export const ServiceScope = z
   .object({
-    actor: z.enum(['worker', 'admin']),
+    actor: z.enum(['worker', 'admin', 'auth']),
     /** Family the work is scoped to. `null` only for cross-family maintenance jobs. */
     familyId: z.guid().nullable(),
     /** Short machine-readable reason, e.g. a queue name (`material.extract`). Never content. */

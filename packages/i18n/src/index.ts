@@ -3,9 +3,12 @@ import i18next, { type i18n } from 'i18next';
 import { en } from './locales/en.ts';
 import { esCR, type Messages } from './locales/es-CR.ts';
 
-export const SUPPORTED_LOCALES = ['es-CR', 'en'] as const;
-export type Locale = (typeof SUPPORTED_LOCALES)[number];
-export const DEFAULT_LOCALE: Locale = 'es-CR';
+import { DEFAULT_LOCALE, type Locale } from './locales.ts';
+
+export { SUPPORTED_LOCALES, DEFAULT_LOCALE } from './locales.ts';
+export type { Locale } from './locales.ts';
+export { INTEREST_LABEL_IDS, interestText, interestMessage } from './interests.ts';
+export type { InterestLabelId, InterestText } from './interests.ts';
 
 export const resources = {
   'es-CR': { translation: esCR },

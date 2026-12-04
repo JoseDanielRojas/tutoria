@@ -13,6 +13,7 @@ describe('env loader (specs/backend.md §17)', () => {
     expect(() => loadEnv({ ANTHROPIC_API_KEY: 'sk-secret' })).toThrow(EnvError);
     try {
       loadEnv({ ANTHROPIC_API_KEY: 'sk-secret', PORT: 'nope' });
+      expect.unreachable();
     } catch (err) {
       expect(err).toBeInstanceOf(EnvError);
       const e = err as EnvError;

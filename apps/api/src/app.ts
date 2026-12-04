@@ -1,10 +1,13 @@
 import type { ErrorResponse } from '@tutoria/contracts';
 import { Hono, type Context } from 'hono';
 import { HTTPException } from 'hono/http-exception';
-import { requestId, type RequestIdVariables } from 'hono/request-id';
+import { requestId } from 'hono/request-id';
 import { ZodError } from 'zod';
+import type { ApiDeps } from './deps.ts';
 import { AppError, DEFAULT_HTTP_STATUS } from './lib/errors.ts';
+import type { AppEnv } from './lib/hono-env.ts';
 import { safeErrorFields, type Logger } from './lib/logger.ts';
+import { v1Routes } from './routes.ts';
 
 export type ReadinessCheck = () => Promise<void>;
 
@@ -12,9 +15,11 @@ export interface AppDeps {
   logger: Logger;
   /** Named checks for `GET /readyz` [BE-X-10], e.g. `{ db: pingDb }`. */
   readinessChecks?: Record<string, ReadinessCheck>;
+  /** `/v1` module dependencies. Without them only health routes exist (unit tests). */
+  api?: ApiDeps;
 }
 
-export type AppEnv = { Variables: RequestIdVariables };
+export type { AppEnv };
 
 function errorBody(err: AppError): ErrorResponse {
   return {
@@ -33,23 +38,28 @@ function toAppError(err: unknown): AppError {
     const details = err.issues.map((i) => ({ path: i.path.map(String), code: i.code }));
     return new AppError('VALIDATION', DEFAULT_HTTP_STATUS.VALIDATION, 'Invalid request', details);
   }
+  // Malformed JSON from `c.req.json()`. The parser message can quote the body, so drop it.
+  if (err instanceof SyntaxError) {
+    return new AppError('VALIDATION', DEFAULT_HTTP_STATUS.VALIDATION, 'Malformed request body');
+  }
   if (err instanceof HTTPException) {
+    if (err.status >= 500) return new AppError('INTERNAL');
+    // Client errors keep their status (e.g. 413, 415) with the closest 4xx code.
     const byStatus = {
-      400: 'VALIDATION',
       401: 'UNAUTHORIZED',
       403: 'FORBIDDEN',
       404: 'NOT_FOUND',
       409: 'CONFLICT',
       429: 'RATE_LIMITED',
     } as const;
-    const code = byStatus[err.status as keyof typeof byStatus] ?? 'INTERNAL';
-    return new AppError(code);
+    const code = byStatus[err.status as keyof typeof byStatus] ?? 'VALIDATION';
+    return new AppError(code, err.status);
   }
   return new AppError('INTERNAL');
 }
 
 /** Builds the Hono app. Pure wiring: no env reads, no I/O at import time (testable). */
-export function createApp({ logger, readinessChecks = {} }: AppDeps): Hono<AppEnv> {
+export function createApp({ logger, readinessChecks = {}, api }: AppDeps): Hono<AppEnv> {
   const app = new Hono<AppEnv>();
 
   app.use(requestId());
@@ -88,7 +98,7 @@ export function createApp({ logger, readinessChecks = {} }: AppDeps): Hono<AppEn
   });
 
   // `/v1` modules are mounted here as they land (BE-X-01). Unmatched routes fall to notFound.
-  const v1 = new Hono<AppEnv>();
+  const v1 = api ? v1Routes(api) : new Hono<AppEnv>();
   app.route('/v1', v1);
 
   app.notFound((c) => {

@@ -1,5 +1,6 @@
 import { Writable } from 'node:stream';
 import { ErrorResponse } from '@tutoria/contracts';
+import { HTTPException } from 'hono/http-exception';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { createApp } from './app.ts';
@@ -96,6 +97,48 @@ describe('BE-X-04 error mapping', () => {
     const body = ErrorResponse.parse(JSON.parse(text));
     expect(body.error.code).toBe('VALIDATION');
     expect(body.error.details).toEqual([{ path: ['age'], code: 'invalid_type' }]);
+  });
+
+  it('BE-X-04 maps malformed JSON to VALIDATION 400 without echoing the body', async () => {
+    const { app, lines } = setup();
+    app.post('/boom/json', async (c) => c.json(await c.req.json<unknown>()));
+    const res = await app.request('/boom/json', {
+      method: 'POST',
+      body: '{bad json secret-value',
+      headers: { 'content-type': 'application/json' },
+    });
+    expect(res.status).toBe(400);
+    const text = await res.text();
+    expect(text).not.toContain('secret-value');
+    expect(ErrorResponse.parse(JSON.parse(text)).error.code).toBe('VALIDATION');
+    expect(lines.join('')).not.toContain('secret-value');
+    expect(lines.join('')).not.toContain('"level":50');
+  });
+
+  it.each([
+    [400, 'VALIDATION'],
+    [401, 'UNAUTHORIZED'],
+    [413, 'VALIDATION'],
+    [415, 'VALIDATION'],
+    [429, 'RATE_LIMITED'],
+  ] as const)('BE-X-04 keeps HTTPException client status %i as %s', async (status, code) => {
+    const { app } = setup();
+    app.get('/boom/http', () => {
+      throw new HTTPException(status);
+    });
+    const res = await app.request('/boom/http');
+    expect(res.status).toBe(status);
+    expect(ErrorResponse.parse(await res.json()).error.code).toBe(code);
+  });
+
+  it('BE-X-04 maps HTTPException 5xx to INTERNAL 500', async () => {
+    const { app } = setup();
+    app.get('/boom/http5xx', () => {
+      throw new HTTPException(502);
+    });
+    const res = await app.request('/boom/http5xx');
+    expect(res.status).toBe(500);
+    expect(ErrorResponse.parse(await res.json()).error.code).toBe('INTERNAL');
   });
 
   it('BE-X-06 maps unknown errors to INTERNAL and never returns or logs their message', async () => {
