@@ -10,6 +10,9 @@ One task per PR (`feat/<req-id>-<slug>`), in order. Owner: Developer A unless ma
 
 ## Tasks
 - [ ] 1. API client for M1 + mocks validated against contract schemas; central error mapping; single-flight student token refresh; logger scrubbing test — covers M01-R18, M01-R20, test: `src/api/mocks/m1.test.ts`, `src/api/client.test.ts`, `src/lib/logger.test.ts` (M01-AC12, M01-AC14).
+  Split in two PRs, because the M1 contract schemas are still in #8:
+  - 1a. transport: guardian and student tokens, the central error mapping by code, one refresh on `UNAUTHORIZED` and none on `PIN_INCORRECT`, single-flight student refresh, offline, the app logger with its scrubbing test — test: `src/api/client.test.ts`, `src/api/errors.test.ts`, `src/lib/logger.test.ts` (M01-AC12, M01-AC14). No contract schemas: unknown codes and bodies map to `unknown`;
+  - 1b. after #8 merges: the M1 endpoints parsed with the contract schemas, mocks validated against them (`src/api/mocks/m1.test.ts`), and the screens' pending APIs wired to the client.
 - [ ] 2. Auth screens: welcome, sign-up, sign-in (email+password, magic link, Google, Apple) — covers M01-R01, test: component tests (`src/features/auth/*.test.tsx`). The Playwright `auth.spec.ts` moves to task 14, because it needs a running Supabase. Draft: #20.
 - [ ] 3. Root route guard deriving mode/step from `GET /v1/me` and the stored device secret; move the shell's student tabs under `student/(tabs)/` so the profile picker opens outside the tab bar — covers M01-R03, M01-R14 (routing part), test: `src/features/guard/resolve-route.test.ts`, `src/features/guard/RouteGuard.test.tsx` (M01-AC02). Tests stay out of `src/app/`, where Expo Router would treat them as routes. `GET /v1/me` is injected through a `MeApi` interface; task 1 provides the real one. Draft: #21.
 - [ ] 4. `OnboardingProgress` + family step with local draft — covers M01-R02, test: component.
