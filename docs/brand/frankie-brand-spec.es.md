@@ -6,16 +6,16 @@ Documento de implementación para Claude. Las decisiones marcadas como propuesta
 FRANKIE TUTORIA es el compañero de estudio personalizado de niños en edad escolar. Conoce el contexto académico aportado por sus responsables: temarios, cronogramas, criterios de evaluación, materiales y fechas. Facilita repasos, explicaciones, práctica y seguimiento del dominio. Público inicial: niños de primaria que necesitan acompañamiento para estudiar solos; comprador y supervisor: padre o responsable. La expansión a secundaria y educación superior no debe exigir cambiar la marca. Promesa: «Nunca estudias solo». Mensaje al padre: «Su propio tutor. Tu tranquilidad». No prometer notas ni resultados garantizados.
 
 ## 2. Identidad visual
-- Logotipo: FRANKIE en mayúsculas, peso 800–900, formas geométricas redondeadas; TUTORIA en mayúsculas, una sola palabra, peso 700–800, sin separación de IA ni cápsula independiente. FRANKIE en violeta (#6254E8); TUTORIA centrado debajo, en blanco con «IA» en menta (#38D9B5). Colores planos: el logotipo no usa el gradiente (concepto tipográfico, 2026-12-03). En texto corriente, usar Frankie Tutoría. Mantener una variante monocromática y un isotipo F reconocible a 24 px: F blanca con una sonrisa y tres destellos amarillos (#FFCA68) sobre el fondo oscuro. El avatar es independiente del logotipo.
+- Logotipo: FRANKIE en mayúsculas, peso 800–900, formas geométricas redondeadas; TUTORIA en mayúsculas, una sola palabra, peso 700–800, sin separación de IA ni cápsula independiente. FRANKIE en violeta (#6254E8); TUTORIA centrado debajo, en blanco con «IA» en menta (#38D9B5). Colores planos: el logotipo no usa el gradiente (concepto tipográfico, 2026-12-03). En texto corriente, usar Frankie Tutoría. Mantener una variante monocromática y un isotipo F reconocible a 24 px: F blanca con una sonrisa y tres destellos en neón menta (#21F8E6), dentro de un marco de neón violeta sobre el fondo azul espacial (2026-12-03). El avatar es independiente del logotipo.
 - Tipografía propuesta: Plus Jakarta Sans para títulos y UI, con Nunito Sans como alternativa; fallback system-ui. No usar tipografía excesivamente infantil. Títulos 28–40 px desktop, 24–32 móvil; cuerpo 16 px; etiquetas 12–14 px; altura de línea 1.5 para lectura.
 - Voz: cálida, concreta, respetuosa; explicar sin infantilizar, celebrar esfuerzo y estrategias, no comparar estudiantes. Español de Costa Rica como punto de partida; localización configurable.
 
 ## 3. Tokens de diseño (propuesta)
 ```css
 :root {
-  --bg: #101329;
-  --surface: #20243D;
-  --surface-raised: #292E4B;
+  --bg: #08082C; /* azul espacial, 2026-12-03 (v1.0: #101329) */
+  --surface: #16163E;
+  --surface-raised: #1F1F4C;
   --primary: #6254E8;
   --accent: #38D9B5;
   --reward: #FFCA68;

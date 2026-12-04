@@ -24,7 +24,7 @@ FRANKIE TUTORIA is a personal study companion for school-age children. It knows 
 - TUTORIA in capitals, as one word, weight 700-800. "IA" is not split off and has no separate capsule.
 - FRANKIE in the brand violet (#6254E8); TUTORIA centered under it, in white with "IA" in mint (#38D9B5). Flat colors: the logo does not use the gradient (typographic concept, 2026-12-03).
 - In running text, write "Frankie Tutoría". The repository keeps "Frankie TutorIA" pending Jose's decision (see the ADR).
-- Keep a monochrome variant and an "F" isotype that stays recognizable at 24 px: a white F with a yellow (#FFCA68) smile and three yellow sparks on the dark ground.
+- Keep a monochrome variant and an "F" isotype that stays recognizable at 24 px: a white F with a mint neon (#21F8E6) smile and three mint neon sparks, inside a violet neon frame on the space blue ground (2026-12-03).
 - The avatar is separate from the logo.
 
 ### Typography (proposal)
@@ -45,9 +45,9 @@ FRANKIE TUTORIA is a personal study companion for school-age children. It knows 
 
 ```css
 :root {
-  --bg: #101329;
-  --surface: #20243D;
-  --surface-raised: #292E4B;
+  --bg: #08082C; /* deep space blue, 2026-12-03 (v1.0: #101329) */
+  --surface: #16163E;
+  --surface-raised: #1F1F4C;
   --primary: #6254E8;
   --accent: #38D9B5;
   --reward: #FFCA68;

@@ -18,9 +18,9 @@ The first brand values below come from the brand spec. **(derived)** marks value
 
 | Role | Value | Use |
 |---|---|---|
-| `ground` | `#101329` | App background |
-| `surface-1` | `#20243D` | Panels, nav, dock |
-| `surface-2` | `#292E4B` | Lifted/focused tile, options, chips |
+| `ground` | `#08082C` | App background: the deep space blue of the brand art (2026-12-03) |
+| `surface-1` | `#16163E` (derived, same indigo hue) | Panels, nav, dock |
+| `surface-2` | `#1F1F4C` (derived, same indigo hue) | Lifted/focused tile, options, chips |
 | `surface-3` | `#343A5E` (derived) | Tracks, selected option, disabled fills |
 | `line` | `#3A4066` (derived) | 2 px outlines on pending tiles and inputs |
 | `text` / `text-2` / `text-3` | `#F6F7FC` / `#B9C1D9` / derived (AA on `surface-1`) | Primary text, secondary text, and placeholder/inactive text |

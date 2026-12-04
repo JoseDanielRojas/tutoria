@@ -35,13 +35,13 @@ Adopt the brand as the visual direction of the app. It is a **redesign of the id
 | Mint means mastered. | Mint means progress, focus and mastered. Mastered always carries a check badge or the word, so it never relies on color. | Brand spec §3 ("no depender del color"). |
 | Barlow Condensed for titles in sentence case, the system face for reading. | Plus Jakarta Sans (bundled) for UI and reading text, scaling with font scale (3 steps). Barlow Condensed 800 in capitals only for cinematic titles: the home hero and cover titles. | Brand spec §2. Developer A was asked to evaluate keeping Barlow for cinematic titles. |
 | The display face is never set in capitals. | Capitals are allowed for the logo, the hero title and cover titles only. Never for running text, buttons or labels. | Brand spec §2 and §5, and the deck. |
-| Logo: "Frankie" over "Tutor" + amber "IA". | Logo: FRANKIE TUTORIA, all capitals: FRANKIE in violet, TUTORIA centered under it in white with "IA" in mint, flat colors (typographic concept, 2026-12-03). Plus a monochrome variant and an "F" isotype readable at 24 px (white F, yellow smile and sparks), shipped as an SVG asset. | Brand spec §2. |
+| Logo: "Frankie" over "Tutor" + amber "IA". | Logo: FRANKIE TUTORIA, all capitals: FRANKIE in violet, TUTORIA centered under it in white with "IA" in mint, flat colors (typographic concept, 2026-12-03). Plus a monochrome variant and an "F" isotype readable at 24 px (white F, mint neon smile and sparks, violet neon frame), shipped as an SVG asset. | Brand spec §2. |
 | One fixed teacher character. | Two presentation styles of the same tutor, **Frankie Amigable** (`friendly`) and **Frankie Dinámico** (`dynamic`):<br>- Same engine, pillars, hints, difficulty and grading.<br>- They differ only in art, animation and wording. | Brand spec §4, the deck. |
 | Card radius 14 px. | 16 px for cards and covers, 12 px for controls. | Brand spec §3 and §8. |
 
 ### What stays in DESIGN.md
 
-- The navy ground with tonal surfaces. The values move to the brand's `#101329`, `#20243D` and `#292E4B`.
+- The navy ground with tonal surfaces. The values move to the deep space blue of the brand art, `#08082C`, with surfaces in the same indigo hue (`#16163E`, `#1F1F4C`) (2026-12-03; the brand spec v1.0 had `#101329`, `#20243D` and `#292E4B`).
 - **Never-Dim-Text.** Out-of-focus things recede by surface and art opacity, never by text opacity.
 - **Lift-Not-Line.** The current item lifts 2-4 px, gets a ring (now mint) and moves up one surface step. Reduce Motion removes the lift and keeps the ring.
 - **Art-Only Subject Color.**
