@@ -134,6 +134,22 @@ export type PlanGenerateJob = z.infer<typeof PlanGenerateJob>;
 /** Cron jobs carry no data. */
 export const EmptyJob = z.object({}).passthrough();
 
+/** Payload every cron job is scheduled with: an empty object, never `null`. */
+export const CRON_DATA: Readonly<Record<string, never>> = Object.freeze({});
+
+/**
+ * Schedules a cron job (§14) with `CRON_DATA`. pg-boss stores `data = null` when none is given,
+ * and the worker's payload check (`z.object({})`) rejects null, so such a job would be dropped.
+ */
+export async function scheduleCron(
+  boss: Pick<PgBoss, 'schedule'>,
+  queue: QueueName,
+  cron: string,
+  options: { tz?: string } = {},
+): Promise<void> {
+  await boss.schedule(queue, cron, { ...CRON_DATA }, options);
+}
+
 export interface SendOptions {
   /**
    * Idempotency key (§14): the material id for material jobs, the session id for summaries, the

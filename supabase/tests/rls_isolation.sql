@@ -72,7 +72,7 @@ insert into students (id, family_id, display_name, birth_date, grade, level) val
   ('5a200000-0000-0000-0000-000000000000', '0000000a-0000-0000-0000-000000000000', 'Mateo', '2013-05-01', 7, 'secondary'),
   ('5b100000-0000-0000-0000-000000000000', '0000000b-0000-0000-0000-000000000000', 'Lucía', '2015-01-01', 5, 'primary');
 insert into subjects (id, code, name_es, name_en) values
-  ('50b00000-0000-0000-0000-000000000000', 'math', 'Matemáticas', 'Math');
+  ('50b00000-0000-0000-0000-000000000000', 'rls_test_math', 'Matemáticas', 'Math');
 insert into schools (id, name) values (pg_temp.id('e0', '00'), 'Escuela');
 insert into template_topics (id, subject_id, grade, title) values
   (pg_temp.id('e1', '00'), '50b00000-0000-0000-0000-000000000000', 4, 'Fracciones');
