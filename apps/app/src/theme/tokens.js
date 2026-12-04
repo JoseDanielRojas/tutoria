@@ -60,7 +60,7 @@ const contrastPairs = [
   { fg: 'primary', bg: 'ground', min: 3 },
 ];
 
-// Logo and the hero accent stroke only: never text paragraphs or controls (X01-R02).
+// The hero accent stroke only (the logo uses flat colors, X01-R01): never text or controls (X01-R02).
 const brandGradient = {
   angle: 100,
   stops: [
