@@ -34,6 +34,7 @@ function fakeStores() {
     clear: jest.fn<Promise<void>, []>(async () => undefined),
   };
   const sessions: jest.Mocked<StudentSessionStore> = {
+    load: jest.fn<Promise<StudentSession | null>, []>(async () => null),
     save: jest.fn<Promise<void>, [StudentSession]>(async () => undefined),
     clear: jest.fn<Promise<void>, []>(async () => undefined),
   };

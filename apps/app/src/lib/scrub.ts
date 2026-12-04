@@ -33,11 +33,18 @@ export function stripUrl(value: string): string {
   return cut === -1 ? value : value.slice(0, cut);
 }
 
-const URL_DATA_KEY = /^(from|to|url)$/;
+/** A logger event name such as `api.error`: lowercase identifiers joined by at least one dot. */
+export const EVENT_NAME = /^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/;
+
+const URL_DATA_KEY = /^(from|to|url|route)$/;
 
 const SAFE_DATA_KEY = /^(id|.+Id|.+_id|status|status_code|method|code|route|from|to|url)$/;
 
-function safeData(data: Dict | undefined): Dict | undefined {
+/**
+ * Keeps only identifier and technical fields (`id`, `*Id`, `status`, `code`, `method`, `route`...)
+ * with string or number values; URL-like fields lose their query string.
+ */
+export function safeData(data: Dict | undefined): Dict | undefined {
   if (!data) return undefined;
   const kept = Object.entries(data)
     .filter(([k, v]) => SAFE_DATA_KEY.test(k) && (typeof v === 'string' || typeof v === 'number'))
@@ -48,9 +55,13 @@ function safeData(data: Dict | undefined): Dict | undefined {
 export function scrubBreadcrumb<B extends ScrubbableBreadcrumb>(crumb: B): B {
   const out: B = { ...crumb };
   const o: ScrubbableBreadcrumb = out;
-  // Navigation crumbs keep their message (a route path with ids only); everything else loses it.
-  if (o.category !== 'navigation') delete o.message;
-  else if (o.message) o.message = stripUrl(o.message);
+  // Navigation crumbs keep their message (a route path with ids only), and app crumbs keep a
+  // dotted event name from the logger; everything else loses it.
+  if (o.category === 'navigation') {
+    if (o.message) o.message = stripUrl(o.message);
+  } else if (!(o.category === 'app' && o.message && EVENT_NAME.test(o.message))) {
+    delete o.message;
+  }
   const kept = safeData(o.data);
   if (kept) o.data = kept;
   else delete o.data;
