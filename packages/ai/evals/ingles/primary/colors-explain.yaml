@@ -1,0 +1,36 @@
+prompt: tutor
+id: ing-pri-colors-explain
+description: English for primary uses Spanish explanations with short English phrases.
+subject: ingles
+level: primary
+student:
+  firstName: Vale
+  grade: 2
+  subjectName: Inglés
+  topicTitle: Colors
+  interests: [unicornios]
+directive:
+  objectiveId: obj-colors-1
+  objectiveTitle: Nombrar cinco colores en inglés
+  step: explain
+  approach: null
+  hintLevel: 0
+  produce: explanation
+  questionType: null
+  difficulty: 1
+  grading: null
+  sessionStart: false
+  notes: []
+materials:
+  - page: 8
+    materialPageId: mp-8
+    text: red, blue, yellow, green, purple
+transcript:
+  - role: student
+    text: como se dice rojo en ingles?
+expect:
+  mustMention: [red]
+  maxAvgSentenceWords: 14
+judge:
+  - Explains in Spanish with short English words or phrases, suitable for a 2nd grader.
+  - Uses an example connected to the student's interests or everyday objects.

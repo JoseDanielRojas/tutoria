@@ -69,12 +69,12 @@ const NO_CONTENT: Schema<null> = {
 const id = (value: string) => encodeURIComponent(value);
 
 /**
- * The M1 endpoints (M01-R20), each response parsed with its `packages/contracts` schema. A 2xx
- * body that does not match is `unknown` and logs `api.invalid_response` with the route and status
- * only. Request bodies are typed with the contract; the screens validate what the user typed.
+ * Sends `request` and parses a 2xx body with `schema`. A body that does not match is `unknown`
+ * and logs `api.invalid_response` with the method, route and status only. Shared by the
+ * per-module APIs (`m1.ts`, `m3.ts`).
  */
-export function createM1Api(client: ApiClient, log: Logger = logger) {
-  async function call<T>(request: ApiRequest, schema: Schema<T>): Promise<M1Result<T>> {
+export function createCaller(client: ApiClient, log: Logger = logger) {
+  return async function call<T>(request: ApiRequest, schema: Schema<T>): Promise<M1Result<T>> {
     const result = await client.request(request);
     if (!result.ok) return result;
     const parsed = schema.safeParse(result.data);
@@ -85,7 +85,16 @@ export function createM1Api(client: ApiClient, log: Logger = logger) {
       status: result.status,
     });
     return { ok: false, error: { kind: 'unknown', status: result.status, code: null } };
-  }
+  };
+}
+
+/**
+ * The M1 endpoints (M01-R20), each response parsed with its `packages/contracts` schema. A 2xx
+ * body that does not match is `unknown` and logs `api.invalid_response` with the route and status
+ * only. Request bodies are typed with the contract; the screens validate what the user typed.
+ */
+export function createM1Api(client: ApiClient, log: Logger = logger) {
+  const call = createCaller(client, log);
 
   return {
     // Identity and onboarding (BE-AUTH-01, BE-AUTH-07) ----------------------------------------
