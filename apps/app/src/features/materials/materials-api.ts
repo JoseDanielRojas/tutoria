@@ -11,10 +11,13 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
+import { useEffect } from 'react';
 
 import { appM3 } from '@/api/app';
 import { dataOf } from '@/api/m1';
 import type { M3Api, MaterialAuth } from '@/api/m3';
+
+import { uploadQueue, type UploadQueue } from './upload-queue';
 
 /** Query keys (design *Data flow*): ids only. */
 export const materialKeys = {
@@ -149,4 +152,20 @@ export function useConfirmMaterial(materialId: string, { api = appM3 }: Material
       ]);
     },
   });
+}
+
+/**
+ * Refreshes a student's list once the upload queue creates their material (M03-R07, R08), so the
+ * new material shows under "Procesando" without a reload. Mounted with the tab bar.
+ */
+export function useRefreshOnUpload(queue: Pick<UploadQueue, 'subscribe'> = uploadQueue) {
+  const client = useQueryClient();
+  useEffect(
+    () =>
+      queue.subscribe((state) => {
+        if (state.phase !== 'done') return;
+        void client.invalidateQueries({ queryKey: materialKeys.list(state.material.studentId) });
+      }),
+    [queue, client],
+  );
 }

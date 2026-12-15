@@ -64,13 +64,20 @@ async function renderTab(apis: ReturnType<typeof fakeApis>, onAddStudent = jest.
     defaultOptions: { queries: { retry: false, gcTime: Infinity } },
   });
   clients.push(client);
+  const onUpload = jest.fn();
   await renderWithProviders(
     <QueryClientProvider client={client}>
-      <MaterialTab onAddStudent={onAddStudent} m1={apis.m1} api={apis.api} now={() => NOW} />
+      <MaterialTab
+        onAddStudent={onAddStudent}
+        onUpload={onUpload}
+        m1={apis.m1}
+        api={apis.api}
+        now={() => NOW}
+      />
       <DotProbe m1={apis.m1} api={apis.api} />
     </QueryClientProvider>,
   );
-  return { onAddStudent };
+  return { onAddStudent, onUpload };
 }
 
 const group = (name: string) => screen.getByRole('header', { name });
@@ -176,6 +183,13 @@ describe('M03-R01 Material tab', () => {
 
   it('M03-R19 shows the empty state for a student with no material', async () => {
     await renderTab(fakeApis());
+    expect(await screen.findByText('Todavía no hay material de Sofi.')).toBeOnTheScreen();
+  });
+
+  it('M03-R03 opens the new upload for the student shown', async () => {
+    const { onUpload } = await renderTab(fakeApis());
+    await fireEvent.press(await screen.findByRole('button', { name: 'Subir material' }));
+    expect(onUpload).toHaveBeenCalledWith(MOCK_IDS.student);
     expect(await screen.findByText('Todavía no hay material de Sofi.')).toBeOnTheScreen();
   });
 
