@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Sesión con Frankie</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Barlow+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ground:#05051d;--s1:#16163e;--s2:#1f1f4c;--s3:#2a2a5e;--line:#36366f;--stage:#020210;
+    --text:#f6f7fc;--text2:#b9c1d9;--text3:#9aa3c0;--primary:#6254e8;--mint:#38d9b5;--onmint:#0b2a23;
+    --reward:#ffca68;--onreward:#2a1d00;--reinforce:#ff8a5c;--danger:#ff8291;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#0b0b26;color:var(--text);font-family:'Plus Jakarta Sans',system-ui,sans-serif;padding:32px 28px 60px}
+  header{max-width:1500px;margin:0 auto 26px}
+  h1{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:40px;text-transform:uppercase}
+  h1 span{color:var(--primary)}
+  .lead{color:var(--text2);font-size:15px;margin-top:6px;max-width:980px;line-height:1.5}
+  .strip{display:flex;gap:24px;overflow-x:auto;padding-bottom:16px;max-width:1500px;margin:0 auto}
+  .col{flex:0 0 auto;width:300px}
+  .step{font-size:12px;font-weight:700;color:var(--mint);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+  .cap{font-size:13px;color:var(--text2);margin-bottom:10px;min-height:54px;line-height:1.4}
+  .phone{width:300px;height:640px;background:var(--ground);border:1px solid var(--line);border-radius:34px;padding:14px 12px 12px;position:relative;overflow:hidden;display:flex;flex-direction:column;gap:9px}
+  .bar{display:flex;align-items:center;gap:8px}
+  .cover{width:26px;height:38px;border-radius:5px;background:linear-gradient(160deg,#6254e8,#38d9b5);flex:0 0 auto}
+  .bar .t{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:20px;line-height:1}
+  .bar .m{font-size:11px;color:var(--text3)}
+  .x{margin-left:auto;font-size:12px;font-weight:700;color:var(--text2);border:1px solid var(--line);border-radius:999px;padding:5px 10px}
+  .pillars{display:flex;gap:5px}
+  .stub{width:34px;height:44px;border-radius:9px;border:2px solid var(--line);display:grid;place-items:center;font-family:'Barlow Condensed';font-weight:800;font-size:19px;color:var(--text3);flex:0 0 auto}
+  .stub.done{background:var(--s1);border-color:var(--s1);color:var(--mint);position:relative}
+  .stub.done::after{content:"✓";position:absolute;top:-6px;right:-5px;background:var(--mint);color:var(--onmint);font-size:9px;width:14px;height:14px;border-radius:50%;display:grid;place-items:center;font-family:system-ui}
+  .cur{flex:1;border-radius:10px;background:var(--s2);box-shadow:0 0 0 2px var(--mint) inset;padding:5px 9px;display:flex;flex-direction:column;justify-content:center}
+  .cur b{font-size:12px}.cur span{font-size:10.5px;color:var(--text2)}
+  .track{height:4px;border-radius:9px;background:var(--s3);margin-top:4px}.track i{display:block;height:100%;background:var(--mint);border-radius:9px}
+  .board{background:var(--s1);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:7px}
+  .board .h{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.8px}
+  .board .h em{margin-left:auto;font-style:normal;color:var(--text2);text-transform:none;letter-spacing:0}
+  .frankie{width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#8f83ff,#3a2fb0);display:grid;place-items:center;font-size:20px;flex:0 0 auto;box-shadow:0 0 0 2px var(--ground),0 0 0 4px var(--primary)}
+  .frankie.sm{width:26px;height:26px;font-size:13px;box-shadow:none}
+  .state{font-size:10.5px;font-weight:700;color:var(--primary);background:rgba(98,84,232,.16);border-radius:999px;padding:3px 8px}
+  .formula{font-family:'Cambria Math','Times New Roman',serif;font-size:24px;text-align:center;padding:8px;background:var(--ground);border-radius:10px}
+  .frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:20px;line-height:1.05;margin:0 3px}
+  .frac i{font-style:normal;border-top:2px solid var(--text);padding-top:1px}
+  .steps{font-size:12px;color:var(--text2);padding-left:18px;line-height:1.55}
+  .conv{flex:1;display:flex;flex-direction:column;gap:8px;overflow:hidden;justify-content:flex-end}
+  .msg{font-size:13px;line-height:1.45;max-width:92%}
+  .msg.tutor{display:flex;gap:7px}
+  .msg.tutor p{background:var(--s1);border-radius:4px 14px 14px 14px;padding:8px 10px}
+  .msg.me{align-self:flex-end;background:var(--s3);border-radius:14px 4px 14px 14px;padding:8px 10px}
+  .caret{display:inline-block;width:7px;height:14px;background:var(--mint);vertical-align:-2px;margin-left:2px;animation:b 1s steps(1) infinite}
+  @keyframes b{50%{opacity:0}}
+  .q{font-size:16.5px;font-weight:600;line-height:1.4;padding:4px 2px}
+  .opts{display:flex;flex-direction:column;gap:7px}
+  .opt{background:var(--s2);border-radius:12px;padding:12px 12px;font-size:14px;font-weight:600;display:flex;gap:9px;align-items:center}
+  .opt .l{width:22px;height:22px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center;font-size:11px;color:var(--text3)}
+  .opt.sel{background:var(--s3);box-shadow:0 0 0 3px var(--mint);transform:translateY(-2px)}
+  .opt.sel .l{border-color:var(--mint);background:var(--mint);color:var(--onmint)}
+  .send{background:var(--primary);color:#fff;font-weight:800;border-radius:14px;padding:13px;text-align:center;font-size:15px}
+  .send.off{background:var(--s3);color:var(--text3)}
+  .help{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;border-top:1px solid var(--line);padding-top:7px}
+  .help div{height:52px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:9.5px;font-weight:700;color:var(--text2);text-align:center;line-height:1.1}
+  .help div b{font-size:17px;font-weight:400}
+  .help.off div{opacity:.4}
+  .field{display:flex;gap:6px}
+  .field .in{flex:1;background:var(--ground);border:2px solid var(--line);border-radius:12px;padding:10px;font-size:13px;color:var(--text3)}
+  .field .sq{width:44px;border-radius:12px;background:var(--s2);display:grid;place-items:center}
+  .field .sq.go{background:var(--primary)}
+  .good{border-radius:12px;padding:10px;background:rgba(56,217,181,.1);border:1px solid var(--mint);font-size:12.5px;line-height:1.45}
+  .good b{color:var(--mint)}
+  .toast{align-self:center;background:var(--s2);border-radius:999px;padding:6px 12px;font-size:11.5px;font-weight:700;color:var(--mint)}
+  .card{background:var(--s1);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px}
+  .card h3{font-family:'Barlow Condensed';font-weight:800;font-size:26px;line-height:1}
+  .card p,.card li{font-size:13px;color:var(--text2);line-height:1.5}
+  .card ol{padding-left:18px}
+  .btn{border-radius:14px;padding:12px;text-align:center;font-weight:700;font-size:14px}
+  .btn.p{background:var(--primary);color:#fff}.btn.g{border:1px solid var(--line)}
+  .ach{background:rgba(255,202,104,.12);border:1px solid var(--reward);border-radius:12px;padding:9px;font-size:12.5px;color:var(--reward);font-weight:700}
+  .tablet{width:820px;height:560px;background:var(--ground);border:1px solid var(--line);border-radius:26px;padding:16px;display:flex;flex-direction:column;gap:10px;flex:0 0 auto}
+  .trow{display:flex;gap:6px}
+  .tile{width:58px;height:62px;border-radius:12px;border:2px solid var(--line);padding:6px;font-family:'Barlow Condensed';font-weight:800;font-size:24px;color:var(--text3)}
+  .tile.done{background:var(--s1);border-color:var(--s1);color:var(--mint)}
+  .tile.now{width:250px;background:var(--s2);border-color:transparent;box-shadow:0 0 0 2px var(--mint);color:var(--mint);display:flex;gap:9px;transform:translateY(-2px)}
+  .tile.now div{font-family:'Plus Jakarta Sans';font-size:12px;color:var(--text);line-height:1.3}
+  .tile.now span{color:var(--text2);font-weight:500}
+  .main{flex:1;display:flex;gap:12px;min-height:0}
+  .left{flex:0 0 45%;display:flex;flex-direction:column;gap:8px}
+  .right{flex:1;background:var(--s1);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:9px}
+  .ask{max-width:1500px;margin:30px auto 0;background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:20px 22px}
+  .ask h2{font-size:18px;margin-bottom:8px}
+  .ask li{color:var(--text2);font-size:14px;line-height:1.6;margin-left:18px}
+</style>
+</head>
+<body>
+<header>
+  <h1><span>Sesión con Frankie</span> · M05, opción A</h1>
+  <p class="lead">Borrador en teléfono (y una tableta al final), con los colores de Frankie v2. Frankie explica en la pizarra con su avatar, sin reproductor animado. Los textos son borradores para Jose. Desliza hacia la derecha.</p>
+</header>
+
+<div class="strip">
+
+  <!-- 1 Explaining -->
+  <div class="col">
+    <div class="step">1 · Frankie explica</div>
+    <div class="cap">La pizarra se abre sola cuando llega contenido. Frankie (estado «explicando») va arriba. El texto llega en vivo; mientras tanto la ayuda espera.</div>
+    <div class="phone">
+      <div class="bar"><div class="cover"></div><div><div class="t">Fracciones</div><div class="m">con fútbol · Matemáticas</div></div><div class="x">Pausa</div></div>
+      <div class="pillars"><div class="stub done">1</div><div class="cur"><b>2 · Fracciones equivalentes</b><span>Explicando</span><div class="track"><i style="width:30%"></i></div></div><div class="stub">3</div><div class="stub">4</div></div>
+      <div class="board">
+        <div class="h"><div class="frankie sm">🤖</div>Pizarra<span class="state">Explicando</span><em>▲ Ocultar</em></div>
+        <div class="formula"><span class="frac">1<i>2</i></span> = <span class="frac">2<i>4</i></span> = <span class="frac">4<i>8</i></span></div>
+        <ol class="steps"><li>Multiplica arriba y abajo por el mismo número.</li><li>La parte pintada no cambia.</li></ol>
+      </div>
+      <div class="conv">
+        <div class="msg tutor"><div class="frankie sm">🤖</div><p>Imagina la pelota partida en 2. Si cada mitad la partimos otra vez, ahora hay 4 pedazos, pero lo pintado sigue igual<span class="caret"></span></p></div>
+      </div>
+      <div class="help off"><div><b>🤔</b>No entendí</div><div><b>💡</b>Dame una pista</div><div><b>🔁</b>Otro ejemplo</div><div><b>🔊</b>Repetir en voz alta</div></div>
+    </div>
+  </div>
+
+  <!-- 2 Question -->
+  <div class="col">
+    <div class="step">2 · Pregunta de verificación</div>
+    <div class="cap">Frankie no aparece (regla de marca). La pregunta se lee completa en grande. La respuesta queda abajo, sobre la ayuda.</div>
+    <div class="phone">
+      <div class="bar"><div class="cover"></div><div><div class="t">Fracciones</div><div class="m">con fútbol · Matemáticas</div></div><div class="x">Pausa</div></div>
+      <div class="pillars"><div class="stub done">1</div><div class="cur"><b>2 · Fracciones equivalentes</b><span>Comprobando</span><div class="track"><i style="width:55%"></i></div></div><div class="stub">3</div><div class="stub">4</div></div>
+      <div class="board"><div class="h">Pizarra<em>▼ Mostrar</em></div></div>
+      <div class="conv">
+        <div class="q">¿Cuál fracción es equivalente a <span class="frac" style="font-size:16px">3<i>4</i></span>?</div>
+      </div>
+      <div class="opts"><div class="opt"><span class="l">A</span>3/8</div><div class="opt sel"><span class="l">B</span>6/8</div><div class="opt"><span class="l">C</span>4/3</div></div>
+      <div class="send">Enviar</div>
+      <div class="help"><div><b>🤔</b>No entendí</div><div><b>💡</b>Dame una pista</div><div><b>🔁</b>Otro ejemplo</div><div><b>🔊</b>Repetir en voz alta</div></div>
+    </div>
+  </div>
+
+  <!-- 3 Feedback -->
+  <div class="col">
+    <div class="step">3 · Respuesta y avance</div>
+    <div class="cap">La calificación aparece junto a la respuesta, con ánimo y sin cruces rojas. El pilar se marca comprendido con ✓ y una palabra. Frankie celebra.</div>
+    <div class="phone">
+      <div class="bar"><div class="cover"></div><div><div class="t">Fracciones</div><div class="m">con fútbol · Matemáticas</div></div><div class="x">Pausa</div></div>
+      <div class="pillars"><div class="stub done">1</div><div class="stub done">2</div><div class="cur"><b>3 · Comparar fracciones</b><span>Empezando</span><div class="track"><i style="width:5%"></i></div></div><div class="stub">4</div></div>
+      <div class="toast">✓ Pilar 2 comprendido</div>
+      <div class="conv">
+        <div class="msg me">B · 6/8</div>
+        <div class="good"><b>¡Correcto!</b> Multiplicaste 3 y 4 por 2. Lo pintado es lo mismo.</div>
+        <div class="msg tutor"><div class="frankie sm">🎉</div><p>¡Lo lograste, Sofía! Ahora vamos a comparar fracciones: ¿cuál es más grande, 2/3 o 3/4?</p></div>
+      </div>
+      <div class="field"><div class="in">Escribe tu respuesta…</div><div class="sq">🎤</div><div class="sq go">➤</div></div>
+      <div class="help"><div><b>🤔</b>No entendí</div><div><b>💡</b>Dame una pista</div><div><b>🔁</b>Otro ejemplo</div><div><b>🔊</b>Repetir en voz alta</div></div>
+    </div>
+  </div>
+
+  <!-- 4 Break -->
+  <div class="col">
+    <div class="step">4 · Pausa sugerida</div>
+    <div class="cap">Cuando el tutor sugiere un descanso (frustración o tiempo). Tranquila, no es un error. «Pausa» arriba hace lo mismo cuando el estudiante quiere.</div>
+    <div class="phone">
+      <div class="bar"><div class="cover"></div><div><div class="t">Fracciones</div><div class="m">con fútbol · Matemáticas</div></div></div>
+      <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px">
+        <div class="frankie" style="width:96px;height:96px;font-size:46px;margin:0 auto">😌</div>
+        <div class="card" style="text-align:center">
+          <h3>¿Descansamos un ratito?</h3>
+          <p>Llevas un buen rato pensando. Toma agua, estírate, y cuando vuelvas seguimos justo aquí.</p>
+          <div class="btn p">Descansar</div>
+          <div class="btn g">Seguir un poco más</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5 Summary -->
+  <div class="col">
+    <div class="step">5 · Resumen final</div>
+    <div class="cap">3 ideas, el logro (en amarillo: solo para celebrar) y el siguiente paso. «Hacer la evaluación» si ya está listo, con aviso si no se comprendió todo.</div>
+    <div class="phone">
+      <div class="bar"><div class="cover"></div><div><div class="t">Fracciones</div><div class="m">Clase terminada</div></div></div>
+      <div class="pillars"><div class="stub done">1</div><div class="stub done">2</div><div class="stub done">3</div><div class="stub done">4</div></div>
+      <div class="card">
+        <h3>Lo que aprendiste hoy</h3>
+        <ol><li>Fracciones equivalentes muestran la misma parte.</li><li>Para encontrarlas, multiplica arriba y abajo por el mismo número.</li><li>Para comparar, iguala los denominadores.</li></ol>
+        <div class="ach">🏅 Comprendiste los 4 pilares sin pistas</div>
+        <p><b style="color:var(--text)">Siguiente:</b> practicar sumas con igual denominador.</p>
+      </div>
+      <div style="margin-top:auto;display:flex;flex-direction:column;gap:8px"><div class="btn p">Hacer la evaluación</div><div class="btn g">Volver a Hoy</div></div>
+    </div>
+  </div>
+
+  <!-- 6 Tablet -->
+  <div class="col" style="width:820px">
+    <div class="step">6 · Tableta y computadora</div>
+    <div class="cap">Conversación a la izquierda (≈ 45 %), pizarra a la derecha, pilares arriba, respuesta y ayuda bajo la conversación.</div>
+    <div class="tablet">
+      <div class="bar"><div class="cover" style="width:34px;height:50px"></div><div><div class="t" style="font-size:28px">Fracciones</div><div class="m">con fútbol · Matemáticas · 4.º grado</div></div><div class="x">Pausa</div></div>
+      <div class="trow"><div class="tile done">1</div><div class="tile now">2<div>Fracciones equivalentes<br><span>Explicando</span><div class="track"><i style="width:30%"></i></div></div></div><div class="tile">3</div><div class="tile">4</div></div>
+      <div class="main">
+        <div class="left">
+          <div class="conv">
+            <div class="msg me">En una la mitad y en la otra 2 pedazos</div>
+            <div class="msg tutor"><div class="frankie sm">🤖</div><p>¡Bien visto! Imagina la pelota partida en 2. Si cada mitad la partimos otra vez, ahora hay 4 pedazos, pero lo pintado sigue igual<span class="caret"></span></p></div>
+          </div>
+          <div class="field"><div class="in">Escribe tu respuesta…</div><div class="sq">🎤</div><div class="sq">➤</div></div>
+          <div class="help off"><div><b>🤔</b>No entendí</div><div><b>💡</b>Dame una pista</div><div><b>🔁</b>Otro ejemplo</div><div><b>🔊</b>Repetir</div></div>
+        </div>
+        <div class="right">
+          <div class="board" style="padding:0;background:none"><div class="h"><div class="frankie">🤖</div>Pizarra<span class="state">Explicando</span></div></div>
+          <div class="formula" style="font-size:30px"><span class="frac" style="font-size:26px">1<i>2</i></span> = <span class="frac" style="font-size:26px">2<i>4</i></span> = <span class="frac" style="font-size:26px">4<i>8</i></span></div>
+          <div style="display:flex;gap:10px"><div style="flex:1;height:120px;border-radius:10px;background:linear-gradient(160deg,#e9e4d6,#cfc7b2);display:grid;place-items:center;color:#5a5240;font-size:12px">Página 45 de tu libro</div>
+          <ol class="steps" style="flex:1;font-size:13px"><li>Multiplica arriba y abajo por el mismo número.</li><li>La parte pintada no cambia.</li></ol></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="ask">
+  <h2>Lo que necesito saber</h2>
+  <ul>
+    <li>¿Qué cambiarías o qué falta? (dime el número)</li>
+    <li>Puse un botón «Pausa» arriba para que el estudiante pueda dejar la clase y seguir después. ¿Te parece, o solo se pausa cuando Frankie lo sugiere?</li>
+    <li>En el teléfono la pizarra se abre sola cuando llega algo nuevo y se puede ocultar. ¿Bien así?</li>
+  </ul>
+</div>
+</body>
+</html>

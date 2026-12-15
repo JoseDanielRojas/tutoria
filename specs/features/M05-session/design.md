@@ -1,0 +1,87 @@
+# M05 Tutoring session: frontend design
+
+Companion to `spec.md`. Contracts: JoseDanielRojas/tutoria#15 (`packages/contracts/src/tutoring/*`).
+
+## Approaches considered
+
+**Explanation**
+- **A. Frankie and the whiteboard (chosen).** During explain/re-explain the whiteboard shows `TutorAvatar` («explicando») above the blocks, the text streams in the conversation, and read-aloud speaks it. Works with the contract as it is.
+- B. The animated explanation player from DESIGN.md (Stage, animation bank, timed subtitles). Needs a new `UiComponent`, an animation bank produced by someone, and TTS timing. Deferred to its own spec.
+
+**Formulas, Markdown and diagrams**
+- **A. Whiteboard as web content (chosen).** Web: KaTeX and Markdown render in the DOM. iOS/Android: one `react-native-webview` per whiteboard renders the same HTML. Messages are native text; a message with inline math renders that math in a small web view. Exact math on every platform; Mermaid works on native too.
+- B. All native, math drawn as SVG. Needs `react-native-svg`, whose install was declined; ruled out.
+- C. The server renders formulas to images. Extra backend work, slower turns, blurry zoom; ruled out.
+
+**Streaming:** `expo/fetch` (streaming body on iOS, Android and web; ships with Expo, no new dependency) plus a small SSE line parser of our own. One sensible way.
+
+**State:** a pure reducer `sessionReducer(state, event)` over `SessionState` + `TutorEvent` + local actions (send, retry, hide board). Resume, reconnect and replays are unit-tested without a server. One sensible way.
+
+## Routes (Expo Router)
+
+```
+src/app/student/session/[id].tsx     The session screen (full screen, outside the tabs)
+```
+
+Entry points call `POST /v1/sessions` and then `router.replace('/student/session/<id>')`: the topic detail («Empezar clase», FE-STU-02) and `ContinueLearningCard` on Hoy (FE-NAV-03). «Pausa» and «Volver a Hoy» go to `/student`.
+
+## Screen structure
+
+```
+SessionScreen
+├─ SessionTopBar        cover, title, subject, read-aloud toggle (primary), «Pausa»
+├─ PillarRow            tiles (tablet) / stubs + open current tile (phone)
+├─ main
+│  ├─ Conversation      messages (student, tutor, system_event), grading results, notices, cards
+│  └─ Whiteboard        TutorAvatar (explain steps) + blocks; collapsible on phone
+└─ Dock
+   ├─ AnswerControl     ChoiceAnswer | TrueFalseAnswer | TextAnswer | ComingSoonAnswer | FreeText
+   └─ HelpBar           4 buttons
+```
+
+Layout switches at the tablet breakpoint (FE-X-06): side by side ≥ 768 px wide, stacked below.
+
+## Data flow
+
+| Step | Call | Contract |
+|---|---|---|
+| Open or resume | `POST /v1/sessions {studentId, topicId}` | `CreateSessionRequest` → `SessionState` (201 new / 200 resumed) |
+| Rebuild | `GET /v1/sessions/:id` | `SessionState` |
+| Turn | `POST /v1/sessions/:id/turns {clientTurnId, input}` → SSE | `TurnRequest` → `TutorEvent`* |
+| End (after the summary) | `POST /v1/sessions/:id/end` | `SessionState` |
+
+- **SSE client** (`src/features/session/sse.ts`): `expo/fetch` with `Accept: text/event-stream`, auth headers from the API client (student tokens, single refresh, M01-R20), reads `response.body` chunks, splits on blank lines, yields `{event, data}`; each is parsed with `TutorEvent.safeParse`.
+- **Turn runner** (`turn-runner.ts`): owns the in-flight turn. Generates the `clientTurnId` (UUID v7 from a small util over a secure random source), dispatches `send`, pipes events into the reducer, and on a dropped stream retries with the same id (1, 2, 4, 8, 16 s; then `failed` with «Reintentar»). `Idempotent-Replayed: true` marks the replay so the reducer does not add a second student bubble.
+- **Reducer** (`session-reducer.ts`): pure; state = `SessionState` + `{ streaming: {turnId, text} | null, board: {blocks, open}, avatar: AvatarState, pendingTurn, lastGrading, notices }`. `turn.completed` folds the streamed text into `messages` and sets `pendingQuestion` from the last question component (its id must match `pendingQuestionId`).
+- **Avatar state** is derived in the reducer from the events (M05-R09), never from text.
+- **Read-aloud:** `expo-speech` on each `turn.completed` when the toggle is on; stops when the student sends or leaves. The toggle is stored per student in local preferences.
+- **Query keys:** `['session', id]` (TanStack Query, added by M03 task 1); invalidated on `turn.completed` only when the screen re-mounts.
+
+## Whiteboard (approach A)
+
+- `Whiteboard.web.tsx`: renders blocks in the DOM. Markdown via a small Markdown-to-HTML library with HTML disabled (no raw HTML from the model), formulas via `katex.renderToString({ output: 'htmlAndMathml', throwOnError: false })`, diagrams via `mermaid` loaded lazily on first use, steps as an ordered list, images as `<img>` with the crop as CSS.
+- `Whiteboard.native.tsx`: one `WebView` with a bundled HTML shell (KaTeX CSS and fonts inlined, our tokens as CSS variables). Blocks are posted with `postMessage`; the page reports its height back so the board sizes to content. `originWhitelist` is limited to the shell, JavaScript from the model is never executed, and links are blocked.
+- `InlineMath`: messages are parsed for `$…$` / `\(...\)` spans; text renders natively, each math span in a tiny web view (native) or KaTeX span (web). A message without math uses no web view.
+- Fallbacks: a block or span that fails to render shows its source text in a monospace style.
+- Accessibility: KaTeX MathML gives screen readers the formula; the native web view is accessible as a group with the board's text summary.
+
+## Components (new)
+
+`SessionTopBar`, `PillarRow` (+ `PillarTile`, `PillarStub`), `Conversation`, `TutorMessage`, `StudentMessage`, `GradingResult`, `SafetyNotice`, `BreakCard`, `SummaryCard`, `Whiteboard` (+ `.web`/`.native`), `BoardBlock`, `InlineMath`, `HelpBar`, `ChoiceAnswer`, `TrueFalseAnswer`, `TextAnswer`, `ComingSoonAnswer`. `TutorAvatar` comes from X01. Presentational parts in `src/components/session/`, the screen, reducer and turn runner in `src/features/session/`.
+
+## Copy samples (es-CR, «tú», drafts for Jose)
+
+- Step texts: diagnose «Veamos qué sabes» · explain «Explicando» · verify «Comprobando» · reexplain «Otra forma de verlo» · guided_practice «Practicamos juntos» · independent_practice «Ahora tú» · done «Listo».
+- Correct: «¡Correcto!» · Not yet: «Casi. Mira esto:» (then the tutor's feedback).
+- Break: «¿Descansamos un ratito?» / «Llevas un buen rato pensando. Toma agua, estírate, y cuando vuelvas seguimos justo aquí.»
+- Coming soon: «Este tipo de respuesta llega pronto. Pídele a Frankie otro ejemplo.»
+- Budget: «Frankie descansa por hoy. Cuéntale a tu encargado.»
+
+## Risks
+
+- **New dependencies** (asked before installing): `react-native-webview`, `katex`, a Markdown library (e.g. `markdown-it` with HTML off), `mermaid` (web only, lazy), and a secure random source for UUID v7 if Hermes lacks `crypto.getRandomValues` (e.g. `expo-crypto`).
+- **Web view cost on native:** one per whiteboard and one per inline formula; messages with many formulas may feel slow on low-end Android. Mitigation: render inline math only for the visible messages; measure on a low-end device in task 4.
+- **Streaming on native:** `expo/fetch` streaming must be verified on iOS and Android in task 2 before the rest is built on it.
+- **Model Markdown:** HTML is disabled and links are not clickable, so model output cannot inject content.
+- **Image blocks** wait on the signed-URL endpoint; the placeholder ships first.
+- **#15 and #8 are not merged:** the reducer and screen are built against recorded streams validated with the #15 schemas.
