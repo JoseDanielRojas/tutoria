@@ -15,6 +15,7 @@ import { guardianPinApi, type GuardianPinApi } from './guardian-pin-api';
 import { unlockGuardianMode } from './guardian-unlock';
 import { reauthIntentStore, type ReauthIntentStore, type ReauthReason } from './reauth-intent';
 import { studentSessionStore, type StudentSessionStore } from './student-session';
+import { nightSky } from '@/theme/effects';
 
 type Feedback = { kind: 'incorrect'; attemptsRemaining: number } | { kind: 'offline' | 'unknown' };
 
@@ -125,7 +126,7 @@ export function GuardianExit({
   return (
     // A guardian surface inside the student area: the guardian type ramp (X01-R04).
     <LevelThemeProvider level="secondary">
-      <SafeAreaView className="flex-1 bg-ground">
+      <SafeAreaView className="flex-1 bg-ground" style={nightSky}>
         <ScrollView contentContainerClassName="grow px-s4 pb-s6 pt-s4">
           <View className="w-full grow gap-s5 tablet:mx-auto tablet:w-[400px]">
             <View className="flex-row">

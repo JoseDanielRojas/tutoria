@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { ActivityIndicator, Pressable, Text } from 'react-native';
 
+import { primaryGlow } from '@/theme/effects';
+import { useInteraction } from '@/theme/use-interaction';
 import { colors } from '@/theme/tokens';
 
 type Variant = 'primary' | 'outline' | 'text';
@@ -43,6 +45,7 @@ export function Button({
   const inactive = disabled || loading;
   // Never-Dim-Text: a disabled primary moves to the Track Navy fill instead of fading.
   const off = disabled && !loading && variant === 'primary';
+  const state = useInteraction();
   return (
     <Pressable
       accessibilityRole="button"
@@ -51,6 +54,15 @@ export function Button({
       accessibilityState={{ disabled: inactive, busy: loading }}
       disabled={inactive}
       onPress={onPress}
+      {...state.handlers}
+      // Night theme: a lit violet primary; outlines take the white lift ring when pointed at.
+      style={
+        variant === 'primary' && !off
+          ? [primaryGlow, state.pressed ? { transform: [{ scale: 0.98 }] } : null]
+          : variant === 'outline' && (state.hovered || state.focused)
+            ? { borderColor: 'rgba(249, 249, 249, 0.85)' }
+            : undefined
+      }
       className={`flex-row items-center justify-center gap-s2 px-s4 py-s2 ${
         off ? 'min-h-[60px] rounded-control bg-surface-3' : CONTAINER[variant]
       }`}

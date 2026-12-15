@@ -22,6 +22,7 @@ import { leaveRevokedDevice } from '@/features/student-mode/leave-device';
 import { onBlockingError, type BlockingError } from './blocking-errors';
 import { meApi, type MeApi } from './me-api';
 import { blockingErrorRoute, resolveRoute, type GuardState } from './resolve-route';
+import { nightSky } from '@/theme/effects';
 
 interface GuardContextValue {
   /**
@@ -140,7 +141,10 @@ export function RouteGuard({
     <GuardContext.Provider value={context}>
       {children}
       {covered ? (
-        <View className="absolute inset-0 justify-center gap-s5 bg-ground px-s4 tablet:items-center">
+        <View
+          style={nightSky}
+          className="absolute inset-0 justify-center gap-s5 bg-ground px-s4 tablet:items-center"
+        >
           {state.status === 'error' ? (
             <View className="w-full gap-s4 tablet:w-[480px]">
               <Notice tone="error" message={t('common.error')} />

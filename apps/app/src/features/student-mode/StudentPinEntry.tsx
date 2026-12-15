@@ -13,6 +13,7 @@ import { colors } from '@/theme/tokens';
 import { devicePairingStore, type DevicePairingStore } from './device-secret';
 import { studentDeviceApi, type DeviceStudent, type StudentDeviceApi } from './student-device-api';
 import { studentSessionStore, type StudentSessionStore } from './student-session';
+import { nightSky } from '@/theme/effects';
 
 type Feedback =
   | { kind: 'incorrect' | 'studentPinMissing' | 'offline' | 'unknown' }
@@ -118,7 +119,7 @@ export function StudentPinEntry({
         : t(`pinPad.errors.${feedback.kind}`);
 
   return (
-    <SafeAreaView className="flex-1 bg-ground">
+    <SafeAreaView className="flex-1 bg-ground" style={nightSky}>
       <ScrollView contentContainerClassName="grow px-s4 pb-s6 pt-s4">
         <View className="w-full grow gap-s5 tablet:mx-auto tablet:w-[400px]">
           <View className="flex-row items-center justify-between gap-s3">

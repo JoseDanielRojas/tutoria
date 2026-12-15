@@ -9,6 +9,7 @@ import { Notice } from '@/components/ui/Notice';
 
 import { guardianPinApi, type GuardianPinApi } from './guardian-pin-api';
 import { reauthIntentStore, type ReauthIntentStore, type ReauthReason } from './reauth-intent';
+import { nightSky } from '@/theme/effects';
 
 export interface GuardianPinResetProps {
   /** The new PIN is saved: the route opens the guardian home. */
@@ -62,7 +63,7 @@ export function GuardianPinReset({
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-ground">
+    <SafeAreaView className="flex-1 bg-ground" style={nightSky}>
       <ScrollView
         contentContainerClassName="grow px-s4 pb-s6 pt-s6"
         keyboardShouldPersistTaps="handled"

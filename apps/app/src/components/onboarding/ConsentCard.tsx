@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
 import { Checkbox } from '@/components/ui/Checkbox';
+import { card } from '@/theme/effects';
 
 export interface ConsentCardProps {
   title: string;
@@ -28,7 +29,7 @@ export function ConsentCard({
 }: ConsentCardProps) {
   const { t } = useTranslation();
   return (
-    <View className="gap-s3 rounded-card bg-surface-1 p-s4">
+    <View style={card} className="gap-s3 rounded-card bg-surface-1 p-s4">
       <View className="flex-row items-center justify-between gap-s3">
         <Text accessibilityRole="header" className="shrink text-lead font-sans-semibold text-text">
           {title}

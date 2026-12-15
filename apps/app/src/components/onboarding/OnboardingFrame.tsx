@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '@/components/ui/Button';
 
 import { OnboardingProgress, type OnboardingStep } from './OnboardingProgress';
+import { nightSky } from '@/theme/effects';
 
 export interface OnboardingFrameProps {
   /** Onboarding step for the progress track; omitted when the same form opens outside onboarding. */
@@ -40,7 +41,7 @@ export function OnboardingFrame({
 }: OnboardingFrameProps) {
   const { t } = useTranslation();
   return (
-    <SafeAreaView className="flex-1 bg-ground">
+    <SafeAreaView className="flex-1 bg-ground" style={nightSky}>
       <KeyboardAvoidingView
         className="flex-1"
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}

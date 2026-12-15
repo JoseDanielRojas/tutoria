@@ -8,6 +8,7 @@ import { devicePairingStore } from '@/features/student-mode/device-secret';
 import { deviceModelName, devicePlatform } from '@/features/student-mode/device-info';
 import { lockGuardianMode } from '@/features/student-mode/guardian-unlock';
 import { StudentModeSetup } from '@/features/student-mode/StudentModeSetup';
+import { nightSky } from '@/theme/effects';
 
 // Student mode setup on this device: guardian PIN, pairing and secure storage (M01-R09, M01-R10).
 // Opened from the done screen (M01-R06) and the setup checklist (M01-R07). A device that is still
@@ -39,7 +40,7 @@ export default function SetupGuardianPin() {
   const [defaultName] = useState(
     () => deviceModelName() ?? t(`studentModeSetup.deviceName.fallback.${platform}`),
   );
-  if (paired !== false) return <View className="flex-1 bg-ground" />;
+  if (paired !== false) return <View className="flex-1 bg-ground" style={nightSky} />;
   return (
     <StudentModeSetup
       platform={platform}

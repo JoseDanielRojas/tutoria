@@ -1,24 +1,24 @@
-// Frankie TutorIA design tokens, theme v2 (X01-R02). Source: specs/features/X01-frankie-brand/design.md
+// Frankie TutorIA design tokens, theme v2 (X01-R02) with the night theme (2026-12-15). Source: specs/features/X01-frankie-brand/design.md
 // and docs/brand/frankie-brand-spec.md. Values marked "derived" are not in the brand spec; they
 // were tuned until src/theme/contrast.test.ts passed.
 // CommonJS so tailwind.config.js can require it; typed through tokens.d.ts.
 const colors = {
-  ground: '#101329',
-  'surface-1': '#20243d',
-  'surface-2': '#292e4b',
-  'surface-3': '#343a5e', // derived
-  line: '#3a4066', // derived
-  stage: '#070914',
-  text: '#f6f7fc',
-  'text-2': '#b9c1d9',
-  'text-3': '#9aa3c0', // derived: AA on surface-1 and surface-2
+  ground: '#040714',
+  'surface-1': '#1a1d2b', // derived
+  'surface-2': '#242838', // derived
+  'surface-3': '#30354a', // derived
+  line: '#3b4157', // derived
+  stage: '#02030a',
+  text: '#f9f9f9',
+  'text-2': '#c4c8d6',
+  'text-3': '#9aa1b5', // derived: AA on surface-1 and surface-2
   // The single primary action per view (One Primary Rule).
   primary: '#6254e8',
   'primary-press': '#5244d6', // derived
   'on-primary': '#ffffff',
-  // Mint: focus rings, the selected or current item. A ring or a tint, never a fill for text.
-  focus: '#38d9b5',
-  'on-focus': '#0b2a23', // derived
+  // Night cyan: focus rings, the selected or current item, checked boxes. Never a fill for text.
+  focus: '#4cc9f0',
+  'on-focus': '#04202b', // derived
   // Mint: progress fills and mastered, always paired with a check and a word.
   progress: '#38d9b5',
   'on-progress': '#0b2a23', // derived
@@ -93,7 +93,7 @@ const fontFamily = {
 };
 
 const spacing = { s1: 4, s2: 8, s3: 12, s4: 16, s5: 24, s6: 32, s7: 48 };
-const radius = { card: 16, control: 12, pill: 999 };
+const radius = { card: 12, control: 10, pill: 999 };
 const breakpoints = { tablet: 768, desktop: 1200 };
 const tap = { ios: 44, android: 48 };
 

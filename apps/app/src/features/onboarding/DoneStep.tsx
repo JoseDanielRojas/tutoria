@@ -7,6 +7,7 @@ import { StudentAvatar, avatarNumber } from '@/components/students/StudentAvatar
 import { Button } from '@/components/ui/Button';
 import type { CreatedStudent } from '@/features/students/created-student';
 import { colors } from '@/theme/tokens';
+import { nightSky } from '@/theme/effects';
 
 export interface DoneStepProps {
   student: CreatedStudent;
@@ -24,7 +25,7 @@ export function DoneStep({ student, onStartStudentMode, onGoHome }: DoneStepProp
   const { t } = useTranslation();
   const name = student.displayName;
   return (
-    <SafeAreaView className="flex-1 bg-ground">
+    <SafeAreaView className="flex-1 bg-ground" style={nightSky}>
       <ScrollView contentContainerClassName="grow px-s4 pb-s6 pt-s6">
         <View className="w-full grow gap-s5 tablet:mx-auto tablet:w-[480px]">
           <View className="grow items-center justify-center gap-s5 py-s5">

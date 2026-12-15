@@ -23,6 +23,7 @@ import { devicePageSources, type PageSources } from './page-sources';
 import { addPhotos, isPdfTray, movePage, photosLeft, removePage, type Tray } from './page-tray';
 import { preparePage, type PickedPage, type PreparedPage } from './prepare-image';
 import { uploadQueue, type UploadQueue } from './upload-queue';
+import { glassBar, nightSky } from '@/theme/effects';
 
 type Problem = 'photoTooLarge' | 'pdfTooLarge' | 'failed' | 'maxPages' | 'pending';
 
@@ -235,7 +236,11 @@ export function NewUpload({
     : t('materialUpload.submit', { count: tray.length });
 
   return (
-    <SafeAreaView edges={['top', 'left', 'right', 'bottom']} className="flex-1 bg-ground">
+    <SafeAreaView
+      edges={['top', 'left', 'right', 'bottom']}
+      className="flex-1 bg-ground"
+      style={nightSky}
+    >
       <ScrollView contentContainerClassName="px-s4 pb-s5 pt-s4 tablet:px-s5">
         <View className="w-full gap-s5 tablet:mx-auto tablet:w-[640px]">
           <View className="self-start">
@@ -316,7 +321,7 @@ export function NewUpload({
           />
         </View>
       </ScrollView>
-      <View className="border-t border-line bg-ground px-s4 py-s3 tablet:px-s5">
+      <View style={glassBar} className="px-s4 py-s3 tablet:px-s5">
         <View className="w-full tablet:mx-auto tablet:w-[640px]">
           <Button
             label={submitLabel}

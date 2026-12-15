@@ -16,6 +16,7 @@ import { colors } from '@/theme/tokens';
 
 import { groupMaterials, groupOf, timeAgo } from './material-list';
 import { isTakingLong, useMaterials, useStudentSubjects } from './materials-api';
+import { nightSky } from '@/theme/effects';
 
 export interface MaterialTabProps {
   onAddStudent: () => void;
@@ -52,7 +53,7 @@ export function MaterialTab({
   const student = list.find(({ id }) => id === chosen) ?? list[0];
 
   return (
-    <SafeAreaView edges={['top', 'left', 'right']} className="flex-1 bg-ground">
+    <SafeAreaView edges={['top', 'left', 'right']} className="flex-1 bg-ground" style={nightSky}>
       <ScrollView contentContainerClassName="px-s4 py-s5 tablet:px-s5">
         {/* One readable column from tablet width up (design: max 720 px, FE-X-06). */}
         <View className="w-full gap-s4 tablet:mx-auto tablet:w-[720px]">

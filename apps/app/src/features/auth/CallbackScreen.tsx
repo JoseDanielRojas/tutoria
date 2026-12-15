@@ -9,6 +9,7 @@ import { colors } from '@/theme/tokens';
 
 import { MIN_PASSWORD_LENGTH, type AuthErrorKey } from './auth-api';
 import { useAuthApi } from './AuthProvider';
+import { nightSky } from '@/theme/effects';
 
 export interface CallbackScreenProps {
   code: string | undefined;
@@ -37,7 +38,7 @@ export function CallbackScreen({ code, onAuthenticated, onRetry }: CallbackScree
   }, [api, code, onAuthenticated]);
 
   return (
-    <SafeAreaView className="flex-1 bg-ground">
+    <SafeAreaView className="flex-1 bg-ground" style={nightSky}>
       <View className="flex-1 justify-center gap-s5 px-s4 tablet:mx-auto tablet:w-[480px]">
         {error ? (
           <>
