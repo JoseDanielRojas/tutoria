@@ -60,7 +60,13 @@ async function renderReview(
     defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { retry: false } },
   });
   clients.push(client);
-  const handlers = { onBack: jest.fn(), onConfirmed: jest.fn(), onRetake: jest.fn() };
+  const handlers = {
+    onBack: jest.fn(),
+    onConfirmed: jest.fn(),
+    onRetake: jest.fn(),
+    onUploadAgain: jest.fn(),
+    onConsents: jest.fn(),
+  };
   const log: Logger = { event: jest.fn() };
   await renderWithProviders(
     <QueryClientProvider client={client}>
@@ -284,26 +290,71 @@ describe('M03-R12 warnings', () => {
   });
 });
 
+/** Any material that is not under review: no subject or topic queries wait on it. */
+async function renderDetail(material: Material) {
+  const { api } = fakeApi(material);
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  clients.push(client);
+  const handlers = {
+    onBack: jest.fn(),
+    onConfirmed: jest.fn(),
+    onUploadAgain: jest.fn(),
+    onConsents: jest.fn(),
+  };
+  await renderWithProviders(
+    <QueryClientProvider client={client}>
+      <MaterialDetail materialId={material.id} api={api} now={() => NOW} {...handlers} />
+    </QueryClientProvider>,
+  );
+  return handlers;
+}
+
 describe('M03-R09 other states', () => {
   it('shows a material still processing with the way back', async () => {
-    const { api } = fakeApi(mockMaterial('processing'));
-    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    clients.push(client);
-    const onBack = jest.fn();
-    await renderWithProviders(
-      <QueryClientProvider client={client}>
-        <MaterialDetail
-          materialId={MOCK_M3_IDS.material}
-          api={api}
-          now={() => NOW}
-          onBack={onBack}
-          onConfirmed={jest.fn()}
-        />
-      </QueryClientProvider>,
-    );
+    const { onBack } = await renderDetail(mockMaterial('processing'));
     expect(await screen.findByText('Frankie todavía está leyendo las páginas.')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Volver a Material' }));
     expect(onBack).toHaveBeenCalled();
     expect(screen.queryByRole('button', { name: 'Confirmar' })).toBeNull();
+  });
+});
+
+describe('M03-R15 failed material', () => {
+  it.each([
+    ['AI_UNAVAILABLE', /no pudo leer las páginas en este momento/],
+    ['AI_BUDGET_EXCEEDED', /^Su familia alcanzó el límite de uso de IA de este mes\.$/],
+    ['UPLOAD_MISSING', /^Las páginas no llegaron bien\. Súbalas de nuevo\.$/],
+    ['INTERNAL', /^Las páginas no llegaron bien\. Súbalas de nuevo\.$/],
+    [null, /^Las páginas no llegaron bien\. Súbalas de nuevo\.$/],
+  ] as const)('M03-R15 explains %s in plain words', async (error, message) => {
+    await renderDetail(mockMaterial('failed', { error }));
+    expect(
+      await screen.findByRole('header', { name: 'No pudimos leer este material' }),
+    ).toBeOnTheScreen();
+    expect(screen.getByText(message)).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Revisar permisos' })).toBeNull();
+  });
+
+  it('M03-R15 "Subir de nuevo" starts a new upload for the same student and subject', async () => {
+    const { onUploadAgain } = await renderDetail(
+      mockMaterial('failed', { error: 'AI_UNAVAILABLE', subjectId: MOCK_M3_IDS.math }),
+    );
+    await fireEvent.press(await screen.findByRole('button', { name: 'Subir de nuevo' }));
+    expect(onUploadAgain).toHaveBeenCalledWith({
+      studentId: mockStudent().id,
+      subjectId: MOCK_M3_IDS.math,
+    });
+    // Discarding waits for the discard endpoint (M03-R14, task 11).
+    expect(screen.queryByRole('button', { name: /Descartar/ })).toBeNull();
+  });
+
+  it('leads to the consents when the AI consent was missing', async () => {
+    const { onConsents, onBack } = await renderDetail(
+      mockMaterial('failed', { error: 'CONSENT_REQUIRED' }),
+    );
+    await fireEvent.press(await screen.findByRole('button', { name: 'Revisar permisos' }));
+    expect(onConsents).toHaveBeenCalled();
+    await fireEvent.press(screen.getByRole('button', { name: 'Volver a Material' }));
+    expect(onBack).toHaveBeenCalled();
   });
 });

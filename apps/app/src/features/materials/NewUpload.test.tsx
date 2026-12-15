@@ -176,6 +176,20 @@ describe('M03-R03 new upload', () => {
     expect(onStarted).toHaveBeenCalled();
   });
 
+  it('M03-R15 uploading a failed material again keeps its subject, even if not enrolled', async () => {
+    const { ui, start } = setup({ initialSubjectHint: MOCK_M3_IDS.science });
+    await renderWithProviders(ui);
+    expect(await screen.findByRole('radio', { name: 'Ciencias' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'No sé' })).not.toBeChecked();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Galería' }));
+    await screen.findByLabelText('Página 2 de 2');
+    await fireEvent.press(submit('Subir 2 páginas'));
+    expect(start).toHaveBeenCalledWith(
+      expect.objectContaining({ subjectHint: MOCK_M3_IDS.science }),
+    );
+  });
+
   it('M03-AC09 refuses a 25 MB PDF when it is picked, with no request', async () => {
     const { ui, start, api } = setup({
       pdf: { kind: 'pdf', uri: 'file:///picked/big.pdf', sizeBytes: 25_000_000 },

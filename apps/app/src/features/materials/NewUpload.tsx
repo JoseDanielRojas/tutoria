@@ -32,6 +32,8 @@ const NO_HINT = 'none';
 export interface NewUploadProps {
   /** The student chosen on the Material tab, preselected here. */
   initialStudentId?: string | undefined;
+  /** The subject of a failed material uploaded again (M03-R15), preselected as the hint. */
+  initialSubjectHint?: string | undefined;
   onBack: () => void;
   /** The upload is queued; it keeps going after this screen closes (M03-R07). */
   onStarted: () => void;
@@ -59,6 +61,7 @@ export interface NewUploadProps {
  */
 export function NewUpload({
   initialStudentId,
+  initialSubjectHint,
   onBack,
   onStarted,
   onOpenCamera,
@@ -79,7 +82,7 @@ export function NewUpload({
   const studentId =
     list.find(({ id }) => id === chosen)?.id ?? (list.length === 1 ? list[0]!.id : null);
 
-  const [hint, setHint] = useState<string>(NO_HINT);
+  const [hint, setHint] = useState<string>(initialSubjectHint ?? NO_HINT);
   const [tray, setTray] = useState<Tray>([]);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<Problem | null>(null);
@@ -350,7 +353,9 @@ function SubjectHint({
   const subjects = useStudentSubjects('guardian', studentId, api ? { api } : {});
   const all = subjects.data ?? [];
   const enrolled = all.filter((subject) => subject.enrolled);
-  const shown = enrolled.length > 0 ? enrolled : all;
+  const listed = enrolled.length > 0 ? enrolled : all;
+  // A preselected hint stays visible even when that subject is not enrolled any more.
+  const shown = [...listed, ...all.filter((s) => s.id === hint && !listed.includes(s))];
   return (
     <PillRadioGroup
       label={t('materialUpload.subject')}
