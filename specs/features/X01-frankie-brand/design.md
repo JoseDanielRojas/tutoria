@@ -18,21 +18,37 @@ The first brand values below come from the brand spec. **(derived)** marks value
 
 | Role | Value | Use |
 |---|---|---|
-| `ground` | `#05051D` | App background: the deep space blue of the brand art (2026-12-03) |
-| `surface-1` | `#16163E` (derived, same indigo hue) | Panels, nav, dock |
-| `surface-2` | `#1F1F4C` (derived, same indigo hue) | Lifted/focused tile, options, chips |
-| `surface-3` | `#343A5E` (derived) | Tracks, selected option, disabled fills |
-| `line` | `#3A4066` (derived) | 2 px outlines on pending tiles and inputs |
-| `text` / `text-2` / `text-3` | `#F6F7FC` / `#B9C1D9` / derived (AA on `surface-1`) | Primary text, secondary text, and placeholder/inactive text |
+| `ground` | `#040714` | App background: night blue, under the night sky glow (night theme, 2026-12-15; was `#05051D`) |
+| `surface-1` | `#1A1D2B` (derived, graphite navy) | Panels, nav, dock, cards |
+| `surface-2` | `#242838` (derived) | Lifted/focused tile, options, chips |
+| `surface-3` | `#30354A` (derived) | Tracks, selected option, disabled fills |
+| `line` | `#3B4157` (derived) | 2 px outlines on pending tiles and inputs |
+| `text` / `text-2` / `text-3` | `#F9F9F9` / `#C4C8D6` / `#9AA1B5` (derived, AA on `surface-2`) | Primary text, secondary text, and placeholder/inactive text |
 | `primary` / `on-primary` | `#6254E8` / `#FFFFFF` (5.3:1) | The single primary action per view |
 | `primary-press` | derived | Pressed or hover state of the primary fill |
-| `focus`, `progress` / `on-progress` | `#38D9B5` / `#0B2A23` (derived) | Focus ring, the current item's ring, progress fills, mastered (always with a check) |
+| `focus` / `on-focus` | `#4CC9F0` / `#04202B` (derived) | Night cyan: focus ring, the selected or current item's ring, checked boxes (night theme, 2026-12-15; was mint) |
+| `progress` / `on-progress` | `#38D9B5` / `#0B2A23` (derived) | Progress fills and mastered, always with a check and a word |
 | `reward` / `on-reward` | `#FFCA68` / dark ink (derived) | Celebrations only |
 | `reinforce` / `on-reinforce` | `#FF8A5C` / `#2A0F04` (kept) | «A reforzar», always with the word |
 | `danger` | `#FF8291` | Guardian-side destructive confirmations and form errors only |
 | `brand-gradient` | `#6254E8` 0-55 % → `#338BCB` 80 % → `#38D9B5` 100 %, at 100° | The hero accent stroke only; the logo uses flat colors (X01-R01) |
 | `subjectArt` | unchanged (art only) | Cover art and fallbacks |
-| radius | `card` 16, `control` 12, `pill` 999 | Cards and covers, controls, chips |
+| radius | `card` 12, `control` 10, `pill` 999 | Cards and covers, controls, chips (night theme, 2026-12-15; was 16 / 12) |
+
+### Night theme (2026-12-15)
+
+The look takes the mood of a streaming catalog at night: a near-black blue ground lit from above, graphite cards with depth, and a white ring that lifts what you point at. Violet stays the brand and the one primary action; cyan is the cool accent; mint keeps its single meaning, progress. Nothing of another product's identity (logos, type, art) is used. Effects live in `apps/app/src/theme/effects.ts` and use React Native's own `boxShadow` and background gradients, with no new dependency.
+
+| Effect | Value | Use |
+|---|---|---|
+| Night sky | Radial glow at the top center: violet `#6254E8` at 30 % fading through cyan `#4CC9F0` at 10 % to clear by 70 % of the height, over `ground` | The background of every full screen |
+| Card | Vertical gradient `#252938` → `surface-1`, 1 px hairline `#F9F9F9` at 8 %, shadow `0 12px 20px -12px` black 75 % | Rows, tray pages, panels |
+| Lift | 2 px ring `#F9F9F9` at 85 % and a deep shadow (`0 26px 30px -10px` black 69 %), scale 1.02 (covers 1.04, within the motion cap) | A card or cover on hover, focus or press |
+| Primary glow | Violet gradient `#7466FF` → `#5A4BE0`, inner top highlight, a thin cyan lower edge and a violet glow below | The one primary button |
+| Glass bar | `ground` at 72 % with a 14 px blur and a top hairline | The web tab bar and other edge-docked chrome |
+| Cover fade | Bottom-up fade from `ground` at 85 % to clear at 55 % | Cover titles over art |
+
+The lift ring is white, not cyan, so it reads on any cover art; keyboard focus uses the cyan `focus` ring.
 
 ### Type ramp, primary level
 
