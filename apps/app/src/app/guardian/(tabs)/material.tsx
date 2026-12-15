@@ -1,5 +1,9 @@
-import { PlaceholderScreen } from '@/components/ui/PlaceholderScreen';
+import { useRouter } from 'expo-router';
 
+import { MaterialTab } from '@/features/materials/MaterialTab';
+
+// The rows open the review and processing screens once those exist (M03 tasks 7 and 8).
 export default function GuardianMaterial() {
-  return <PlaceholderScreen titleKey="nav.guardian.material" />;
+  const router = useRouter();
+  return <MaterialTab onAddStudent={() => router.push('/guardian/students/new')} />;
 }

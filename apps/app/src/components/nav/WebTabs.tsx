@@ -13,15 +13,18 @@ import type { NavItem } from './nav-items';
 interface TabButtonProps extends TabTriggerSlotProps {
   item: NavItem;
   wide: boolean;
+  /** When set, a dot on the icon; the text is the tab's accessibility label (e.g. M03-R02). */
+  dot?: string | undefined;
 }
 
 // The slot's `ref` is typed for View, not Pressable; it is not needed for tab behavior, so it is not forwarded.
-function TabButton({ item, wide, isFocused, ref: _ref, ...props }: TabButtonProps) {
+function TabButton({ item, wide, dot, isFocused, ref: _ref, ...props }: TabButtonProps) {
   const { t } = useTranslation();
   return (
     <Pressable
       {...props}
       accessibilityRole="tab"
+      accessibilityLabel={dot ?? t(item.labelKey)}
       accessibilityState={{ selected: Boolean(isFocused) }}
       // TabTrigger injects `flexDirection: 'row'` through style; an explicit style is merged last and wins.
       style={
@@ -31,11 +34,19 @@ function TabButton({ item, wide, isFocused, ref: _ref, ...props }: TabButtonProp
       }
       className="items-center justify-center gap-s1 rounded-control"
     >
-      <SymbolView
-        name={{ ios: item.sf, android: item.md, web: item.md }}
-        size={24}
-        tintColor={isFocused ? colors.focus : colors['text-2']}
-      />
+      <View>
+        <SymbolView
+          name={{ ios: item.sf, android: item.md, web: item.md }}
+          size={24}
+          tintColor={isFocused ? colors.focus : colors['text-2']}
+        />
+        {dot ? (
+          <View
+            testID={`tab-dot-${item.name}`}
+            className="absolute -right-[3px] -top-[2px] h-[10px] w-[10px] rounded-full border-2 border-surface-1 bg-reinforce"
+          />
+        ) : null}
+      </View>
       <Text
         numberOfLines={1}
         className={`font-sans-semibold text-caption ${isFocused ? 'text-text' : 'text-text-2'}`}
@@ -48,9 +59,18 @@ function TabButton({ item, wide, isFocused, ref: _ref, ...props }: TabButtonProp
 
 /**
  * Web navigation: a left rail from tablet width up, a bottom bar on narrow screens (DESIGN.md, Navigation).
- * `footer` renders at the foot of the rail only (e.g. Ajustes for guardians).
+ * `footer` renders at the foot of the rail only (e.g. Ajustes for guardians). `dots` maps a tab
+ * name to the accessibility label of its dot.
  */
-export function WebTabs({ items, footer }: { items: readonly NavItem[]; footer?: NavItem }) {
+export function WebTabs({
+  items,
+  footer,
+  dots = {},
+}: {
+  items: readonly NavItem[];
+  footer?: NavItem;
+  dots?: Readonly<Partial<Record<string, string>>>;
+}) {
   const { t } = useTranslation();
   const { width } = useWindowDimensions();
   const wide = width >= breakpoints.tablet;
@@ -79,7 +99,7 @@ export function WebTabs({ items, footer }: { items: readonly NavItem[]; footer?:
           ) : null}
           {items.map((item) => (
             <TabTrigger key={item.name} name={item.name} href={item.href} asChild>
-              <TabButton item={item} wide={wide} />
+              <TabButton item={item} wide={wide} dot={dots[item.name]} />
             </TabTrigger>
           ))}
           {wide && footer ? (
