@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Subir material: flujo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Barlow+Condensed:wght@800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ground:#05051d;--s1:#16163e;--s2:#1f1f4c;--s3:#2a2a5e;--line:#36366f;--stage:#020210;
+    --text:#f6f7fc;--text2:#b9c1d9;--text3:#9aa3c0;--primary:#6254e8;--mint:#38d9b5;--onmint:#0b2a23;
+    --reward:#ffca68;--reinforce:#ff8a5c;--onreinforce:#2a0f04;--danger:#ff8291;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#0b0b26;color:var(--text);font-family:'Plus Jakarta Sans',system-ui,sans-serif;padding:32px 28px 60px}
+  header{max-width:1400px;margin:0 auto 28px}
+  h1{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:40px;letter-spacing:.5px;text-transform:uppercase}
+  h1 span{color:var(--primary)}
+  .lead{color:var(--text2);font-size:15px;margin-top:6px;max-width:900px;line-height:1.5}
+  .strip{display:flex;gap:26px;overflow-x:auto;padding-bottom:16px;max-width:1400px;margin:0 auto}
+  .col{flex:0 0 auto;width:290px}
+  .step{font-size:12px;font-weight:700;color:var(--mint);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+  .cap{font-size:13px;color:var(--text2);margin-bottom:10px;min-height:54px;line-height:1.4}
+  .phone{width:290px;height:600px;background:var(--ground);border:1px solid var(--line);border-radius:34px;padding:18px 16px;position:relative;overflow:hidden;display:flex;flex-direction:column;gap:12px}
+  .phone.stage{background:var(--stage)}
+  .title{font-size:22px;font-weight:800}
+  .sub{font-size:12.5px;color:var(--text2);line-height:1.45}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{font-size:12px;font-weight:600;padding:6px 11px;border-radius:999px;border:1px solid var(--line);color:var(--text2)}
+  .chip.on{border-color:var(--mint);color:var(--text);box-shadow:0 0 0 1px var(--mint) inset}
+  .btn{background:var(--primary);color:#fff;font-weight:700;font-size:14px;border-radius:14px;padding:12px;text-align:center}
+  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
+  .btn.text{background:transparent;color:var(--text2);padding:6px;font-weight:600}
+  .label{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.8px}
+  .card{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:11px 12px;display:flex;gap:10px;align-items:center}
+  .card .t{font-size:13.5px;font-weight:700}
+  .card .m{font-size:11.5px;color:var(--text3);margin-top:2px}
+  .thumb{width:38px;height:48px;border-radius:7px;background:linear-gradient(160deg,#e9e4d6,#cfc7b2);flex:0 0 auto;position:relative}
+  .thumb::after{content:"";position:absolute;inset:8px 6px;background:repeating-linear-gradient(#8b8270 0 1.5px,transparent 1.5px 6px);opacity:.55}
+  .badge{margin-left:auto;font-size:11px;font-weight:700;padding:4px 8px;border-radius:999px;white-space:nowrap}
+  .b-rev{background:var(--reinforce);color:var(--onreinforce)}
+  .b-ok{background:var(--mint);color:var(--onmint)}
+  .b-proc{border:1px solid var(--line);color:var(--text2)}
+  .tabs{position:absolute;left:0;right:0;bottom:0;height:56px;background:var(--s1);border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:center;font-size:10px;color:var(--text3)}
+  .tabs b{color:var(--mint)}
+  .tray{display:flex;gap:8px}
+  .tray .thumb{width:58px;height:74px}
+  .add{width:58px;height:74px;border-radius:7px;border:1.5px dashed var(--line);display:grid;place-items:center;color:var(--text3);font-size:22px}
+  .row3{display:flex;gap:8px}.row3 .btn{flex:1;font-size:12.5px;padding:10px 4px}
+  .note{font-size:11.5px;color:var(--text3);background:var(--s1);border-radius:10px;padding:8px 10px;line-height:1.4}
+  .footer{margin-top:auto}
+  .cam{flex:1;border-radius:18px;background:radial-gradient(ellipse at 50% 45%,#2a2a2a,#0d0d0d);position:relative}
+  .frame{position:absolute;inset:40px 34px 70px;border-radius:6px}
+  .frame i{position:absolute;width:26px;height:26px;border-color:var(--mint);border-style:solid}
+  .frame i:nth-child(1){top:0;left:0;border-width:3px 0 0 3px}.frame i:nth-child(2){top:0;right:0;border-width:3px 3px 0 0}
+  .frame i:nth-child(3){bottom:0;left:0;border-width:0 0 3px 3px}.frame i:nth-child(4){bottom:0;right:0;border-width:0 3px 3px 0}
+  .page{position:absolute;inset:52px 46px 84px;background:linear-gradient(170deg,#d9d3c3,#a99f88);opacity:.55;transform:rotate(-2deg);border-radius:3px}
+  .hint{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:rgba(255,202,104,.16);border:1px solid var(--reward);color:var(--reward);font-size:11.5px;font-weight:600;padding:6px 10px;border-radius:999px;white-space:nowrap}
+  .shoot{display:flex;align-items:center;justify-content:space-between;padding:0 6px}
+  .shutter{width:62px;height:62px;border-radius:50%;border:4px solid #fff;display:grid;place-items:center}.shutter::after{content:"";width:48px;height:48px;border-radius:50%;background:#fff}
+  .count{font-size:12px;color:var(--text2)}
+  .bar{height:8px;border-radius:99px;background:var(--s3);overflow:hidden}.bar i{display:block;height:100%;background:var(--mint)}
+  .spinner{width:54px;height:54px;border-radius:50%;border:5px solid var(--s3);border-top-color:var(--mint);margin:30px auto 8px}
+  .center{text-align:center}
+  .warn{background:rgba(255,138,92,.12);border:1px solid var(--reinforce);border-radius:12px;padding:9px 10px;font-size:12px;line-height:1.4}
+  .warn b{color:var(--reinforce)}
+  .field{background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:9px 11px;font-size:13px;display:flex;justify-content:space-between;align-items:center}
+  .field a{color:var(--mint);font-size:12px;font-weight:700}
+  .radio{display:flex;gap:9px;align-items:flex-start;font-size:12.5px;line-height:1.35;padding:7px 4px}
+  .radio i{width:16px;height:16px;border-radius:50%;border:2px solid var(--line);flex:0 0 auto;margin-top:1px}
+  .radio.on i{border-color:var(--mint);box-shadow:0 0 0 3px var(--ground) inset;background:var(--mint)}
+  .pill{font-size:12.5px;background:var(--s1);border:1px solid var(--line);border-radius:10px;padding:7px 10px;display:flex;justify-content:space-between;gap:6px}
+  .pill span{color:var(--text3)}
+  .scroll{display:flex;flex-direction:column;gap:9px;overflow:hidden}
+  .big{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:46px;text-transform:uppercase;color:var(--mint);text-align:center;margin-top:40px}
+  .illus{width:150px;height:150px;border-radius:50%;margin:0 auto;background:radial-gradient(circle at 35% 35%,#7b6cff,#2a2a5e 70%);display:grid;place-items:center;font-size:62px}
+  .kid .sub{font-size:16px;text-align:center;color:var(--text)}
+  .kid .btn{font-size:17px;padding:15px}
+  .ask{max-width:1400px;margin:30px auto 0;background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:20px 22px}
+  .ask h2{font-size:18px;margin-bottom:8px}
+  .ask li{color:var(--text2);font-size:14px;line-height:1.6;margin-left:18px}
+  .who{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;margin-bottom:6px;background:var(--s3);color:var(--text2)}
+</style>
+</head>
+<body>
+<header>
+  <h1><span>Subir material</span> · el flujo, versión 2</h1>
+  <p class="lead">Borrador de pantallas en teléfono, con la marca Frankie. Los textos son borradores para Jose. El encargado confirma todo (opción B); en modo estudiante solo se sube. Desliza hacia la derecha para ver las 6 pantallas.</p>
+</header>
+
+<div class="strip">
+
+  <!-- 1 Material tab -->
+  <div class="col">
+    <div class="step">1 · Pestaña Material</div>
+    <div class="cap">Lo que está por revisar va arriba, y un punto en la pestaña avisa que hay algo. Lo que procesa se actualiza solo.</div>
+    <div class="phone">
+      <div class="title">Material</div>
+      <div class="chips"><div class="chip on">Sofi</div><div class="chip">Mateo</div></div>
+      <div class="btn">＋ Subir material</div>
+      <div class="label">Para revisar</div>
+      <div class="card"><div class="thumb"></div><div><div class="t">Matemáticas</div><div class="m">3 páginas · hace 2 min</div></div><div class="badge b-rev">Revisar</div></div>
+      <div class="label">Procesando</div>
+      <div class="card"><div class="thumb"></div><div><div class="t">Ciencias</div><div class="m">Leyendo las páginas…</div></div><div class="badge b-proc">⏳</div></div>
+      <div class="label">Listos</div>
+      <div class="card"><div class="thumb"></div><div><div class="t">Fracciones equivalentes</div><div class="m">Matemáticas · 4 pilares</div></div><div class="badge b-ok">✓ Listo</div></div>
+      <div class="card"><div class="thumb"></div><div><div class="t">El ciclo del agua</div><div class="m">Ciencias · 3 pilares</div></div><div class="badge b-ok">✓ Listo</div></div>
+      <div class="tabs"><span>Inicio</span><span>Calendario</span><b>Material <span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--reinforce);vertical-align:top"></span></b><span>Plan</span><span>Reportes</span></div>
+    </div>
+  </div>
+
+  <!-- 2 New upload -->
+  <div class="col">
+    <div class="step">2 · Nueva subida</div>
+    <div class="cap">Para quién, la materia si la sabe, y las páginas (hasta 10 fotos, o 1 PDF).</div>
+    <div class="phone">
+      <div class="title">Subir material</div>
+      <div class="label">¿Para quién?</div>
+      <div class="chips"><div class="chip on">Sofi</div><div class="chip">Mateo</div></div>
+      <div class="label">Materia (opcional)</div>
+      <div class="chips"><div class="chip on">No sé</div><div class="chip">Matemáticas</div><div class="chip">Ciencias</div><div class="chip">Español</div></div>
+      <div class="label">Páginas · 2 de 10</div>
+      <div class="tray"><div class="thumb"></div><div class="thumb"></div><div class="add">＋</div></div>
+      <div class="row3"><div class="btn">📷 Tomar foto</div><div class="btn ghost">Galería</div><div class="btn ghost">PDF</div></div>
+      <div class="note">Tome fotos solo de páginas del libro o cuaderno, nunca de personas.</div>
+      <div class="footer"><div class="btn">Subir 2 páginas</div></div>
+    </div>
+  </div>
+
+  <!-- 3 Camera -->
+  <div class="col">
+    <div class="step">3 · Cámara</div>
+    <div class="cap">Guía para encuadrar la página y aviso si hay poca luz. Se toman varias seguidas.</div>
+    <div class="phone stage">
+      <div class="cam"><div class="page"></div><div class="frame"><i></i><i></i><i></i><i></i></div><div class="hint">☀ Hay poca luz: acérquese a una ventana</div></div>
+      <div class="sub center">Página 3 · que se vea completa</div>
+      <div class="shoot"><span class="count">Cancelar</span><div class="shutter"></div><span class="count" style="color:var(--mint);font-weight:700">Listo (2)</span></div>
+    </div>
+  </div>
+
+  <!-- 4 Upload / processing -->
+  <div class="col">
+    <div class="step">4 · Subiendo y procesando</div>
+    <div class="cap">Primero la subida con su barra; después "Procesando…". Se puede salir: el material sigue en la lista.</div>
+    <div class="phone">
+      <div class="title">Subiendo</div>
+      <div class="sub">Página 2 de 3</div>
+      <div class="bar"><i style="width:62%"></i></div>
+      <div class="spinner"></div>
+      <div class="title center" style="font-size:19px">Procesando…</div>
+      <div class="sub center">Frankie está leyendo las páginas. Suele tardar menos de un minuto. Puede salir: lo encuentra en Material.</div>
+      <div class="footer"><div class="btn ghost">Ir a Material</div></div>
+    </div>
+  </div>
+
+  <!-- 5 Review -->
+  <div class="col">
+    <div class="step">5 · Revisar y confirmar (encargado)</div>
+    <div class="cap">Nada viene marcado: el encargado siempre elige el tema. La sugerencia de la IA solo se señala. "Confirmar" se activa al elegir.</div>
+    <div class="phone">
+      <div class="title" style="font-size:19px">Revise lo que encontramos</div>
+      <div class="scroll">
+        <div class="tray"><div class="thumb" style="width:44px;height:56px"></div><div class="thumb" style="width:44px;height:56px;outline:2px solid var(--reinforce)"></div><div class="thumb" style="width:44px;height:56px"></div></div>
+        <div class="warn"><b>La página 2 se ve borrosa.</b> Tómela otra vez para que Frankie la lea bien. <span style="color:var(--mint);font-weight:700">Volver a tomar</span></div>
+        <div class="label">Materia</div>
+        <div class="field">Matemáticas <a>Cambiar</a></div>
+        <div class="label">Tema</div>
+        <div class="sub" style="font-size:11.5px">Elija dónde va este material.</div>
+        <div class="radio"><i></i><div>Agregar a <b>Fracciones</b> <span class="badge b-proc" style="margin-left:4px;font-size:10px;padding:2px 6px">Sugerido</span><br><span style="color:var(--text3)">Tema que ya existe, se parece mucho</span></div></div>
+        <div class="radio"><i></i><div>Tema nuevo: <b>Fracciones equivalentes</b></div></div>
+        <div class="label">Pilares · 4 (de 3 a 6)</div>
+        <div class="pill">Qué es una fracción equivalente <span>✎</span></div>
+        <div class="pill">Amplificar y simplificar <span>✎</span></div>
+        <div class="pill">Comparar fracciones <span>✎</span></div>
+        <div class="pill" style="color:var(--mint);justify-content:center">＋ Agregar pilar</div>
+      </div>
+      <div class="footer"><div class="btn" style="opacity:.45">Confirmar</div><div class="btn text center">Descartar material</div></div>
+    </div>
+  </div>
+
+  <!-- 6 Student -->
+  <div class="col">
+    <div class="step">6 · Modo estudiante (primaria)</div>
+    <div class="cap">El estudiante sube con los mismos pasos 2 a 4 (más grandes). Al terminar no revisa nada.</div>
+    <div class="phone kid">
+      <div class="big">¡Listo!</div>
+      <div class="illus">📚</div>
+      <div class="sub">Tu encargado lo va a revisar. Después lo vas a ver en tus materias.</div>
+      <div class="footer" style="display:flex;flex-direction:column;gap:10px"><div class="btn">Subir otra</div><div class="btn ghost">Volver a Hoy</div></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="ask">
+  <h2>Cambios de esta versión</h2>
+  <ul>
+    <li>Pantalla 5: el encargado siempre elige el tema; la propuesta de la IA lleva la etiqueta "Sugerido".</li>
+    <li>Pantalla 1: un punto en la pestaña Material cuando hay algo para revisar.</li>
+  </ul>
+</div>
+</body>
+</html>
