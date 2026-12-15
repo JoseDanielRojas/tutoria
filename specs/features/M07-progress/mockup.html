@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Progreso del estudiante</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Barlow+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--ground:#05051d;--s1:#16163e;--s2:#1f1f4c;--s3:#2a2a5e;--line:#36366f;--text:#f6f7fc;--text2:#b9c1d9;--text3:#9aa3c0;--primary:#6254e8;--mint:#38d9b5;--onmint:#0b2a23;--reward:#ffca68;--reinforce:#ff8a5c;--onreinforce:#2a0f04}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#0b0b26;color:var(--text);font-family:'Plus Jakarta Sans',system-ui,sans-serif;padding:32px 28px 60px}
+  header{max-width:1500px;margin:0 auto 26px}
+  h1{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:40px;text-transform:uppercase}h1 span{color:var(--primary)}
+  .lead{color:var(--text2);font-size:15px;margin-top:6px;max-width:980px;line-height:1.5}
+  .strip{display:flex;gap:24px;overflow-x:auto;padding-bottom:16px;max-width:1500px;margin:0 auto}
+  .col{flex:0 0 auto;width:300px}
+  .step{font-size:12px;font-weight:700;color:var(--mint);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+  .cap{font-size:13px;color:var(--text2);margin-bottom:10px;min-height:72px;line-height:1.4}
+  .phone{width:300px;height:640px;background:var(--ground);border:1px solid var(--line);border-radius:34px;padding:16px 14px;overflow:hidden;display:flex;flex-direction:column;gap:11px;position:relative}
+  .title{font-family:'Barlow Condensed';font-weight:800;font-size:28px;line-height:1}
+  .row{font-size:15px;font-weight:800}
+  .rail{display:flex;gap:9px;overflow:hidden}
+  .ref{flex:0 0 196px;background:var(--s1);border-radius:14px;padding:11px;display:flex;flex-direction:column;gap:6px}
+  .ref .t{font-size:13.5px;font-weight:700;line-height:1.3}.ref .m{font-size:11.5px;color:var(--text3)}
+  .ref .go{font-size:12.5px;font-weight:800;color:var(--mint)}
+  .chip{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;border-radius:999px;padding:3px 8px;white-space:nowrap;width:max-content}
+  .c-m{background:var(--mint);color:var(--onmint)}.c-r{background:var(--reinforce);color:var(--onreinforce)}.c-p{background:var(--s3);color:var(--text)}.c-n{border:1px solid var(--line);color:var(--text3)}
+  .subj{background:var(--s1);border-radius:14px;padding:11px;display:flex;gap:10px;align-items:center}
+  .subj .art{width:44px;height:58px;border-radius:8px;flex:0 0 auto}
+  .subj .t{font-size:14px;font-weight:700}.subj .m{font-size:11.5px;color:var(--text2);margin-top:3px}
+  .seg{display:flex;gap:3px;margin-top:6px}.seg i{height:6px;flex:1;border-radius:4px;background:var(--s3)}.seg i.m{background:var(--text)}.seg i.p{background:repeating-linear-gradient(135deg,var(--text2) 0 2px,transparent 2px 5px)}
+  .covers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .cv .art{aspect-ratio:2/3;border-radius:12px;display:flex;align-items:flex-end;padding:9px;font-family:'Barlow Condensed';font-weight:800;font-size:20px;line-height:1}
+  .cv .art small{display:block;font-family:'Plus Jakarta Sans';font-size:10px;font-weight:700;opacity:.85}
+  .cv .seg{margin:7px 0 5px}
+  .pill{background:var(--s1);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:5px}
+  .pill .h{display:flex;align-items:center;gap:8px}
+  .pill .n{font-family:'Barlow Condensed';font-weight:800;font-size:22px;color:var(--text3);width:16px}
+  .pill .t{font-size:13px;font-weight:700;flex:1}
+  .pill .m{font-size:11.5px;color:var(--text3);padding-left:24px}
+  .btn{border-radius:14px;padding:12px;text-align:center;font-weight:800;font-size:14px}.btn.p{background:var(--primary)}.btn.g{border:1px solid var(--line);font-weight:700}
+  .big{display:flex;gap:8px}
+  .stat{flex:1;background:var(--s1);border-radius:12px;padding:10px;text-align:center}
+  .stat b{display:block;font-family:'Barlow Condensed';font-weight:800;font-size:30px;line-height:1}
+  .stat span{font-size:11px;color:var(--text2)}
+  .legend{display:flex;gap:10px;font-size:11px;color:var(--text2);flex-wrap:wrap}
+  .legend i{display:inline-block;width:14px;height:8px;border-radius:3px;vertical-align:middle;margin-right:4px}
+  .tl{display:flex;flex-direction:column;gap:0;padding-left:8px}
+  .ev{display:flex;gap:10px;position:relative;padding:0 0 12px 14px;border-left:2px solid var(--s3)}
+  .ev::before{content:"";position:absolute;left:-7px;top:2px;width:12px;height:12px;border-radius:50%;background:var(--s3)}
+  .ev.m::before{background:var(--mint)}.ev.r::before{background:var(--reinforce)}
+  .ev div{font-size:12.5px;line-height:1.4}.ev small{display:block;color:var(--text3);font-size:11px}
+  .back{font-size:12px;color:var(--text2)}
+  .ask{max-width:1500px;margin:30px auto 0;background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:20px 22px}
+  .ask h2{font-size:18px;margin-bottom:8px}.ask li{color:var(--text2);font-size:14px;line-height:1.6;margin-left:18px}
+</style>
+</head>
+<body>
+<header>
+  <h1><span>Progreso</span> · M07</h1>
+  <p class="lead">Lo que el estudiante ve de su dominio: solo palabras e iconos, sin puntajes (decisión A). Las barritas cuentan pilares dominados, no estiman nada. Textos borrador para Jose. Desliza hacia la derecha.</p>
+</header>
+<div class="strip">
+
+  <div class="col">
+    <div class="step">1 · Hoy: «Para reforzar» y «Mis materias»</div>
+    <div class="cap">Los pilares para reforzar con un toque para practicar. Cada materia dice cuántos pilares domina, con la barrita de pilares.</div>
+    <div class="phone">
+      <div class="title">Hola, Sofía</div>
+      <div class="row">Para reforzar</div>
+      <div class="rail">
+        <div class="ref"><span class="chip c-r">↻ Para reforzar</span><div class="t">Comparar fracciones</div><div class="m">Matemáticas · Fracciones</div><div class="go">Practicar 5 min ▶</div></div>
+        <div class="ref"><span class="chip c-r">↻ Para reforzar</span><div class="t">Estados del agua</div><div class="m">Ciencias</div><div class="go">Practicar ▶</div></div>
+      </div>
+      <div class="row">Mis materias</div>
+      <div class="subj"><div class="art" style="background:linear-gradient(160deg,#6254e8,#38d9b5)"></div><div style="flex:1"><div class="t">Matemáticas</div><div class="m">5 de 12 pilares dominados</div><div class="seg"><i class="m"></i><i class="m"></i><i class="m"></i><i class="m"></i><i class="m"></i><i class="p"></i><i class="p"></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
+      <div class="subj"><div class="art" style="background:linear-gradient(160deg,#ff8a5c,#ffca68)"></div><div style="flex:1"><div class="t">Ciencias</div><div class="m">2 de 8 pilares dominados</div><div class="seg"><i class="m"></i><i class="m"></i><i class="p"></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
+      <div class="subj"><div class="art" style="background:linear-gradient(160deg,#338bcb,#6254e8)"></div><div style="flex:1"><div class="t">Español</div><div class="m">Todavía sin empezar</div><div class="seg"><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="step">2 · Materias: los temas</div>
+    <div class="cap">Bajo cada portada, la barrita de pilares y una etiqueta con palabra: Dominado ✓, En progreso, Para reforzar, Nuevo.</div>
+    <div class="phone">
+      <div class="back">◀ Materias</div>
+      <div class="title">Matemáticas</div>
+      <div class="covers">
+        <div class="cv"><div class="art" style="background:linear-gradient(170deg,#6254e8,#2a2a5e)"><span>Fracciones<small>con fútbol</small></span></div><div class="seg"><i class="m"></i><i class="m"></i><i class="p"></i><i></i></div><span class="chip c-p">En progreso</span></div>
+        <div class="cv"><div class="art" style="background:linear-gradient(170deg,#38d9b5,#1f1f4c)"><span>Números grandes<small>con fútbol</small></span></div><div class="seg"><i class="m"></i><i class="m"></i><i class="m"></i></div><span class="chip c-m">✓ Dominado</span></div>
+        <div class="cv"><div class="art" style="background:linear-gradient(170deg,#ff8a5c,#2a2a5e)"><span>Decimales<small>con fútbol</small></span></div><div class="seg"><i class="m"></i><i class="p"></i><i class="p"></i><i></i></div><span class="chip c-r">↻ Para reforzar</span></div>
+        <div class="cv"><div class="art" style="background:linear-gradient(170deg,#338bcb,#16163e)"><span>Geometría<small>con fútbol</small></span></div><div class="seg"><i></i><i></i><i></i><i></i><i></i></div><span class="chip c-n">Nuevo</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="step">3 · Página del tema: los pilares</div>
+    <div class="cap">Cada pilar con su estado en palabra e icono y una línea humana: cuándo conviene repasarlo o qué falta para dominarlo.</div>
+    <div class="phone">
+      <div class="back">◀ Matemáticas</div>
+      <div class="title">Fracciones</div>
+      <div class="pill"><div class="h"><span class="n">1</span><span class="t">Qué es una fracción</span><span class="chip c-m">✓ Dominado</span></div><div class="m">Repásalo el viernes para no olvidarlo.</div></div>
+      <div class="pill"><div class="h"><span class="n">2</span><span class="t">Fracciones equivalentes</span><span class="chip c-p">En progreso</span></div><div class="m">Con dos evaluaciones buenas en días distintos lo dominas.</div></div>
+      <div class="pill"><div class="h"><span class="n">3</span><span class="t">Comparar fracciones</span><span class="chip c-r">↻ Para reforzar</span></div><div class="m">Vale la pena practicarlo hoy.</div></div>
+      <div class="pill"><div class="h"><span class="n">4</span><span class="t">Sumar con igual denominador</span><span class="chip c-n">Sin ver</span></div><div class="m">Lo vemos en la próxima clase.</div></div>
+      <div style="flex:1"></div>
+      <div class="btn p">Empezar clase</div>
+      <div style="display:flex;gap:8px"><div class="btn g" style="flex:1">Practicar</div><div class="btn g" style="flex:1">Mi progreso</div></div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="step">4 · Mi progreso en una materia</div>
+    <div class="cap">Cuántos pilares vio, practicó en una evaluación y domina, en conteos (no puntajes), con la barra de patrones y su frase.</div>
+    <div class="phone">
+      <div class="back">◀ Matemáticas</div>
+      <div class="title">Mi progreso</div>
+      <div class="big"><div class="stat"><b>9</b><span>vistos</span></div><div class="stat"><b>7</b><span>evaluados</span></div><div class="stat"><b>5</b><span>dominados</span></div></div>
+      <div class="seg" style="height:14px"><i class="m" style="height:14px"></i><i class="m" style="height:14px"></i><i class="m" style="height:14px"></i><i class="m" style="height:14px"></i><i class="m" style="height:14px"></i><i class="p" style="height:14px"></i><i class="p" style="height:14px"></i><i style="height:14px;background:none;box-shadow:inset 0 0 0 1.5px var(--text3)"></i><i style="height:14px;background:none;box-shadow:inset 0 0 0 1.5px var(--text3)"></i><i style="height:14px"></i><i style="height:14px"></i><i style="height:14px"></i></div>
+      <div class="legend"><span><i style="background:var(--text)"></i>Dominado</span><span><i style="background:repeating-linear-gradient(135deg,var(--text2) 0 2px,transparent 2px 5px)"></i>Evaluado</span><span><i style="box-shadow:inset 0 0 0 1.5px var(--text3)"></i>Visto</span></div>
+      <div class="row" style="margin-top:4px">Para reforzar</div>
+      <div class="pill"><div class="h"><span class="t">Comparar fracciones</span><span class="chip c-r">↻</span></div></div>
+      <div class="pill"><div class="h"><span class="t">Decimales: redondear</span><span class="chip c-r">↻</span></div></div>
+      <div class="btn g">Cómo avancé ▶</div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="step">5 · Cómo avancé</div>
+    <div class="cap">En vez de una gráfica de puntajes, una línea de tiempo de logros y repasos, desde el historial. Lo más nuevo arriba.</div>
+    <div class="phone">
+      <div class="back">◀ Mi progreso</div>
+      <div class="title">Cómo avancé</div>
+      <div class="tl">
+        <div class="ev m"><div>Dominaste <b>Qué es una fracción</b><small>Hoy · simulacro</small></div></div>
+        <div class="ev r"><div><b>Comparar fracciones</b> pasó a «para reforzar»<small>Hoy · práctica</small></div></div>
+        <div class="ev"><div>Practicaste <b>Fracciones equivalentes</b><small>Ayer · clase</small></div></div>
+        <div class="ev m"><div>Dominaste <b>Números grandes</b><small>3 dic · práctica</small></div></div>
+        <div class="ev"><div>Empezaste <b>Fracciones</b><small>1 dic · clase</small></div></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+<div class="ask">
+  <h2>Lo que necesito saber</h2>
+  <ul>
+    <li>¿Qué cambiarías o qué falta? (dime el número)</li>
+    
+    <li>La pantalla 5 cambia la gráfica de puntajes del spec por una línea de tiempo de logros. ¿Bien así?</li>
+  </ul>
+</div>
+</body>
+</html>
