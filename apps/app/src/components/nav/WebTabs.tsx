@@ -7,7 +7,7 @@ import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-na
 import { glassBar, nightSky } from '@/theme/effects';
 import { breakpoints, colors } from '@/theme/tokens';
 
-import { Wordmark } from '../ui/Wordmark';
+import { BrandLockup } from '../brand/BrandLockup';
 
 import type { NavItem } from './nav-items';
 
@@ -101,7 +101,7 @@ export function WebTabs({
         >
           {wide ? (
             <View className="mb-s4">
-              <Wordmark />
+              <BrandLockup />
             </View>
           ) : null}
           {items.map((item) => (
