@@ -27,6 +27,8 @@ export interface MaterialCameraProps {
   removeFile?: DeleteFile;
   openSettings?: () => void;
   log?: Logger;
+  /** Student mode: the text says "tú" (M03-R16, R19). */
+  student?: boolean;
 }
 
 /** A calm full-screen message on the camera stage with its way forward. */
@@ -72,8 +74,10 @@ export function MaterialCamera({
   removeFile = deleteFile,
   openSettings = () => void Linking.openSettings(),
   log = logger,
+  student = false,
 }: MaterialCameraProps) {
   const { t } = useTranslation();
+  const context = student ? 'student' : undefined;
   const [permission, requestPermission] = useCameraPermissions();
   const camera = useRef<CameraView>(null);
   const [ready, setReady] = useState(false);
@@ -104,7 +108,7 @@ export function MaterialCamera({
     if (photos.length > 0) {
       const discard = await confirm({
         title: t('materialCamera.discard.title'),
-        message: t('materialCamera.discard.message', { count: photos.length }),
+        message: t('materialCamera.discard.message', { count: photos.length, context }),
         confirmLabel: t('materialCamera.discard.confirm'),
         cancelLabel: t('materialCamera.discard.cancel'),
       });
@@ -126,9 +130,11 @@ export function MaterialCamera({
     return (
       <StageMessage
         title={t('materialCamera.permission.title')}
-        body={t(
-          blocked ? 'materialCamera.permission.deniedBody' : 'materialCamera.permission.body',
-        )}
+        body={
+          blocked
+            ? t('materialCamera.permission.deniedBody', { context })
+            : t('materialCamera.permission.body')
+        }
       >
         {blocked ? (
           Platform.OS === 'web' ? null : (
@@ -146,7 +152,7 @@ export function MaterialCamera({
   }
   if (failed) {
     return (
-      <StageMessage body={t('materialCamera.error')}>
+      <StageMessage body={t('materialCamera.error', { context })}>
         <Button label={t('materialCamera.back')} onPress={onCancel} />
       </StageMessage>
     );
@@ -171,7 +177,7 @@ export function MaterialCamera({
             {full ? t('materialCamera.full') : t('materialCamera.guide', { n: next })}
           </Text>
           <Text className="text-secondary text-center font-sans text-text-2">
-            {t('materialUpload.reminder')}
+            {t('materialUpload.reminder', { context })}
           </Text>
         </View>
         <FrameGuide />

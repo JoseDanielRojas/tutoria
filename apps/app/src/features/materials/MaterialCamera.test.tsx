@@ -144,6 +144,20 @@ describe('M03-R05 in-app camera', () => {
     expect(camera.openSettings).toHaveBeenCalled();
   });
 
+  it('M03-R16 speaks to a student with "tú"', async () => {
+    mockPermission = { granted: false, canAskAgain: false };
+    const camera = setup({ student: true });
+    await camera.render();
+    expect(screen.getByText(/Pídele a tu encargado que la active/)).toBeOnTheScreen();
+
+    mockPermission = { granted: true, canAskAgain: true };
+    const again = setup({ student: true });
+    await again.render();
+    expect(
+      screen.getByText('Toma fotos solo de páginas del libro o cuaderno, nunca de personas.'),
+    ).toBeOnTheScreen();
+  });
+
   it('says the camera could not open', async () => {
     const camera = setup();
     await camera.render();

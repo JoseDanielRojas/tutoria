@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type { M1Api } from '@/api/m1';
 import type { M3Api } from '@/api/m3';
+import { ProgressBar } from '@/components/materials/ProgressBar';
 import { Button } from '@/components/ui/Button';
 import { Notice } from '@/components/ui/Notice';
 import { useFamilyStudents } from '@/features/students/family-students';
@@ -111,20 +112,6 @@ function Heading({
 const Hint = ({ text }: { text: string }) => (
   <Text className="font-sans text-body text-text-2">{text}</Text>
 );
-
-function ProgressBar({ percent, label }: { percent: number; label: string }) {
-  return (
-    <View
-      accessible
-      accessibilityRole="progressbar"
-      accessibilityLabel={label}
-      accessibilityValue={{ min: 0, max: 100, now: percent }}
-      className="h-[10px] overflow-hidden rounded-full bg-surface-3"
-    >
-      <View className="h-full rounded-full bg-progress" style={{ width: `${percent}%` }} />
-    </View>
-  );
-}
 
 function Status({
   view,
