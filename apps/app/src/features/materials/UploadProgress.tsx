@@ -22,6 +22,8 @@ export interface UploadProgressProps {
   onGoToMaterial: () => void;
   /** The guardian's consents, when the AI processing consent is missing (M03-R18). */
   onConsents: () => void;
+  /** Opens the review once the material is ready to review (M03-R09). */
+  onReview?: (materialId: string) => void;
   queue?: UploadQueue;
   confirm?: ConfirmDestructive;
   now?: () => number;
@@ -63,6 +65,7 @@ function Processing({
   now = Date.now,
   api,
   m1,
+  onReview,
   ...props
 }: { state: Done } & Omit<UploadProgressProps, 'queue'>) {
   const { t } = useTranslation();
@@ -71,7 +74,12 @@ function Processing({
   const name = students.data?.find(({ id }) => id === state.material.studentId)?.displayName;
   return (
     <>
-      <Status view={progressView(state, material.data, now())} name={name} {...props} />
+      <Status
+        view={progressView(state, material.data, now())}
+        name={name}
+        review={onReview ? () => onReview(state.material.id) : undefined}
+        {...props}
+      />
       {material.isError ? (
         <Notice tone="error" message={t('materialProgress.statusError')} />
       ) : null}
@@ -125,7 +133,8 @@ function Status({
   confirm = confirmDestructive,
   onGoToMaterial,
   onConsents,
-}: { view: ProgressView; name?: string | undefined } & Pick<
+  review,
+}: { view: ProgressView; name?: string | undefined; review?: (() => void) | undefined } & Pick<
   UploadProgressProps,
   'queue' | 'confirm' | 'onGoToMaterial' | 'onConsents'
 >) {
@@ -254,8 +263,14 @@ function Status({
                 : t('materialProgress.reviewHintNoName')
             }
           />
-          {/* The review screen (task 8) opens from the material's row in Material. */}
-          <Button label={t('materialProgress.goToMaterial')} onPress={onGoToMaterial} />
+          {review ? (
+            <>
+              <Button label={t('materialProgress.reviewNow')} onPress={review} />
+              {leave}
+            </>
+          ) : (
+            <Button label={t('materialProgress.goToMaterial')} onPress={onGoToMaterial} />
+          )}
         </>
       );
     case 'ready':

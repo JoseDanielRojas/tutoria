@@ -130,6 +130,28 @@ export function useStudentSubjects(
   });
 }
 
+/** The subject's topics, for "Agregar a un tema existente" (M03-R10). */
+export function useTopics(
+  studentId: string,
+  subjectId: string | null,
+  { api = appM3 }: MaterialsApiOptions = {},
+) {
+  return useQuery({
+    queryKey: materialKeys.topics(studentId, subjectId ?? undefined),
+    queryFn: async () => (await dataOf(api.listTopics(studentId, subjectId ?? undefined))).topics,
+    enabled: subjectId !== null,
+  });
+}
+
+/** One topic with its pillars, once the guardian chose it (M03-R11). */
+export function useTopic(topicId: string | null, { api = appM3 }: MaterialsApiOptions = {}) {
+  return useQuery({
+    queryKey: materialKeys.topic(topicId ?? ''),
+    queryFn: () => dataOf(api.getTopic(topicId ?? '')),
+    enabled: topicId !== null,
+  });
+}
+
 /**
  * Confirms a material's classification (BE-ING-05). On success the material, the student's list
  * and their topics are refreshed (design *Server state*).
