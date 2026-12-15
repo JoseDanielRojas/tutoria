@@ -713,7 +713,19 @@ export const en: Shape<Messages> = {
     back: 'Back to Material',
     processing: 'Frankie is still reading the pages.',
     ready: 'This material is ready.',
-    failed: 'We could not read this material.',
+  },
+  materialFailed: {
+    title: 'We could not read this material',
+    reason: {
+      aiUnavailable: 'Frankie could not read the pages right now. Upload them again later.',
+      aiBudgetExceeded: 'Your family reached this month’s AI usage limit.',
+      consentRequired: 'Frankie needs your permission to read the material with AI.',
+      uploadAgain: 'The pages did not arrive well. Upload them again.',
+    },
+    keep: 'The pages are not kept on this device: you will need to choose or photograph them again.',
+    uploadAgain: 'Upload again',
+    consents: 'Review permissions',
+    back: 'Back to Material',
   },
   materialCamera: {
     guide: 'Page {{n}} · keep it all in view',

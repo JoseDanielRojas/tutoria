@@ -718,7 +718,20 @@ export const esCR = {
     back: 'Volver a Material',
     processing: 'Frankie todavía está leyendo las páginas.',
     ready: 'Este material ya está listo.',
-    failed: 'No pudimos leer este material.',
+  },
+  materialFailed: {
+    title: 'No pudimos leer este material',
+    reason: {
+      aiUnavailable:
+        'Frankie no pudo leer las páginas en este momento. Súbalas de nuevo más tarde.',
+      aiBudgetExceeded: 'Su familia alcanzó el límite de uso de IA de este mes.',
+      consentRequired: 'Falta su permiso para que Frankie lea el material con IA.',
+      uploadAgain: 'Las páginas no llegaron bien. Súbalas de nuevo.',
+    },
+    keep: 'Las páginas no se guardan en este aparato: tendrá que elegirlas o fotografiarlas otra vez.',
+    uploadAgain: 'Subir de nuevo',
+    consents: 'Revisar permisos',
+    back: 'Volver a Material',
   },
   materialCamera: {
     guide: 'Página {{n}} · que se vea completa',

@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/Button';
 import { Notice } from '@/components/ui/Notice';
 import { PillRadioGroup } from '@/components/ui/PillRadioGroup';
 import { useFamilyStudents } from '@/features/students/family-students';
+import { MaterialFailed } from './MaterialFailed';
 import { logger, type Logger } from '@/lib/logger';
 import { glassBar, nightSky } from '@/theme/effects';
 import { colors } from '@/theme/tokens';
@@ -42,6 +43,10 @@ export interface MaterialDetailProps {
   onConfirmed: () => void;
   /** "Volver a tomar" for a blurry page, once retaking exists (M03-R13, task 11). */
   onRetake?: (pageNumber: number) => void;
+  /** "Subir de nuevo" for a failed material: a new upload for its student and subject (M03-R15). */
+  onUploadAgain: (material: Pick<Material, 'studentId' | 'subjectId'>) => void;
+  /** The guardian's consents, when the AI processing consent was missing (M03-R15). */
+  onConsents: () => void;
   api?: M3Api;
   m1?: Pick<M1Api, 'listStudents'>;
   now?: () => number;
@@ -72,16 +77,25 @@ export function MaterialDetail({ materialId, onBack, ...props }: MaterialDetailP
     );
   }
 
+  if (material.data?.status === 'failed') {
+    return (
+      <MaterialFailed
+        material={material.data}
+        onBack={onBack}
+        onUploadAgain={props.onUploadAgain}
+        onConsents={props.onConsents}
+      />
+    );
+  }
+
   const status = material.data?.status;
   const message = material.isError
     ? t('materialReview.loadError')
     : status === 'ready'
       ? t('materialReview.ready')
-      : status === 'failed'
-        ? t('materialReview.failed')
-        : status
-          ? t('materialReview.processing')
-          : null;
+      : status
+        ? t('materialReview.processing')
+        : null;
 
   return (
     <SafeAreaView className="flex-1 bg-ground" style={nightSky}>
