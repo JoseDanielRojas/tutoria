@@ -1,4 +1,6 @@
 // Shared ESLint flat config for TutorIA packages (CLAUDE.md "Code style").
+// Works on ESLint 9.39+ and 10 (apps/app stays on 9 until eslint-config-expo supports 10):
+// only flat-config APIs are used, and every @eslint/js recommended rule exists in 9.39.
 import js from '@eslint/js';
 import prettier from 'eslint-config-prettier';
 import globals from 'globals';

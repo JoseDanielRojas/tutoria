@@ -1,11 +1,20 @@
+import {
+  ConflictDetails,
+  ConsentRequiredDetails,
+  ErrorResponse,
+  PinIncorrectDetails,
+  PinLockedDetails,
+  RateLimitedDetails,
+  type ConsentType,
+} from '@tutoria/contracts';
+
 /**
  * The one place where API error responses become app errors (M01-R20, design *Error mapping*).
  * Screens switch on `kind`; none of them read HTTP codes or the error envelope.
  *
- * The envelope is `{ error: { code, message, details? } }` (BE-X-04). Until the M1 contract
- * (`ErrorResponse` and the `details` schemas in `packages/contracts`, #8) is on main, this reads
- * the code as a string and picks the few `details` fields it needs with narrow guards; any other
- * shape becomes `unknown`. Task 1b swaps the guards for the contract schemas.
+ * The envelope is `ErrorResponse` (BE-X-04) and each code's `details` has its contract schema.
+ * A body that is not an envelope, or a code the contract does not know, becomes `unknown`; a
+ * `details` that does not match its schema leaves the fields it would fill `null`.
  */
 export type ApiError =
   /** No response: no network, DNS, CORS or a dropped connection. */
@@ -19,43 +28,43 @@ export type ApiError =
   | { kind: 'pinLocked'; retryAfterSeconds: number | null }
   | { kind: 'rateLimited'; retryAfterSeconds: number | null }
   | { kind: 'recentAuthRequired' }
-  | { kind: 'conflict'; reason: string | null }
-  | { kind: 'consentRequired'; consent: string | null; studentId: string | null }
+  | { kind: 'conflict'; reason: ConflictDetails['reason'] | null }
+  | { kind: 'consentRequired'; consent: ConsentType | null; studentId: string | null }
   | { kind: 'validation'; details: unknown }
   | { kind: 'forbidden' }
   | { kind: 'notFound' }
+  /**
+   * Anything else: `INTERNAL`, an AI code M1 does not use, a code or body outside the contract,
+   * or a 2xx body that does not match its response schema (`code: null`).
+   */
   | { kind: 'unknown'; status: number; code: string | null };
 
 export type ApiErrorKind = ApiError['kind'];
 
-type Dict = Record<string, unknown>;
-
-const isDict = (value: unknown): value is Dict =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
-
-/** The `code` and `details` of an error envelope, or nulls when the body is not one. */
-export function readEnvelope(body: unknown): { code: string | null; details: unknown } {
-  if (!isDict(body) || !isDict(body.error)) return { code: null, details: undefined };
-  const { code, details } = body.error;
-  return { code: typeof code === 'string' ? code : null, details };
+/** A contract schema, seen structurally so the app does not import Zod itself. */
+export interface Schema<T> {
+  safeParse(value: unknown): { success: true; data: T } | { success: false };
 }
 
-function field(details: unknown, key: string): unknown {
-  return isDict(details) ? details[key] : undefined;
+/** `details` parsed with `schema`, or `null` when it does not match. */
+function detailsOf<T>(schema: Schema<T>, details: unknown): T | null {
+  const parsed = schema.safeParse(details);
+  return parsed.success ? parsed.data : null;
 }
 
-function count(value: unknown, min: number): number | null {
-  return typeof value === 'number' && Number.isInteger(value) && value >= min ? value : null;
-}
-
-function text(value: unknown): string | null {
-  return typeof value === 'string' && value.length > 0 ? value : null;
+/** The raw code of a body outside the contract, kept only for `unknown` (never shown). */
+function looseCode(body: unknown): string | null {
+  if (typeof body !== 'object' || body === null || !('error' in body)) return null;
+  const { error } = body;
+  if (typeof error !== 'object' || error === null || !('code' in error)) return null;
+  return typeof error.code === 'string' ? error.code : null;
 }
 
 /** `Retry-After` in seconds (BE-X-07 sends it with `RATE_LIMITED`); dates are not used. */
 function retryAfterHeader(value: string | null): number | null {
   if (!value || !/^\d+$/.test(value.trim())) return null;
-  return count(Number(value.trim()), 1);
+  const seconds = Number(value.trim());
+  return seconds >= 1 ? seconds : null;
 }
 
 /**
@@ -67,8 +76,9 @@ export function classifyError(
   body: unknown,
   retryAfter: string | null = null,
 ): ApiError {
-  const { code, details } = readEnvelope(body);
-  const retry = () => count(field(details, 'retryAfterSeconds'), 1) ?? retryAfterHeader(retryAfter);
+  const parsed = ErrorResponse.safeParse(body);
+  if (!parsed.success) return { kind: 'unknown', status, code: looseCode(body) };
+  const { code, details } = parsed.data.error;
   switch (code) {
     case 'UNAUTHORIZED':
       return { kind: 'unauthorized' };
@@ -77,22 +87,31 @@ export function classifyError(
     case 'PIN_INCORRECT':
       return {
         kind: 'pinIncorrect',
-        attemptsRemaining: count(field(details, 'attemptsRemaining'), 0),
+        attemptsRemaining: detailsOf(PinIncorrectDetails, details)?.attemptsRemaining ?? null,
       };
     case 'PIN_LOCKED':
-      return { kind: 'pinLocked', retryAfterSeconds: retry() };
+      return {
+        kind: 'pinLocked',
+        retryAfterSeconds: detailsOf(PinLockedDetails, details)?.retryAfterSeconds ?? null,
+      };
     case 'RATE_LIMITED':
-      return { kind: 'rateLimited', retryAfterSeconds: retry() };
+      return {
+        kind: 'rateLimited',
+        retryAfterSeconds:
+          detailsOf(RateLimitedDetails, details)?.retryAfterSeconds ?? retryAfterHeader(retryAfter),
+      };
     case 'RECENT_AUTH_REQUIRED':
       return { kind: 'recentAuthRequired' };
     case 'CONFLICT':
-      return { kind: 'conflict', reason: text(field(details, 'reason')) };
-    case 'CONSENT_REQUIRED':
+      return { kind: 'conflict', reason: detailsOf(ConflictDetails, details)?.reason ?? null };
+    case 'CONSENT_REQUIRED': {
+      const consent = detailsOf(ConsentRequiredDetails, details);
       return {
         kind: 'consentRequired',
-        consent: text(field(details, 'consent')),
-        studentId: text(field(details, 'studentId')),
+        consent: consent?.consent ?? null,
+        studentId: consent?.studentId ?? null,
       };
+    }
     case 'VALIDATION':
       return { kind: 'validation', details };
     case 'FORBIDDEN':

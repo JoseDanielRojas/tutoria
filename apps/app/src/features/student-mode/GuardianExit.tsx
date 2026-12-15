@@ -11,7 +11,7 @@ import { LevelThemeProvider } from '@/theme/LevelThemeProvider';
 import { colors } from '@/theme/tokens';
 
 import { devicePairingStore, type DevicePairingStore } from './device-secret';
-import { pendingGuardianPinApi, type GuardianPinApi } from './guardian-pin-api';
+import { guardianPinApi, type GuardianPinApi } from './guardian-pin-api';
 import { unlockGuardianMode } from './guardian-unlock';
 import { reauthIntentStore, type ReauthIntentStore, type ReauthReason } from './reauth-intent';
 import { studentSessionStore, type StudentSessionStore } from './student-session';
@@ -46,7 +46,7 @@ export function GuardianExit({
   onReauth,
   onDeviceRevoked,
   onCancel,
-  api = pendingGuardianPinApi,
+  api = guardianPinApi,
   pairingStore = devicePairingStore,
   sessionStore = studentSessionStore,
   intents = reauthIntentStore,

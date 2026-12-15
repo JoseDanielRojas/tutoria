@@ -1,6 +1,9 @@
+import { appM1 } from '@/api/app';
+import { dataOf, type M1Api } from '@/api/m1';
+
 /**
- * Completion signals for the "Completa la configuración" checklist (M01-R07). Task 1 maps them
- * from `GuardianMe.setup` in `GET /v1/me` (BE-AUTH-11, #8):
+ * Completion signals for the "Completa la configuración" checklist (M01-R07), mapped from
+ * `GuardianMe.setup` in `GET /v1/me` (BE-AUTH-11):
  * - `availability`: any student has study availability rows.
  * - `calendar`: any calendar connection or school event (M02).
  * - `studentMode` (`studentModeDevice`): any non-revoked device.
@@ -26,13 +29,29 @@ export interface SetupApi {
   enableNotifications(): Promise<EnableNotificationsResult>;
 }
 
-/**
- * Until task 1 provides the API client: the status cannot load (the panel shows its retry state).
- * `expo-notifications` and `POST /v1/push-tokens` are wired with the client too.
- */
-export const pendingSetupApi: SetupApi = {
-  getStatus: () =>
-    Promise.reject(new Error('Setup status arrives with the API client (M01 task 1)')),
-  enableNotifications: () =>
-    Promise.reject(new Error('Push registration arrives with the API client (M01 task 1)')),
+const NOTHING_DONE: SetupStatus = {
+  availability: false,
+  calendar: false,
+  studentMode: false,
+  notifications: false,
 };
+
+/**
+ * `getStatus` reads `GET /v1/me` (no `setup` before onboarding: nothing done). Push registration
+ * (`expo-notifications`, `POST /v1/push-tokens`) is not in the M1 contract, so
+ * `enableNotifications` rejects and the checklist keeps that step open.
+ */
+export function createSetupApi(m1: M1Api): SetupApi {
+  return {
+    async getStatus() {
+      const { setup } = await dataOf(m1.guardianMe());
+      if (!setup) return NOTHING_DONE;
+      const { studentModeDevice, ...rest } = setup;
+      return { ...rest, studentMode: studentModeDevice };
+    },
+    enableNotifications: () =>
+      Promise.reject(new Error('Push registration is not in the M1 contract yet')),
+  };
+}
+
+export const setupApi = createSetupApi(appM1);

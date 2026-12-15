@@ -111,11 +111,15 @@ export function resolveRoute(
 /**
  * Where a blocking API error takes the app (M01-R14, M01-R16), or `null` to stay:
  * - `DEVICE_REVOKED` → the unlinked state, whoever is signed in;
+ * - `STUDENT_SIGNED_OUT` → the profile picker, on a device in student mode;
  * - `CONSENT_REQUIRED` → a device in student mode shows the friendly blocked state; the guardian
  *   goes to the missing consent (the consent and, when it is per student, the student id).
  */
 export function blockingErrorRoute(error: BlockingError, state: GuardState): Href | null {
   if (error.code === 'DEVICE_REVOKED') return UNLINKED;
+  if (error.code === 'STUDENT_SIGNED_OUT') {
+    return state.status === 'studentDevice' ? PICK_PROFILE : null;
+  }
   switch (state.status) {
     case 'studentDevice':
       return BLOCKED;

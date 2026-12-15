@@ -1,5 +1,10 @@
-/** `DevicePlatform` in the contract (#8). */
-export type DevicePlatform = 'ios' | 'android' | 'web';
+import type { DevicePlatform } from '@tutoria/contracts';
+
+import { appM1 } from '@/api/app';
+import { dataOf, offlineOrUnknown, type M1Api } from '@/api/m1';
+
+/** `DevicePlatform` in the contract. */
+export type { DevicePlatform };
 
 export type StudentModeError = 'offline' | 'unknown';
 
@@ -11,8 +16,7 @@ export type PairDeviceResult =
   | { ok: false; error: StudentModeError | 'pinMissing' };
 
 /**
- * What the student mode setup needs from the API (M01-R09, M01-R10). Task 1 wires it to the API
- * client:
+ * What the student mode setup needs from the API (M01-R09, M01-R10):
  * - `hasGuardianPin` reads `GuardianProfile.hasPin` from `GET /v1/me`;
  * - `setGuardianPin` is `PUT /v1/me/pin` (`GuardianPinRequest`, no `currentPin` the first time);
  * - `pairDevice` is `POST /v1/devices` (`PairDeviceRequest` → `PairDeviceResponse`).
@@ -24,10 +28,25 @@ export interface StudentModeApi {
   pairDevice(request: { name: string; platform: DevicePlatform }): Promise<PairDeviceResult>;
 }
 
-const notWired = () => Promise.reject(new Error('Student mode API is wired in M01 task 1'));
+export function createStudentModeApi(m1: M1Api): StudentModeApi {
+  return {
+    hasGuardianPin: async () => (await dataOf(m1.guardianMe())).profile?.hasPin ?? false,
+    async setGuardianPin(pin) {
+      const result = await m1.setGuardianPin({ pin });
+      return result.ok ? { ok: true } : { ok: false, error: offlineOrUnknown(result.error) };
+    },
+    async pairDevice(request) {
+      const result = await m1.pairDevice(request);
+      if (result.ok) {
+        return { ok: true, deviceId: result.data.deviceId, deviceSecret: result.data.deviceSecret };
+      }
+      const { error } = result;
+      if (error.kind === 'conflict' && error.reason === 'guardian_pin_missing') {
+        return { ok: false, error: 'pinMissing' };
+      }
+      return { ok: false, error: offlineOrUnknown(error) };
+    },
+  };
+}
 
-export const pendingStudentModeApi: StudentModeApi = {
-  hasGuardianPin: notWired,
-  setGuardianPin: notWired,
-  pairDevice: notWired,
-};
+export const studentModeApi = createStudentModeApi(appM1);

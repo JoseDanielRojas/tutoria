@@ -1,5 +1,7 @@
 import { classifyError } from './errors';
 
+const STUDENT = '7d0c3f2a-1b2c-4d5e-8f90-a1b2c3d4e5f6';
+
 const body = (code: string, details?: unknown) => ({ error: { code, message: 'x', details } });
 
 describe('M01-R20 error mapping', () => {
@@ -29,8 +31,8 @@ describe('M01-R20 error mapping', () => {
     ],
     [
       403,
-      body('CONSENT_REQUIRED', { consent: 'ai_processing', studentId: 'stu_1' }),
-      { kind: 'consentRequired', consent: 'ai_processing', studentId: 'stu_1' },
+      body('CONSENT_REQUIRED', { consent: 'ai_processing', studentId: STUDENT }),
+      { kind: 'consentRequired', consent: 'ai_processing', studentId: STUDENT },
     ],
     [
       400,
@@ -56,6 +58,12 @@ describe('M01-R20 error mapping', () => {
       code: null,
     });
     expect(classifyError(500, null)).toEqual({ kind: 'unknown', status: 500, code: null });
+    // In the contract but not used by M1.
+    expect(classifyError(402, body('AI_BUDGET_EXCEEDED'))).toEqual({
+      kind: 'unknown',
+      status: 402,
+      code: 'AI_BUDGET_EXCEEDED',
+    });
   });
 
   it('returns null for missing or malformed details', () => {
@@ -67,6 +75,16 @@ describe('M01-R20 error mapping', () => {
       kind: 'pinLocked',
       retryAfterSeconds: null,
     });
+    expect(classifyError(409, body('CONFLICT', { reason: 'other_reason' }))).toEqual({
+      kind: 'conflict',
+      reason: null,
+    });
+    expect(
+      classifyError(
+        403,
+        body('CONSENT_REQUIRED', { consent: 'ai_processing', studentId: 'stu_1' }),
+      ),
+    ).toEqual({ kind: 'consentRequired', consent: null, studentId: null });
     expect(classifyError(409, body('CONFLICT', { reason: 7 }))).toEqual({
       kind: 'conflict',
       reason: null,

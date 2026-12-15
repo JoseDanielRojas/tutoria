@@ -12,7 +12,7 @@ import { colors } from '@/theme/tokens';
 
 import { buildConsentGroups, type ConsentGroup, type ConsentItem } from './consent-groups';
 import {
-  pendingConsentsApi,
+  consentsApi,
   type ConsentsApi,
   type ConsentsError,
   type ConsentState,
@@ -60,7 +60,7 @@ export function ConsentSettings({
   onBack,
   openDocument,
   focus,
-  api = pendingConsentsApi,
+  api = consentsApi,
   confirm = confirmDestructive,
   timeZone,
 }: ConsentSettingsProps) {

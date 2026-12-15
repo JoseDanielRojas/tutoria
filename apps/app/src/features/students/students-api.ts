@@ -1,41 +1,24 @@
-// Local mirrors of the M1 student contract (JoseDanielRojas/tutoria#8, `packages/contracts/src/m1`).
-// Task 1 replaces them with imports from `@tutoria/contracts` once #8 is merged.
+import type {
+  AvatarId,
+  InterestId,
+  SchoolLevel,
+  Student as ContractStudent,
+} from '@tutoria/contracts';
 
-/** Illustrated avatar set (`AVATAR_IDS`). Placeholders until the illustrations land. */
-export const AVATAR_IDS = [
-  'avatar-01',
-  'avatar-02',
-  'avatar-03',
-  'avatar-04',
-  'avatar-05',
-  'avatar-06',
-  'avatar-07',
-  'avatar-08',
-  'avatar-09',
-  'avatar-10',
-  'avatar-11',
-  'avatar-12',
-] as const;
-export type AvatarId = (typeof AVATAR_IDS)[number];
+import { appM1 } from '@/api/app';
+import { ApiFailure, dataOf, offlineOrUnknown, type M1Api } from '@/api/m1';
+import type { ApiError } from '@/api/errors';
 
-/** Fixed interest list (`INTEREST_IDS`): each id picks the cover art, so the set is closed. */
-export const INTEREST_IDS = [
-  'soccer',
-  'animals',
-  'space',
-  'dinosaurs',
-  'music',
-  'art',
-  'video-games',
-  'cooking',
-  'nature',
-  'robots',
-  'dance',
-  'superheroes',
-] as const;
-export type InterestId = (typeof INTEREST_IDS)[number];
-export const MAX_STUDENT_INTERESTS = 3;
+export {
+  AVATAR_IDS,
+  INTEREST_IDS,
+  MAX_STUDENT_INTERESTS,
+  type AvatarId,
+  type InterestId,
+  type SchoolLevel,
+} from '@tutoria/contracts';
 
+// Field limits the form checks as the guardian types; the contract enforces the same ones.
 /** `interestOther` (DB-18): 1-40 characters, used only in the tutor's wording. */
 export const INTEREST_OTHER_MAX = 40;
 /** `schoolName` (DB `students.school_name`): 1-120 characters. */
@@ -45,7 +28,6 @@ export const DISPLAY_NAME_MAX = 40;
 /** `GET /v1/schools?q=` needs at least this many characters. */
 export const SCHOOL_QUERY_MIN = 2;
 
-export type SchoolLevel = 'primary' | 'secondary' | 'advanced';
 export type StudentConsentType = 'minor_profile' | 'ai_processing';
 
 export interface SchoolSummary {
@@ -113,19 +95,27 @@ export interface StudentsApi extends SchoolsApi {
   createStudent(request: CreateStudentRequest): Promise<CreateStudentResult>;
 }
 
-/** Until task 1 provides the API client: search always fails, so the guardian types the name. */
-export const pendingSchoolsApi: SchoolsApi = {
-  search: () => Promise.reject(new Error('Schools API not wired yet (M01 task 1)')),
-};
+/** `GET /v1/subjects` is proposed, not in the contract: the subject section hides. */
+const noSubjectCatalog = () =>
+  Promise.reject(new Error('GET /v1/subjects is not in the contract yet'));
 
-/** Until task 1: the documents cannot load (the step shows its retry state). */
-export const pendingStudentsApi: StudentsApi = {
-  ...pendingSchoolsApi,
-  getLegalDocuments: () =>
-    Promise.reject(new Error('GET /v1/legal/versions arrives with the API client (M01 task 1)')),
-  listSubjects: () => Promise.reject(new Error('GET /v1/subjects is not in the contract yet')),
-  createStudent: async () => ({ ok: false, error: 'unknown' }),
-};
+const saveError = (error: ApiError): StudentSettingsError =>
+  error.kind === 'validation' ? 'validation' : offlineOrUnknown(error);
+
+/** The add-student flow (M01-R05, M01-R19): schools, legal versions, `POST /v1/students`. */
+export function createStudentsApi(m1: M1Api): StudentsApi {
+  return {
+    search: async (q) => (await dataOf(m1.searchSchools(q))).schools,
+    getLegalDocuments: async () => (await dataOf(m1.legalVersions())).documents,
+    listSubjects: noSubjectCatalog,
+    async createStudent(request) {
+      const result = await m1.createStudent(request);
+      return result.ok
+        ? { ok: true, studentId: result.data.id }
+        : { ok: false, error: saveError(result.error) };
+    },
+  };
+}
 
 /** `Student` as `GET /v1/students` and `GET /v1/students/:id` return it to the guardian. */
 export interface Student {
@@ -172,7 +162,7 @@ export type StudentSettingsError = 'validation' | 'offline' | 'unknown';
 export type SaveResult = { ok: true } | { ok: false; error: StudentSettingsError };
 
 /**
- * Students in Ajustes (M01-R15). Task 1 wires it to the API client:
+ * Students in Ajustes (M01-R15):
  * - `listStudents`: `GET /v1/students`;
  * - `getStudent`: `GET /v1/students/:id`, `null` on `NOT_FOUND`;
  * - `updateStudent`: `PATCH /v1/students/:id`;
@@ -187,13 +177,40 @@ export interface StudentSettingsApi extends SchoolsApi {
   setStudentPin(id: string, pin: string): Promise<SaveResult>;
 }
 
-const studentsNotWired = () => Promise.reject(new Error('Students API is wired in M01 task 1'));
+/** The contract leaves each preference optional; the form shows all three switches. */
+function toStudent({ preferences, ...student }: ContractStudent): Student {
+  return {
+    ...student,
+    preferences: {
+      moreExamples: preferences.moreExamples ?? false,
+      moreVisual: preferences.moreVisual ?? false,
+      shortSessions: preferences.shortSessions ?? false,
+    },
+  };
+}
 
-export const pendingStudentSettingsApi: StudentSettingsApi = {
-  ...pendingSchoolsApi,
-  listStudents: studentsNotWired,
-  getStudent: studentsNotWired,
-  listSubjects: studentsNotWired,
-  updateStudent: studentsNotWired,
-  setStudentPin: studentsNotWired,
-};
+/** Students in Ajustes (M01-R15). `getStudent` is `null` on `NOT_FOUND`. */
+export function createStudentSettingsApi(m1: M1Api): StudentSettingsApi {
+  return {
+    search: async (q) => (await dataOf(m1.searchSchools(q))).schools,
+    listStudents: async () => (await dataOf(m1.listStudents())).students.map(toStudent),
+    async getStudent(id) {
+      const result = await m1.getStudent(id);
+      if (result.ok) return toStudent(result.data);
+      if (result.error.kind === 'notFound') return null;
+      throw new ApiFailure(result.error);
+    },
+    listSubjects: noSubjectCatalog,
+    async updateStudent(id, request) {
+      const result = await m1.updateStudent(id, request);
+      return result.ok ? { ok: true } : { ok: false, error: saveError(result.error) };
+    },
+    async setStudentPin(id, pin) {
+      const result = await m1.setStudentPin(id, pin);
+      return result.ok ? { ok: true } : { ok: false, error: saveError(result.error) };
+    },
+  };
+}
+
+export const studentsApi = createStudentsApi(appM1);
+export const studentSettingsApi = createStudentSettingsApi(appM1);

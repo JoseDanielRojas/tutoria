@@ -11,11 +11,7 @@ import { Notice } from '@/components/ui/Notice';
 import { colors } from '@/theme/tokens';
 
 import { devicePairingStore, type DevicePairingStore } from './device-secret';
-import {
-  pendingStudentDeviceApi,
-  type DeviceStudent,
-  type StudentDeviceApi,
-} from './student-device-api';
+import { studentDeviceApi, type DeviceStudent, type StudentDeviceApi } from './student-device-api';
 import { studentSessionStore, type StudentSessionStore } from './student-session';
 
 type Feedback =
@@ -52,7 +48,7 @@ export function StudentPinEntry({
   onSignedIn,
   onDeviceRevoked,
   onBack,
-  api = pendingStudentDeviceApi,
+  api = studentDeviceApi,
   pairingStore = devicePairingStore,
   sessionStore = studentSessionStore,
   speak = speakAloud,

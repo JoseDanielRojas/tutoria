@@ -31,7 +31,7 @@ export interface ApiRequest {
   headers?: Record<string, string>;
 }
 
-/** `data` is the parsed JSON body (`null` for an empty one). Task 1b parses it with the contract. */
+/** `data` is the parsed JSON body (`null` for an empty one); `m1.ts` parses it with the contract. */
 export type ApiResult =
   { ok: true; status: number; data: unknown } | { ok: false; error: ApiError };
 

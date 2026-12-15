@@ -7,7 +7,7 @@ import { PinFields, pinProblem } from '@/components/students/PinFields';
 import { Button } from '@/components/ui/Button';
 import { Notice } from '@/components/ui/Notice';
 
-import { pendingGuardianPinApi, type GuardianPinApi } from './guardian-pin-api';
+import { guardianPinApi, type GuardianPinApi } from './guardian-pin-api';
 import { reauthIntentStore, type ReauthIntentStore, type ReauthReason } from './reauth-intent';
 
 export interface GuardianPinResetProps {
@@ -28,7 +28,7 @@ export interface GuardianPinResetProps {
 export function GuardianPinReset({
   onDone,
   onReauth,
-  api = pendingGuardianPinApi,
+  api = guardianPinApi,
   intents = reauthIntentStore,
 }: GuardianPinResetProps) {
   const { t } = useTranslation();
