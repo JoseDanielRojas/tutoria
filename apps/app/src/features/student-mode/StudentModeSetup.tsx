@@ -15,6 +15,7 @@ import {
   type StudentModeApi,
   type StudentModeError,
 } from './student-mode-api';
+import { nightSky } from '@/theme/effects';
 
 /** `PairDeviceRequest.name` in the contract: 1-60 characters after trimming. */
 const NAME_MAX = 60;
@@ -120,7 +121,7 @@ export function StudentModeSetup({
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-ground">
+    <SafeAreaView className="flex-1 bg-ground" style={nightSky}>
       <ScrollView
         contentContainerClassName="grow px-s4 pb-s6 pt-s6"
         keyboardShouldPersistTaps="handled"

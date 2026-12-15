@@ -9,6 +9,7 @@ import { confirmDestructive, type ConfirmDestructive } from '@/platform/confirm'
 import { colors } from '@/theme/tokens';
 
 import { devicesApi, type Device, type DevicesApi, type DevicesError } from './devices-api';
+import { card } from '@/theme/effects';
 
 type Load = { status: 'loading' } | { status: 'error' } | { status: 'ready'; devices: Device[] };
 
@@ -93,6 +94,7 @@ export function DeviceList({
     <View
       key={device.id}
       testID={`device-${device.id}`}
+      style={card}
       className="gap-s3 rounded-card bg-surface-1 p-s4"
     >
       <View className="gap-s1">

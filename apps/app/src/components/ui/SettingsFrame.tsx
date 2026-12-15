@@ -4,6 +4,7 @@ import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from './Button';
+import { nightSky } from '@/theme/effects';
 
 export interface SettingsFrameProps {
   title: string;
@@ -17,7 +18,7 @@ export interface SettingsFrameProps {
 export function SettingsFrame({ title, body, onBack, children }: SettingsFrameProps) {
   const { t } = useTranslation();
   return (
-    <SafeAreaView edges={['top', 'left', 'right']} className="flex-1 bg-ground">
+    <SafeAreaView edges={['top', 'left', 'right']} className="flex-1 bg-ground" style={nightSky}>
       <ScrollView contentContainerClassName="px-s4 pb-s6 pt-s4 tablet:px-s5">
         <View className="w-full gap-s5 tablet:mx-auto tablet:w-[560px]">
           {onBack ? (

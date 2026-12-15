@@ -16,6 +16,7 @@ import {
   type StudentDeviceApi,
   type StudentDeviceError,
 } from './student-device-api';
+import { nightSky } from '@/theme/effects';
 
 type Load =
   | { status: 'loading' }
@@ -80,7 +81,7 @@ export function StudentPicker({
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-ground">
+    <SafeAreaView className="flex-1 bg-ground" style={nightSky}>
       <ScrollView contentContainerClassName="grow px-s4 pb-s6 pt-s4">
         <View className="w-full grow gap-s5 desktop:mx-auto desktop:max-w-[960px]">
           <View className="flex-row justify-end">

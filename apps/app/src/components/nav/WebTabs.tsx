@@ -4,6 +4,7 @@ import { SymbolView } from 'expo-symbols';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View, useWindowDimensions } from 'react-native';
 
+import { glassBar, nightSky } from '@/theme/effects';
 import { breakpoints, colors } from '@/theme/tokens';
 
 import { Wordmark } from '../ui/Wordmark';
@@ -76,21 +77,26 @@ export function WebTabs({
   const wide = width >= breakpoints.tablet;
 
   return (
-    <Tabs
-      style={{
-        flex: 1,
-        flexDirection: wide ? 'row-reverse' : 'column',
-        backgroundColor: colors.ground,
-      }}
-    >
+    <Tabs style={[nightSky, { flex: 1, flexDirection: wide ? 'row-reverse' : 'column' }]}>
       <TabSlot style={{ flex: 1 }} />
       <TabList asChild>
         <View
           accessibilityRole="tablist"
           accessibilityLabel={t('nav.a11y.main')}
           // TabList also injects `flexDirection: 'row'`; the rail needs an explicit column.
-          style={wide ? { flexDirection: 'column', width: 88 } : { flexDirection: 'row' }}
-          className={wide ? 'items-center gap-s1 bg-surface-1 py-s5' : 'bg-surface-1 px-s2 py-s2'}
+          style={[
+            glassBar,
+            wide
+              ? {
+                  flexDirection: 'column',
+                  width: 88,
+                  borderTopWidth: 0,
+                  borderRightWidth: 1,
+                  borderRightColor: 'rgba(249, 249, 249, 0.08)',
+                }
+              : { flexDirection: 'row' },
+          ]}
+          className={wide ? 'items-center gap-s1 py-s5' : 'px-s2 py-s2'}
         >
           {wide ? (
             <View className="mb-s4">

@@ -5,6 +5,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import type { PreparedPage } from '@/features/materials/prepare-image';
 import { colors } from '@/theme/tokens';
+import { card } from '@/theme/effects';
 
 function IconButton({
   icon,
@@ -52,7 +53,7 @@ export function PageTray({
 
   if (pdf) {
     return (
-      <View className="flex-row items-center gap-s3 rounded-card border border-line bg-surface-1 p-s2">
+      <View style={card} className="flex-row items-center gap-s3 rounded-card bg-surface-1 p-s2">
         <View
           accessible
           accessibilityLabel={t('materialUpload.pdfA11y', { size: megabytes(pdf.sizeBytes) })}
@@ -88,7 +89,8 @@ export function PageTray({
         return (
           <View
             key={page.uri}
-            className="flex-row items-center gap-s3 rounded-card border border-line bg-surface-1 p-s2"
+            style={card}
+            className="flex-row items-center gap-s3 rounded-card bg-surface-1 p-s2"
           >
             <View
               accessible

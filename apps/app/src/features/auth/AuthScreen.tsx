@@ -16,6 +16,7 @@ import {
   type SignUpResult,
 } from './auth-api';
 import { useAuthApi } from './AuthProvider';
+import { nightSky } from '@/theme/effects';
 
 type Mode = 'signIn' | 'signUp';
 type Busy = 'password' | 'magic' | OAuthProvider | null;
@@ -222,7 +223,7 @@ function Shell({
   backLabel: string;
 }) {
   return (
-    <SafeAreaView className="flex-1 bg-ground">
+    <SafeAreaView className="flex-1 bg-ground" style={nightSky}>
       <KeyboardAvoidingView
         className="flex-1"
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}

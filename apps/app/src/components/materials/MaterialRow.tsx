@@ -4,7 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
 import type { MaterialGroup } from '@/features/materials/material-list';
+import { card, lift } from '@/theme/effects';
 import { colors } from '@/theme/tokens';
+import { useInteraction } from '@/theme/use-interaction';
 
 const THUMB: Record<MaterialKind, SymbolViewProps['name']> = {
   photo: { ios: 'doc.text.image', android: 'image', web: 'image' },
@@ -40,6 +42,7 @@ export function MaterialRow({ kind, group, title, meta, onPress }: MaterialRowPr
   const { t } = useTranslation();
   const status = t(`materials.status.${group}`);
   const badge = BADGE[group];
+  const state = useInteraction();
   return (
     <Pressable
       accessible
@@ -47,7 +50,10 @@ export function MaterialRow({ kind, group, title, meta, onPress }: MaterialRowPr
       accessibilityLabel={`${title}, ${meta}, ${status}`}
       disabled={!onPress}
       onPress={onPress}
-      className="min-h-tap flex-row items-center gap-s3 rounded-card border border-line bg-surface-1 px-s3 py-s3 active:bg-surface-2"
+      {...state.handlers}
+      // Night theme: a row that opens lifts with the white ring when pointed at or pressed.
+      style={onPress && state.active ? [card, lift()] : card}
+      className="min-h-tap flex-row items-center gap-s3 rounded-card bg-surface-1 px-s3 py-s3"
     >
       <View className="h-[48px] w-[40px] items-center justify-center rounded-[8px] bg-surface-2">
         <SymbolView name={THUMB[kind]} size={20} tintColor={colors['text-2']} />

@@ -2,6 +2,7 @@ import { View, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from './Button';
+import { nightSky } from '@/theme/effects';
 
 export interface FullScreenStateProps {
   title: string;
@@ -16,7 +17,7 @@ export interface FullScreenStateProps {
  */
 export function FullScreenState({ title, body, action }: FullScreenStateProps) {
   return (
-    <SafeAreaView className="flex-1 bg-ground">
+    <SafeAreaView className="flex-1 bg-ground" style={nightSky}>
       <View className="flex-1 justify-center px-s4 tablet:items-center">
         <View className="w-full gap-s5 tablet:w-[480px]">
           <View className="gap-s3">

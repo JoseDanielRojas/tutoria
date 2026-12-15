@@ -21,6 +21,7 @@ import {
   type StudentSettingsError,
   type SubjectSummary,
 } from './students-api';
+import { card } from '@/theme/effects';
 
 type Load =
   | { status: 'loading' }
@@ -175,7 +176,7 @@ export function StudentEdit({ studentId, onBack, api = studentSettingsApi }: Stu
           <Button label={t('studentEdit.save')} loading={saving} onPress={() => void save()} />
         </View>
 
-        <View className="gap-s4 rounded-card bg-surface-1 p-s4">
+        <View style={card} className="gap-s4 rounded-card bg-surface-1 p-s4">
           <PinFields
             pin={pin.pin}
             confirm={pin.confirm}

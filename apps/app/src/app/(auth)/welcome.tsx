@@ -5,12 +5,13 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/Button';
 import { Wordmark } from '@/components/ui/Wordmark';
+import { nightSky } from '@/theme/effects';
 
 export default function Welcome() {
   const { t } = useTranslation();
   const router = useRouter();
   return (
-    <SafeAreaView className="flex-1 bg-ground">
+    <SafeAreaView className="flex-1 bg-ground" style={nightSky}>
       <View className="flex-1 justify-end gap-s5 px-s4 pb-s6 tablet:mx-auto tablet:w-[480px] tablet:justify-center">
         <Wordmark size="hero" />
         <View className="gap-s2">

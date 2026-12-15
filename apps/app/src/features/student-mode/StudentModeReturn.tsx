@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/Button';
 
 import { devicePairingStore, type DevicePairingStore } from './device-secret';
 import { lockGuardianMode } from './guardian-unlock';
+import { card } from '@/theme/effects';
 
 export interface StudentModeReturnProps {
   /** Guardian mode is locked again: the route re-runs the guard, which opens the picker. */
@@ -47,7 +48,7 @@ export function StudentModeReturn({
 
   if (!paired) return null;
   return (
-    <View className="gap-s3 rounded-card border border-line bg-surface-1 p-s4">
+    <View style={card} className="gap-s3 rounded-card bg-surface-1 p-s4">
       <View className="gap-s1">
         <Text accessibilityRole="header" className="font-sans-semibold text-row text-text">
           {t('studentModeReturn.title')}

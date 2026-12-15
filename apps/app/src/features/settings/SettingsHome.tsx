@@ -18,6 +18,7 @@ import {
   type StudentSettingsApi,
 } from '@/features/students/students-api';
 import { colors } from '@/theme/tokens';
+import { card } from '@/theme/effects';
 
 type Students = { status: 'loading' } | { status: 'error' } | { status: 'ready'; list: Student[] };
 
@@ -81,7 +82,7 @@ export function SettingsHome({
             </View>
           </View>
         ) : null}
-        <View className="gap-s1 rounded-card bg-surface-1 p-s2">
+        <View style={card} className="gap-s1 rounded-card bg-surface-1 p-s2">
           {students.status === 'ready'
             ? students.list.map((student) => (
                 <ListRow
@@ -111,7 +112,7 @@ export function SettingsHome({
           />
         </View>
       </View>
-      <View className="gap-s1 rounded-card bg-surface-1 p-s2">
+      <View style={card} className="gap-s1 rounded-card bg-surface-1 p-s2">
         <ListRow
           label={t('guardianSettings.devices')}
           hint={t('guardianSettings.devicesHint')}
@@ -125,7 +126,7 @@ export function SettingsHome({
           onPress={() => onNavigate('/guardian/settings/consents')}
         />
       </View>
-      <View className="gap-s1 rounded-card bg-surface-1 p-s2">
+      <View style={card} className="gap-s1 rounded-card bg-surface-1 p-s2">
         <ListRow
           label={t('guardianSettings.guardianPin')}
           hint={t('guardianSettings.guardianPinHint')}

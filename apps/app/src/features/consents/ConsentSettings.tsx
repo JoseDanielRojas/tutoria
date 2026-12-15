@@ -18,6 +18,7 @@ import {
   type ConsentState,
   type ConsentStudent,
 } from './consents-api';
+import { card } from '@/theme/effects';
 
 /** Where each consent's title, summary and acceptance text live in `packages/i18n`. */
 export const CONSENT_COPY: Record<ConsentType, string> = {
@@ -180,7 +181,12 @@ export function ConsentSettings({
       : t('guardianConsents.actionLabel', { action, consent: title });
     const key = itemKey(item);
     return (
-      <View key={key} testID={`consent-${key}`} className="gap-s3 rounded-card bg-surface-1 p-s4">
+      <View
+        key={key}
+        testID={`consent-${key}`}
+        style={card}
+        className="gap-s3 rounded-card bg-surface-1 p-s4"
+      >
         <View className="gap-s1">
           <Text className="font-sans-semibold text-body text-text">{title}</Text>
           <Text className="text-secondary font-sans text-text-2">{statusText(item)}</Text>

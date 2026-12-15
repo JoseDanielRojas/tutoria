@@ -6,6 +6,7 @@ import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { Button } from '@/components/ui/Button';
 import type { SetupItem, SetupItemId } from '@/features/setup/setup-items';
 import { colors } from '@/theme/tokens';
+import { card } from '@/theme/effects';
 
 const ICON: Record<SetupItemId, SymbolViewProps['name']> = {
   availability: { ios: 'clock', android: 'schedule', web: 'schedule' },
@@ -40,7 +41,7 @@ export function SetupChecklist({ items, onOpen, onHide, busyItem, notice }: Setu
   const { t } = useTranslation();
   const done = items.filter((item) => item.state === 'done').length;
   return (
-    <View className="gap-s3 rounded-card bg-surface-1 p-s4">
+    <View style={card} className="gap-s3 rounded-card bg-surface-1 p-s4">
       <View className="flex-row items-start justify-between gap-s3">
         <View className="shrink gap-s1">
           <Text accessibilityRole="header" className="font-display text-row text-text">
