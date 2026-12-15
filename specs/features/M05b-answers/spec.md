@@ -43,6 +43,7 @@ A class needs more than multiple choice: students complete fractions, order step
 | M05b-R11 | Accessibility: every control works with a screen reader and an external keyboard (FE-X-07); drag always has a button alternative; pair numbers and positions are announced; the keypad keys have spoken labels («fracción», «elevado a»); targets ≥ 44 pt / 48 dp (primary: larger, M05-R20). | Must |
 | M05b-R12 | Privacy: no answer text, dictated text, steps, photo or crop is logged or sent to Sentry (M05-R22); the answer photo is deleted from the device cache after upload; the mic is never left open off-screen. | Must |
 | M05b-R13 | The controls shall be standalone components (question + value + onSubmit) so assessments (M06) reuse them unchanged. | Should |
+| M05b-R14 | **English answers:** dictation shall recognize the answer's language: English (`en-US`, then `en-GB`, on-device) for questions whose answer language is English (see *Dependencies*; until then, every question in a topic of the English subject), Spanish otherwise. When both are available, a small «ES · EN» switch next to the mic lets the student change it for that answer. The mic follows the on-device rule of M05b-R08 per language: no English on-device recognizer means no mic for English answers. In English topics, text blanks (fill_blanks) use the system keyboard, not Frankie's keypad. | Must |
 
 ## Acceptance criteria
 
@@ -58,6 +59,7 @@ A class needs more than multiple choice: students complete fractions, order step
 | M05b-AC08 | Given a dictated answer edited by keyboard, when sent, then `via` is `dictation`. | component |
 | M05b-AC09 | Given a screen reader and a keyboard, then every control in this spec can be completed without drag. | component (a11y) + manual |
 | M05b-AC10 | Given any control, then no log event contains answer text, steps, pairs, or photo data. | unit (logger scrubbing) |
+| M05b-AC11 | Given a question in an English topic and a device with on-device English recognition, then the mic recognizes English and the «ES · EN» switch shows EN; given no English on-device recognizer, no mic is shown for that question. | component (mocked capability) + manual |
 
 ## Out of scope
 
@@ -73,12 +75,14 @@ Delivered in JoseDanielRojas/tutoria#15 (not merged yet):
 
 Requested (contract changes, reviewed by both developers):
 - [ ] **Which blanks are math:** proposed `UiQuestion.blankKinds?: ('text' | 'math')[]` (same length as `blanks`), so the keypad opens only on math blanks (M05b-R03).
+- [ ] **Answer language** (M05b-R14): `language` (`es` | `en`) on `UiQuestion` and `AssessmentQuestion`, the language the student should answer in (requested together with M05's language marks).
 - [ ] **First wrong step** of a math procedure in `grading.result`: proposed optional `firstErrorIndex` (the grader already computes it), to highlight that step (M05b-R10).
 
 ## Decisions
 
 - **Matching by taps**, without drag lines (product decision, 2026-12-14).
 - **Dictation on-device only**; no mic where it is not available (product decision, 2026-12-14).
+- **English is taught** (user, 2026-12-14): dictation recognizes English in English answers, with an «ES · EN» switch; the subject-based fallback applies until questions carry their language (Developer A's call).
 - **Math as plain text with a live preview** (decision A, 2026-12-14).
 - Ordering drag is built on Reanimated + Gesture Handler (already installed), no drag library (Developer A's call).
 - The «Más» keypad panel starts with: ^ (power), sqrt, %, <, >, ≤, ≥, π (Developer A's call; to check with Jose for secondary).

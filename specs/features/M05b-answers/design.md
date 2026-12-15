@@ -46,7 +46,7 @@ Each answer component has the shape `({ question, disabled, onSubmit(input: Turn
 
 - Split the stem on `___` into segments; count must equal `blanks` (else show fields below the stem, in order).
 - A blank inside `$…$` math renders as `\boxed{n}` in the formula, with field n listed below; blanks in plain text render as inline fields.
-- Keypad vs keyboard per field: `blankKinds` when present; until then, Frankie's keypad when the topic's subject is math, with a switch button on each field.
+- Keypad vs keyboard per field: `blankKinds` when present; until then, Frankie's keypad when the topic's subject is math (never in English topics), with a switch button on each field.
 
 ## Ordering drag
 
@@ -63,7 +63,7 @@ Each answer component has the shape `({ question, disabled, onSubmit(input: Turn
 
 ## Dictation
 
-- Capability: native `getSupportedLocales()` / `supportsOnDeviceRecognition()` checks for `es-CR`, falling back to `es-419`, then `es-ES`; recognition starts with on-device required and interim results on. Web: `SpeechRecognition.available({ langs: ['es-CR' | 'es-419'], processLocally: true })` (or the browser's equivalent); if the API or local processing is missing, no mic.
+- Capability: native `getSupportedLocales()` / `supportsOnDeviceRecognition()` checks for the answer language: Spanish `es-CR`, falling back to `es-419`, then `es-ES`; English `en-US`, then `en-GB` (M05b-R14); recognition starts with on-device required and interim results on. Web: `SpeechRecognition.available({ langs: [<answer language>], processLocally: true })` (or the browser's equivalent); if the API or local processing is missing, no mic.
 - Permission is requested on the first tap. Denied: a short note «Puedes escribir tu respuesta» and the mic hides for the session.
 - Stops on tap, 3 s of silence, leaving the screen, or app background. Recognition events are never logged except `{event:'dictation', outcome}`.
 - `expo-speech-recognition` is a native module: it needs a development build (not Expo Go).
