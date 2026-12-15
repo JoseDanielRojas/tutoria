@@ -2,7 +2,7 @@ import { Link } from 'expo-router';
 import { TabList, TabSlot, TabTrigger, Tabs, type TabTriggerSlotProps } from 'expo-router/ui';
 import { SymbolView } from 'expo-symbols';
 import { useTranslation } from 'react-i18next';
-import { Pressable, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
 import { glassBar, nightSky } from '@/theme/effects';
 import { breakpoints, colors } from '@/theme/tokens';
@@ -83,8 +83,9 @@ export function WebTabs({
         <View
           accessibilityRole="tablist"
           accessibilityLabel={t('nav.a11y.main')}
-          // TabList also injects `flexDirection: 'row'`; the rail needs an explicit column.
-          style={[
+          // TabList also injects `flexDirection: 'row'`; the rail needs an explicit column. The
+          // style is one object: TabList's Slot (asChild) throws on a style array.
+          style={StyleSheet.flatten([
             glassBar,
             wide
               ? {
@@ -95,7 +96,7 @@ export function WebTabs({
                   borderRightColor: 'rgba(249, 249, 249, 0.08)',
                 }
               : { flexDirection: 'row' },
-          ]}
+          ])}
           className={wide ? 'items-center gap-s1 py-s5' : 'px-s2 py-s2'}
         >
           {wide ? (
