@@ -4,7 +4,7 @@ import { Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/Button';
-import { Wordmark } from '@/components/ui/Wordmark';
+import { BrandLockup } from '@/components/brand/BrandLockup';
 import { nightSky } from '@/theme/effects';
 
 export default function Welcome() {
@@ -13,7 +13,7 @@ export default function Welcome() {
   return (
     <SafeAreaView className="flex-1 bg-ground" style={nightSky}>
       <View className="flex-1 justify-end gap-s5 px-s4 pb-s6 tablet:mx-auto tablet:w-[480px] tablet:justify-center">
-        <Wordmark size="hero" />
+        <BrandLockup size="hero" />
         <View className="gap-s2">
           <Text accessibilityRole="header" className="font-display text-title text-text">
             {t('auth.welcomeTitle')}
