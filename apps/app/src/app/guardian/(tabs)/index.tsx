@@ -29,7 +29,7 @@ export default function GuardianHome() {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t(guardianSettings.labelKey)}
-            className="h-tap w-tap items-center justify-center rounded-full"
+            className="min-h-tap min-w-tap items-center justify-center rounded-full"
           >
             <SymbolView
               name={{ ios: 'gearshape', android: 'settings', web: 'settings' }}

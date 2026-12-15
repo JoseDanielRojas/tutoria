@@ -27,6 +27,13 @@ export declare const brandGradient: Readonly<{
   angle: number;
   stops: readonly { color: string; at: number }[];
 }>;
+export declare const brandLockup: Readonly<{
+  frankie: string;
+  /** "TUTOR" of TUTORIA. */
+  tutor: string;
+  /** "IA" of TUTORIA. */
+  ia: string;
+}>;
 export declare const subjectArt: Readonly<
   Record<'math' | 'spanish' | 'social' | 'science' | 'english', { base: string; deep: string }>
 >;
