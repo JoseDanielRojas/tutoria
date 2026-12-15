@@ -4,7 +4,13 @@ import type {
   MaterialStatus,
   MaterialSummary,
 } from '@tutoria/contracts';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  queryOptions,
+  useMutation,
+  useQueries,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 
 import { appM3 } from '@/api/app';
 import { dataOf } from '@/api/m1';
@@ -76,17 +82,36 @@ export function useMaterial(
   });
 }
 
-/** A student's materials, newest first, refetched while any is processing (M03-R01, R08). */
-export function useMaterials(
+/** The list query, shared by the Material tab and the tab dot so both read one cache entry. */
+export function materialsQuery(
   auth: MaterialAuth,
   studentId: string,
   { api = appM3, now = Date.now }: MaterialsApiOptions = {},
 ) {
-  return useQuery({
+  return queryOptions({
     queryKey: materialKeys.list(studentId),
     queryFn: async () => (await dataOf(api.listMaterials(auth, studentId))).materials,
     refetchInterval: (query) => listPollInterval(query.state.data, now()),
   });
+}
+
+/** A student's materials, newest first, refetched while any is processing (M03-R01, R08). */
+export function useMaterials(auth: MaterialAuth, studentId: string, options?: MaterialsApiOptions) {
+  return useQuery(materialsQuery(auth, studentId, options));
+}
+
+/**
+ * The Material tab dot (M03-R02, design *Tab dot*): the lists of every student of the family,
+ * from the same cache entries as the tab, so a status change shows in both without a reload.
+ */
+export function useMaterialReviewDot(
+  studentIds: readonly string[],
+  options?: MaterialsApiOptions,
+): boolean {
+  const lists = useQueries({
+    queries: studentIds.map((studentId) => materialsQuery('guardian', studentId, options)),
+  });
+  return hasMaterialToReview(lists.map((list) => list.data));
 }
 
 /** The student's subjects, for the hint and the review (M03-R03). */
