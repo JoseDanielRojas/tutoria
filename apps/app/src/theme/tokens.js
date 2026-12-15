@@ -60,7 +60,8 @@ const contrastPairs = [
   { fg: 'primary', bg: 'ground', min: 3 },
 ];
 
-// Logo and the hero accent stroke only: never text paragraphs or controls (X01-R02).
+// Accent strokes only: the hero and the line under the brand lockup. The logo letters use flat
+// colors (X01-R01); never text or controls (X01-R02).
 const brandGradient = {
   angle: 100,
   stops: [
@@ -69,6 +70,15 @@ const brandGradient = {
     { color: '#338bcb', at: 0.8 },
     { color: '#38d9b5', at: 1 },
   ],
+};
+
+// The interim brand lockup (X01-R01) until the final SVG logotype (design deliverable D1), after
+// the typographic concept: FRANKIE in the brand violet, TUTOR in `text`, "IA" in mint.
+// Logo only, like `brandGradient`.
+const brandLockup = {
+  frankie: colors.primary,
+  tutor: colors.text,
+  ia: colors.progress,
 };
 
 // Subject hues: cover art only (Art-Only Subject Color Rule). Not exposed as Tailwind colors on purpose.
@@ -101,6 +111,7 @@ module.exports = {
   colors,
   contrastPairs,
   brandGradient,
+  brandLockup,
   subjectArt,
   fontFamily,
   spacing,

@@ -1,4 +1,4 @@
-import { colors, contrastPairs } from './tokens';
+import { brandLockup, colors, contrastPairs } from './tokens';
 
 /** WCAG 2.x relative luminance of a `#rrggbb` color. */
 function luminance(hex: string): number {
@@ -27,6 +27,12 @@ describe('X01-R02 theme contrast', () => {
       for (const fg of ['text', 'text-2'] as const) {
         expect(contrastPairs).toContainEqual({ fg, bg, min: 4.5 });
       }
+    }
+  });
+
+  it('X01-R01 every lockup color reads on ground as large text (3:1)', () => {
+    for (const color of [brandLockup.frankie, brandLockup.tutor, brandLockup.ia]) {
+      expect(ratio(color, colors.ground)).toBeGreaterThanOrEqual(3);
     }
   });
 
