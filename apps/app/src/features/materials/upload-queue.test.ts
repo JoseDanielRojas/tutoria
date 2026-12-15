@@ -174,6 +174,11 @@ describe('M03-R07 upload queue', () => {
       total: 3,
     });
     expect(h.remove).not.toHaveBeenCalled();
+    // M03-R20: the pause is logged with counts only.
+    expect(h.logged).toContainEqual({
+      name: 'materials.upload_paused_offline',
+      data: { uploadedCount: 1, total: 3 },
+    });
     expect(h.queue.start(job([page(4)]))).toBe(false);
 
     expect(h.queue.retry()).toBe(true);

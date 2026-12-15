@@ -1,6 +1,7 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 
 import { renderWithProviders } from '@/test/render';
+import { expectNamedControls } from '@/test/a11y';
 
 import { MaterialCamera, type MaterialCameraProps } from './MaterialCamera';
 
@@ -64,6 +65,8 @@ describe('M03-R05 in-app camera', () => {
       screen.getByText('Tome fotos solo de páginas del libro o cuaderno, nunca de personas.'),
     ).toBeOnTheScreen();
     await ready();
+    // M03-AC11: every control here has a name for screen readers.
+    expectNamedControls();
 
     await fireEvent.press(screen.getByRole('button', { name: 'Tomar foto de la página 1' }));
     expect(await screen.findByText('Página 2 · que se vea completa')).toBeOnTheScreen();

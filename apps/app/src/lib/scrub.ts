@@ -40,14 +40,28 @@ const URL_DATA_KEY = /^(from|to|url|route)$/;
 
 const SAFE_DATA_KEY = /^(id|.+Id|.+_id|status|status_code|method|code|route|from|to|url)$/;
 
+/** Counts (M03-R20): `count`, `total` or `*Count`, numbers only. */
+const COUNT_DATA_KEY = /^(count|total|.+Count)$/;
+
+/** An error or outcome kind (M03-R20): one short identifier, never a phrase or a title. */
+const KIND_DATA_KEY = /^kind$/;
+const KIND_VALUE = /^[a-z][a-z0-9_]{0,39}$/i;
+
+function isSafeField(key: string, value: unknown): boolean {
+  if (COUNT_DATA_KEY.test(key)) return typeof value === 'number' && Number.isFinite(value);
+  if (KIND_DATA_KEY.test(key)) return typeof value === 'string' && KIND_VALUE.test(value);
+  return SAFE_DATA_KEY.test(key) && (typeof value === 'string' || typeof value === 'number');
+}
+
 /**
  * Keeps only identifier and technical fields (`id`, `*Id`, `status`, `code`, `method`, `route`...)
- * with string or number values; URL-like fields lose their query string.
+ * with string or number values, numeric counts and a one-word `kind`; URL-like fields lose their
+ * query string, so a signed URL loses its token.
  */
 export function safeData(data: Dict | undefined): Dict | undefined {
   if (!data) return undefined;
   const kept = Object.entries(data)
-    .filter(([k, v]) => SAFE_DATA_KEY.test(k) && (typeof v === 'string' || typeof v === 'number'))
+    .filter(([k, v]) => isSafeField(k, v))
     .map(([k, v]) => [k, URL_DATA_KEY.test(k) && typeof v === 'string' ? stripUrl(v) : v]);
   return kept.length ? Object.fromEntries(kept) : undefined;
 }

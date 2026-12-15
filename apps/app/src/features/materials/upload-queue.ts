@@ -136,8 +136,12 @@ export function createUploadQueue({
   const uploadedCount = (p: Pending) => p.slots.filter((slot) => slot.uploaded).length;
 
   function pause(p: Pending, reason: PauseReason) {
-    log.event(`materials.upload_paused_${reason.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`)}`);
-    set({ phase: 'paused', reason, uploaded: uploadedCount(p), total: p.slots.length });
+    const uploaded = uploadedCount(p);
+    log.event(`materials.upload_paused_${reason.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`)}`, {
+      uploadedCount: uploaded,
+      total: p.slots.length,
+    });
+    set({ phase: 'paused', reason, uploaded, total: p.slots.length });
   }
 
   async function ensureTicket(p: Pending, slot: PageSlot): Promise<Step> {

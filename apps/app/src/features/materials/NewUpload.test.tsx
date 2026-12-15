@@ -7,6 +7,7 @@ import type { M3Api } from '@/api/m3';
 import { MOCK_IDS, mockStudent } from '@/api/mocks/m1';
 import { MOCK_M3_IDS, mockSubject } from '@/api/mocks/m3';
 import { renderWithProviders } from '@/test/render';
+import { expectNamedControls } from '@/test/a11y';
 
 import { createCameraHandoff } from './camera-handoff';
 import { NewUpload, type NewUploadProps } from './NewUpload';
@@ -158,6 +159,8 @@ describe('M03-R03 new upload', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Galería' }));
 
     expect(await screen.findByLabelText('Página 3 de 3')).toBeOnTheScreen();
+    // M03-AC11: every control here has a name for screen readers.
+    expectNamedControls();
     expect(sources.pickPhotos).toHaveBeenCalledWith(10);
     await fireEvent.press(screen.getByRole('button', { name: 'Mover la página 3 antes' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Quitar la página 1' }));

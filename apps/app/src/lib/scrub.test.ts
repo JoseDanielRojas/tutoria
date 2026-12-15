@@ -44,6 +44,56 @@ describe('FE-X-08 / M01-R18 monitoring scrubbing', () => {
   });
 });
 
+describe('M03-R20 material events keep counts and kinds, never content', () => {
+  it('M03-AC10 keeps numeric counts and a one-word kind', () => {
+    const crumb = scrubBreadcrumb({
+      category: 'app',
+      message: 'materials.confirmed',
+      data: { materialId: 'mat_1', pillarCount: 4, total: 3, kind: 'new_topic' },
+    });
+    expect(crumb.data).toEqual({
+      materialId: 'mat_1',
+      pillarCount: 4,
+      total: 3,
+      kind: 'new_topic',
+    });
+  });
+
+  it('M03-AC10 drops titles, extracted text and counts that are not numbers', () => {
+    const crumb = scrubBreadcrumb({
+      category: 'app',
+      message: 'materials.confirmed',
+      data: {
+        kind: 'Sumar fracciones',
+        pillarCount: 'Fracciones',
+        topicTitle: 'Fracciones',
+        extractedText: '1/2 + 1/4 = 3/4',
+        pillars: ['Sumar fracciones'],
+      },
+    });
+    expect(crumb.data).toBeUndefined();
+  });
+
+  it('M03-AC10 strips the token from a signed upload URL', () => {
+    const crumb = scrubBreadcrumb({
+      category: 'fetch',
+      data: {
+        method: 'PUT',
+        url: 'https://storage.tutoria.test/object/upload/sign/materials/p_1.jpg?token=signed',
+        status_code: 200,
+      },
+    });
+    expect(crumb).toEqual({
+      category: 'fetch',
+      data: {
+        method: 'PUT',
+        url: 'https://storage.tutoria.test/object/upload/sign/materials/p_1.jpg',
+        status_code: 200,
+      },
+    });
+  });
+});
+
 describe('M01-R18 auth redirects never reach monitoring', () => {
   it('M01-R18 strips ?code= and the fragment from navigation crumbs', () => {
     const crumb = scrubBreadcrumb({

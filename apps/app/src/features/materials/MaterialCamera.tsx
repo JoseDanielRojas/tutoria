@@ -249,6 +249,7 @@ export function MaterialCamera({
               source={{ uri: dark.uri }}
               contentFit="cover"
               style={{ width: 48, height: 64, borderRadius: 8 }}
+              accessible={false}
             />
             <Text
               accessibilityRole="alert"

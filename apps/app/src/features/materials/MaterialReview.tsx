@@ -194,8 +194,8 @@ function Review({
         onSuccess: () => {
           log.event('materials.confirmed', {
             materialId: material.id,
-            pillars: body.objectives.length,
-            newTopic: body.newTopic !== undefined,
+            pillarCount: body.objectives.length,
+            kind: body.newTopic !== undefined ? 'new_topic' : 'existing_topic',
           });
           onConfirmed();
         },
