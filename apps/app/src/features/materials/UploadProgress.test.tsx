@@ -51,6 +51,7 @@ async function renderProgress(state: UploadState, statuses: Material[] = []) {
   const handlers = {
     onGoToMaterial: jest.fn(),
     onConsents: jest.fn(),
+    onReview: jest.fn(),
     confirm: jest.fn(async () => true),
   };
   const client = new QueryClient({
@@ -143,10 +144,10 @@ describe('M03-R08 processing', () => {
   it('M03-AC03 moves from "Procesando…" to ready to review without a reload', async () => {
     jest.useFakeTimers({ now: NOW });
     try {
-      const { getMaterial } = await renderProgress({ phase: 'done', material: processing() }, [
-        processing(),
-        mockMaterial('needs_confirmation'),
-      ]);
+      const { getMaterial, onReview } = await renderProgress(
+        { phase: 'done', material: processing() },
+        [processing(), mockMaterial('needs_confirmation')],
+      );
       expect(await screen.findByRole('header', { name: 'Procesando…' })).toBeOnTheScreen();
       expect(screen.getByText(/Suele tardar menos de un minuto/)).toBeOnTheScreen();
 
@@ -157,6 +158,10 @@ describe('M03-R08 processing', () => {
       expect(await screen.findByRole('header', { name: 'Listo para revisar' })).toBeOnTheScreen();
       expect(screen.getByText(/antes de que Sofi lo estudie/)).toBeOnTheScreen();
       expect(getMaterial).toHaveBeenCalledTimes(2);
+
+      // M03-R09: straight to the review.
+      await fireEvent.press(screen.getByRole('button', { name: 'Revisar ahora' }));
+      expect(onReview).toHaveBeenCalledWith(processing().id);
     } finally {
       jest.useRealTimers();
     }

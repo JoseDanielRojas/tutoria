@@ -12,6 +12,7 @@ export default function GuardianUploading() {
         router.canGoBack() ? router.back() : router.replace('/guardian/material')
       }
       onConsents={() => router.push('/guardian/settings/consents')}
+      onReview={(id) => router.replace({ pathname: '/guardian/material/[id]', params: { id } })}
     />
   );
 }
