@@ -1,0 +1,39 @@
+<!--
+  Interim "F" isotype for the web favicon (X01-R01), until the final isotype and app icon (design
+  deliverables D1, D4). Source of favicon.png (48 px): regenerate the PNG after editing this file.
+  After the brand art (2026-12-03):
+  - the tile: `ground`, a darker take on the deep space blue, with a faint violet glow in the middle;
+  - a neon LED frame: a violet glow around a lilac core;
+  - the F: rounded strokes in `text`;
+  - the smile under the F and the three sparks: mint neon, a soft glow around a bright core.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <defs>
+    <radialGradient id="space" cx="50%" cy="45%" r="65%">
+      <stop offset="0" stop-color="#1a1250"/>
+      <stop offset="1" stop-color="#05051d"/>
+    </radialGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="1.5"/>
+    </filter>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#space)"/>
+  <!-- Neon frame -->
+  <rect x="4" y="4" width="56" height="56" rx="11" fill="none" stroke="#7b3fe4"
+    stroke-width="4" filter="url(#glow)"/>
+  <rect x="4" y="4" width="56" height="56" rx="11" fill="none" stroke="#a66cf5" stroke-width="2"/>
+  <rect x="4" y="4" width="56" height="56" rx="11" fill="none" stroke="#f3cdff" stroke-width="0.9"/>
+  <g transform="translate(32 32) scale(0.8) translate(-32 -32)" fill="none" stroke-linecap="round">
+    <path d="M24 42 V17 H39 M24 29.5 H35" stroke="#f6f7fc" stroke-width="9"
+      stroke-linejoin="round"/>
+    <!-- Mint neon: glow, then core -->
+    <g stroke="#17c9a7" filter="url(#glow)">
+      <path d="M14 46 Q31 58 49 45" stroke-width="7"/>
+      <path d="M44 11 L46.5 6 M48.5 15.5 L53.5 12 M50 21 L55.5 20.5" stroke-width="5"/>
+    </g>
+    <g stroke="#21f8e6">
+      <path d="M14 46 Q31 58 49 45" stroke-width="4.5"/>
+      <path d="M44 11 L46.5 6 M48.5 15.5 L53.5 12 M50 21 L55.5 20.5" stroke-width="3.2"/>
+    </g>
+  </g>
+</svg>
