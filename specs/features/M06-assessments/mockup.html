@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Evaluaciones</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Barlow+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--ground:#05051d;--s1:#16163e;--s2:#1f1f4c;--s3:#2a2a5e;--line:#36366f;--text:#f6f7fc;--text2:#b9c1d9;--text3:#9aa3c0;--primary:#6254e8;--mint:#38d9b5;--onmint:#0b2a23;--reward:#ffca68;--onreward:#2a1d00;--reinforce:#ff8a5c;--onreinforce:#2a0f04}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#0b0b26;color:var(--text);font-family:'Plus Jakarta Sans',system-ui,sans-serif;padding:32px 28px 60px}
+  header{max-width:1500px;margin:0 auto 26px}
+  h1{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:40px;text-transform:uppercase}h1 span{color:var(--primary)}
+  .lead{color:var(--text2);font-size:15px;margin-top:6px;max-width:980px;line-height:1.5}
+  .strip{display:flex;gap:24px;overflow-x:auto;padding-bottom:16px;max-width:1500px;margin:0 auto}
+  .col{flex:0 0 auto;width:300px}
+  .step{font-size:12px;font-weight:700;color:var(--mint);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+  .cap{font-size:13px;color:var(--text2);margin-bottom:10px;min-height:72px;line-height:1.4}
+  .phone{width:300px;height:640px;background:var(--ground);border:1px solid var(--line);border-radius:34px;padding:14px 14px 14px;overflow:hidden;display:flex;flex-direction:column;gap:10px}
+  .top{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text2)}
+  .top .x{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center}
+  .top .tm{margin-left:auto;font-weight:800;font-variant-numeric:tabular-nums;color:var(--text);background:var(--s2);border-radius:999px;padding:4px 10px}
+  .prog{display:flex;gap:4px}.prog i{flex:1;height:6px;border-radius:9px;background:var(--s3)}.prog i.d{background:var(--mint)}.prog i.c{background:var(--text)}
+  .count{font-size:12px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.8px}
+  .q{font-size:18px;font-weight:600;line-height:1.45}
+  .frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.05;margin:0 2px;font-size:15px}.frac i{font-style:normal;border-top:2px solid var(--text)}
+  .opt{background:var(--s2);border-radius:12px;padding:13px 12px;font-size:15px;font-weight:600;display:flex;gap:10px;align-items:center}
+  .opt .l{width:24px;height:24px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center;font-size:11px;color:var(--text3)}
+  .opt.sel{background:var(--s3);box-shadow:0 0 0 3px var(--mint)}.opt.sel .l{border-color:var(--mint);background:var(--mint);color:var(--onmint)}
+  .opt.ok{box-shadow:0 0 0 2px var(--mint)}.opt.ok .l{background:var(--mint);border-color:var(--mint);color:var(--onmint)}
+  .opt.no{box-shadow:0 0 0 2px var(--reinforce)}.opt.no .l{border-color:var(--reinforce);color:var(--reinforce)}
+  .spacer{flex:1}
+  .btn{border-radius:14px;padding:13px;text-align:center;font-weight:800;font-size:15px}
+  .btn.p{background:var(--primary);color:#fff}.btn.g{border:1px solid var(--line);font-weight:700}.btn.off{background:var(--s3);color:var(--text3)}
+  .fb{border-radius:14px;padding:12px;font-size:13px;line-height:1.5;display:flex;flex-direction:column;gap:6px}
+  .fb.no{background:rgba(255,138,92,.1);border:1px solid var(--reinforce)}.fb.no b{color:var(--reinforce)}
+  .ans{background:var(--s1);border-radius:10px;padding:8px 10px;font-size:13px}.ans b{color:var(--mint)}
+  .cover{height:150px;border-radius:14px;background:linear-gradient(160deg,#6254e8,#38d9b5);display:flex;align-items:flex-end;padding:12px;font-family:'Barlow Condensed';font-weight:800;font-size:30px;line-height:1}
+  .meta{font-size:13px;color:var(--text2);line-height:1.6}
+  .warn{background:rgba(255,138,92,.1);border-radius:10px;padding:10px;font-size:12.5px;line-height:1.45;color:var(--text2)}
+  .toggle{display:flex;align-items:center;justify-content:space-between;background:var(--s1);border-radius:12px;padding:11px 12px;font-size:13.5px;font-weight:600}
+  .sw{width:42px;height:24px;border-radius:99px;background:var(--s3);position:relative}.sw::after{content:"";position:absolute;width:18px;height:18px;border-radius:50%;background:var(--text3);top:3px;left:3px}
+  .chips{display:flex;gap:6px}.chip{font-size:12px;font-weight:700;padding:6px 10px;border-radius:999px;border:1px solid var(--line);color:var(--text3)}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .grid div{height:44px;border-radius:10px;display:grid;place-items:center;font-weight:800;font-family:'Barlow Condensed';font-size:20px;background:var(--s1);border:2px solid var(--line);color:var(--text3)}
+  .grid .a{background:var(--s2);border-color:var(--s2);color:var(--text)}.grid .c{box-shadow:0 0 0 2px var(--mint);border-color:transparent;color:var(--mint)}
+  .sheet{background:var(--s1);border-radius:20px 20px 0 0;margin:0 -14px -14px;padding:18px 16px;display:flex;flex-direction:column;gap:10px}
+  .sheet h3{font-family:'Barlow Condensed';font-weight:800;font-size:26px}
+  .dim{flex:1;background:rgba(0,0,0,.45);margin:-14px -14px 0;border-radius:34px 34px 0 0}
+  .score{text-align:center;padding:4px}
+  .score .n{font-family:'Barlow Condensed';font-weight:800;font-size:64px;line-height:1}
+  .score .s{font-size:13px;color:var(--text2)}
+  .pil{background:var(--s1);border-radius:12px;padding:9px 11px;display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600}
+  .pil .tag{margin-left:auto;font-size:11px;font-weight:800;border-radius:999px;padding:3px 8px;white-space:nowrap}
+  .tag.m{background:var(--mint);color:var(--onmint)}.tag.r{background:var(--reinforce);color:var(--onreinforce)}.tag.p{border:1px solid var(--line);color:var(--text2)}
+  .rev{display:flex;gap:5px}.rev span{flex:1;height:30px;border-radius:8px;display:grid;place-items:center;font-size:12px;font-weight:800}
+  .rev .y{background:rgba(56,217,181,.15);color:var(--mint)}.rev .n{background:rgba(255,138,92,.15);color:var(--reinforce)}
+  .label{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.8px}
+  .ask{max-width:1500px;margin:30px auto 0;background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:20px 22px}
+  .ask h2{font-size:18px;margin-bottom:8px}.ask li{color:var(--text2);font-size:14px;line-height:1.6;margin-left:18px}
+</style>
+</head>
+<body>
+<header>
+  <h1><span>Evaluaciones</span> · M06</h1>
+  <p class="lead">Práctica y simulacro, una pregunta por pantalla. Sin Frankie en pantalla (regla de marca). La respuesta correcta aparece solo después de responder (decisión B). Textos borrador para Jose. Desliza hacia la derecha.</p>
+</header>
+<div class="strip">
+
+  <div class="col">
+    <div class="step">1 · Antes de empezar</div>
+    <div class="cap">Qué tipo de evaluación es, cuántas preguntas y cuánto dura. Si no se comprendieron todos los pilares, un aviso tranquilo. En simulacro, «Con tiempo» es opcional.</div>
+    <div class="phone">
+      <div class="top"><div class="x">✕</div>Simulacro</div>
+      <div class="cover">Fracciones<br><span style="font-size:16px;font-family:'Plus Jakarta Sans';font-weight:700">Examen el jueves</span></div>
+      <div class="meta">8 preguntas · unos 15 minutos<br>Las respuestas se ven al final.</div>
+      <div class="warn">Todavía hay pilares por reforzar. Puedes hacerlo igual: así sabemos qué repasar.</div>
+      <div class="toggle">Con tiempo<div class="sw"></div></div>
+      <div class="chips"><div class="chip">15 min</div><div class="chip">30 min</div><div class="chip">45 min</div></div>
+      <div class="spacer"></div>
+      <div class="btn p">Empezar</div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="step">2 · Pregunta (práctica)</div>
+    <div class="cap">«Pregunta 3 de 8» con la barra de avance. Los mismos controles de M05/M05b. Lo enviado se guarda: si sale, sigue aquí.</div>
+    <div class="phone">
+      <div class="top"><div class="x">✕</div>Práctica · Fracciones</div>
+      <div class="prog"><i class="d"></i><i class="d"></i><i class="c"></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="count">Pregunta 3 de 8</div>
+      <div class="q">¿Cuál fracción es equivalente a <span class="frac">3<i>4</i></span>?</div>
+      <div class="opt"><span class="l">A</span>3/8</div>
+      <div class="opt"><span class="l">B</span>6/8</div>
+      <div class="opt sel"><span class="l">C</span>4/3</div>
+      <div class="opt"><span class="l">D</span>6/4</div>
+      <div class="spacer"></div>
+      <div class="btn p">Enviar</div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="step">3 · Después de responder (práctica)</div>
+    <div class="cap">Si no está bien: «Casi», la explicación y, ahora sí, la respuesta correcta. Sin cruces rojas. Si está bien: «¡Correcto!» y por qué.</div>
+    <div class="phone">
+      <div class="top"><div class="x">✕</div>Práctica · Fracciones</div>
+      <div class="prog"><i class="d"></i><i class="d"></i><i class="c"></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="count">Pregunta 3 de 8</div>
+      <div class="q" style="font-size:16px">¿Cuál fracción es equivalente a <span class="frac">3<i>4</i></span>?</div>
+      <div class="opt no"><span class="l">C</span>4/3 <span style="margin-left:auto;font-size:11px;color:var(--reinforce)">Tu respuesta</span></div>
+      <div class="opt ok"><span class="l">B</span>6/8 <span style="margin-left:auto;font-size:11px;color:var(--mint)">Correcta</span></div>
+      <div class="fb no"><b>Casi.</b>4/3 tiene los números al revés: es más que un entero. Para una equivalente, multiplica arriba y abajo por el mismo número: 3×2 = 6 y 4×2 = 8.</div>
+      <div class="spacer"></div>
+      <div class="btn p">Siguiente</div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="step">4 · Pregunta (simulacro)</div>
+    <div class="cap">Sin respuesta después de cada pregunta. Cronómetro si eligió «Con tiempo». El mapa deja ir a cualquier pregunta y cambiar respuestas antes de entregar.</div>
+    <div class="phone">
+      <div class="top"><div class="x">✕</div>Simulacro<div class="tm">⏱ 12:40</div></div>
+      <div class="grid"><div class="a">1</div><div class="a">2</div><div class="a">3</div><div class="c">4</div><div>5</div><div class="a">6</div><div>7</div><div>8</div></div>
+      <div class="count">Pregunta 4 de 8</div>
+      <div class="q">Ordena de menor a mayor: <span class="frac">1<i>2</i></span>, <span class="frac">1<i>4</i></span>, <span class="frac">3<i>4</i></span></div>
+      <div class="opt" style="font-size:13px">⋮⋮ 1 · 1/4 <span style="margin-left:auto">↑ ↓</span></div>
+      <div class="opt" style="font-size:13px">⋮⋮ 2 · 1/2 <span style="margin-left:auto">↑ ↓</span></div>
+      <div class="opt" style="font-size:13px">⋮⋮ 3 · 3/4 <span style="margin-left:auto">↑ ↓</span></div>
+      <div class="spacer"></div>
+      <div style="display:flex;gap:8px"><div class="btn g" style="flex:1">◀ Anterior</div><div class="btn p" style="flex:1">Guardar ▶</div></div>
+      <div class="btn g">Entregar</div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="step">5 · Confirmar entrega</div>
+    <div class="cap">Antes de entregar dice cuántas faltan (cuentan como 0). Si el tiempo se acaba, se entrega sola con lo guardado.</div>
+    <div class="phone">
+      <div class="dim"></div>
+      <div class="sheet">
+        <h3>¿Entregar el simulacro?</h3>
+        <div class="meta">Te faltan 2 preguntas (5 y 7). Las que no respondas cuentan como no hechas.</div>
+        <div class="btn g">Seguir respondiendo</div>
+        <div class="btn p">Entregar</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="step">6 · Resultados</div>
+    <div class="cap">La nota, cada pilar con su estado (✓ y palabra), la revisión pregunta por pregunta (con la respuesta correcta) y el siguiente paso.</div>
+    <div class="phone">
+      <div class="top"><div class="x">✕</div>Resultados · Simulacro</div>
+      <div class="score"><div class="n">75</div><div class="s">de 100 · 6 de 8 bien</div></div>
+      <div class="label">Pilares</div>
+      <div class="pil">1 · Qué es una fracción<span class="tag m">✓ Dominado</span></div>
+      <div class="pil">2 · Equivalentes<span class="tag p">En progreso</span></div>
+      <div class="pil">3 · Comparar<span class="tag r">Para reforzar</span></div>
+      <div class="label">Revisa tus respuestas</div>
+      <div class="rev"><span class="y">1</span><span class="y">2</span><span class="n">3</span><span class="y">4</span><span class="n">5</span><span class="y">6</span><span class="y">7</span><span class="y">8</span></div>
+      <div class="spacer"></div>
+      <div class="btn p">Repasar «Comparar»</div>
+      <div style="display:flex;gap:8px"><div class="btn g" style="flex:1">Otra práctica</div><div class="btn g" style="flex:1">Terminar</div></div>
+    </div>
+  </div>
+
+</div>
+<div class="ask">
+  <h2>Lo que necesito saber</h2>
+  <ul>
+    <li>¿Qué cambiarías o qué falta? (dime el número)</li>
+    <li>Cronómetro del simulacro: lo dejé apagado por defecto y lo elige el estudiante (15, 30 o 45 min). ¿Bien, o debería venir del examen del calendario?</li>
+    <li>En el simulacro se puede volver a preguntas anteriores y cambiar la respuesta antes de entregar. ¿Te parece?</li>
+  </ul>
+</div>
+</body>
+</html>
