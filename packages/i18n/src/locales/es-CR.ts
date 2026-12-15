@@ -620,6 +620,37 @@ export const esCR = {
     },
     cancel: 'Cancelar',
   },
+  materialCamera: {
+    guide: 'Página {{n}} · que se vea completa',
+    shutter: 'Tomar foto de la página {{n}}',
+    done: 'Listo ({{count}})',
+    cancel: 'Cancelar',
+    lastPhoto_one: 'Última foto, {{count}} en total',
+    lastPhoto_other: 'Última foto, {{count}} en total',
+    full: 'No caben más páginas en este material.',
+    dark: {
+      title: 'Esta foto quedó oscura. ¿La tomamos otra vez?',
+      retake: 'Tomar otra vez',
+      keep: 'Usarla así',
+    },
+    permission: {
+      title: 'Frankie necesita la cámara',
+      body: 'Para fotografiar las páginas del libro o el cuaderno. Las fotos se usan solo para este material.',
+      allow: 'Permitir la cámara',
+      deniedBody:
+        'La cámara está bloqueada para Frankie. Puede activarla en los ajustes del teléfono, o volver y usar la Galería.',
+      settings: 'Abrir ajustes',
+    },
+    error: 'No pudimos abrir la cámara. Vuelva y use la Galería.',
+    back: 'Volver',
+    discard: {
+      title: '¿Descartar las fotos?',
+      message_one: 'Se borra la foto que tomó.',
+      message_other: 'Se borran las {{count}} fotos que tomó.',
+      confirm: 'Descartar',
+      cancel: 'Seguir tomando',
+    },
+  },
   placeholder: {
     body: 'Esta pantalla se construye en su propia tarea.',
   },

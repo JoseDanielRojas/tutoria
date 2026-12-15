@@ -615,6 +615,37 @@ export const en: Shape<Messages> = {
     },
     cancel: 'Cancel',
   },
+  materialCamera: {
+    guide: 'Page {{n}} · keep it all in view',
+    shutter: 'Take photo of page {{n}}',
+    done: 'Done ({{count}})',
+    cancel: 'Cancel',
+    lastPhoto_one: 'Last photo, {{count}} in total',
+    lastPhoto_other: 'Last photo, {{count}} in total',
+    full: 'No more pages fit in this material.',
+    dark: {
+      title: 'This photo came out dark. Take it again?',
+      retake: 'Take it again',
+      keep: 'Use it anyway',
+    },
+    permission: {
+      title: 'Frankie needs the camera',
+      body: 'To photograph the pages of the book or notebook. The photos are used only for this material.',
+      allow: 'Allow the camera',
+      deniedBody:
+        'The camera is blocked for Frankie. You can turn it on in the phone settings, or go back and use the Gallery.',
+      settings: 'Open settings',
+    },
+    error: 'We could not open the camera. Go back and use the Gallery.',
+    back: 'Back',
+    discard: {
+      title: 'Discard the photos?',
+      message_one: 'The photo you took is deleted.',
+      message_other: 'The {{count}} photos you took are deleted.',
+      confirm: 'Discard',
+      cancel: 'Keep taking',
+    },
+  },
   placeholder: {
     body: 'This screen is built in its own task.',
   },
