@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Panel de padres</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Barlow+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--ground:#05051d;--s1:#16163e;--s2:#1f1f4c;--s3:#2a2a5e;--line:#36366f;--text:#f6f7fc;--text2:#b9c1d9;--text3:#9aa3c0;--primary:#6254e8;--mint:#38d9b5;--onmint:#0b2a23;--reward:#ffca68;--reinforce:#ff8a5c;--danger:#ff5c7a}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#0b0b26;color:var(--text);font-family:'Plus Jakarta Sans',system-ui,sans-serif;padding:32px 28px 60px}
+  header{max-width:1500px;margin:0 auto 26px}
+  h1{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:40px;text-transform:uppercase}h1 span{color:var(--primary)}
+  .lead{color:var(--text2);font-size:15px;margin-top:6px;max-width:980px;line-height:1.5}
+  .strip{display:flex;gap:24px;overflow-x:auto;padding-bottom:16px;max-width:1500px;margin:0 auto}
+  .col{flex:0 0 auto;width:300px}
+  .step{font-size:12px;font-weight:700;color:var(--mint);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+  .cap{font-size:13px;color:var(--text2);margin-bottom:10px;min-height:72px;line-height:1.4}
+  .phone{width:300px;height:640px;background:var(--ground);border:1px solid var(--line);border-radius:34px;padding:16px 14px;overflow:hidden;display:flex;flex-direction:column;gap:9px;position:relative}
+  .title{font-family:'Barlow Condensed';font-weight:800;font-size:28px;line-height:1}
+  .sub{font-size:12px;color:var(--text3)}
+  .chips{display:flex;gap:6px}.chip{font-size:12px;font-weight:700;padding:6px 11px;border-radius:999px;border:1px solid var(--line);color:var(--text2)}.chip.on{box-shadow:0 0 0 2px var(--mint) inset;color:var(--text);border-color:var(--mint)}
+  .alert{background:rgba(255,92,122,.14);border-radius:12px;padding:10px;font-size:12px;line-height:1.45;color:var(--text2);display:flex;gap:8px}
+  .alert b{color:var(--danger);display:block;font-size:12.5px}.alert .go{margin-left:auto;align-self:center;color:var(--text);font-weight:800;white-space:nowrap}
+  .label{font-size:11px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-top:2px}
+  .week{display:flex;gap:8px}
+  .stat{flex:1;background:var(--s1);border-radius:12px;padding:9px 10px}
+  .stat b{font-family:'Barlow Condensed';font-size:24px;line-height:1;display:block}.stat span{font-size:11px;color:var(--text2)}
+  .card{background:var(--s1);border-radius:12px;padding:10px}
+  .card .t{font-size:13px;font-weight:800;display:flex;justify-content:space-between;align-items:center;gap:6px}.card .m{font-size:11.5px;color:var(--text3);margin-top:2px;line-height:1.4}
+  .bar{display:flex;height:9px;border-radius:5px;overflow:hidden;margin-top:6px;background:var(--s3)}
+  .bar i{display:block;height:100%}
+  .bm{background:var(--mint)}.ba{background:repeating-linear-gradient(45deg,var(--mint) 0 2px,transparent 2px 5px)}.bs{box-shadow:inset 0 0 0 1px var(--mint)}
+  .sm{font-size:11px;color:var(--text2);margin-top:4px}
+  .btn{border-radius:10px;padding:6px 10px;text-align:center;font-weight:800;font-size:11.5px;background:var(--primary);white-space:nowrap}
+  .ch{display:inline-block;font-size:10.5px;font-weight:800;border-radius:999px;padding:2px 8px;white-space:nowrap}
+  .ch.d{background:var(--mint);color:var(--onmint)}.ch.r{background:rgba(255,138,92,.16);color:var(--reinforce)}.ch.p{background:var(--s3);color:var(--text)}.ch.n{border:1px solid var(--line);color:var(--text3)}
+  .pil{background:var(--s1);border-radius:12px;padding:9px 10px}
+  .pil .t{font-size:12.5px;font-weight:700;display:flex;justify-content:space-between;gap:6px;align-items:center}
+  .pil .ev{font-size:11px;color:var(--text3);margin-top:4px;line-height:1.45}
+  .pil .ev b{color:var(--text2);font-weight:700}
+  .tl{border-left:2px solid var(--line);margin-left:6px;padding-left:12px;display:flex;flex-direction:column;gap:7px}
+  .tl div{font-size:11.5px;color:var(--text2);position:relative}.tl div::before{content:"";position:absolute;left:-17px;top:4px;width:8px;height:8px;border-radius:50%;background:var(--mint)}
+  .tl div.r::before{background:var(--reinforce)}.tl small{color:var(--text3)}
+  .sess{background:var(--s1);border-radius:12px;padding:10px}
+  .sess .t{font-size:12.5px;font-weight:800}.sess .m{font-size:11px;color:var(--text3)}
+  .sess p{font-size:12px;color:var(--text2);line-height:1.45;margin-top:5px}
+  .sess .l{font-size:11.5px;color:var(--mint);font-weight:800;margin-top:5px}
+  .msg{border-radius:14px;padding:8px 10px;font-size:12px;line-height:1.45;max-width:86%}
+  .msg.f{background:var(--s1);align-self:flex-start}.msg.s{background:var(--s3);align-self:flex-end}
+  .wb{background:var(--s2);border-radius:12px;padding:8px 10px;font-size:11.5px;color:var(--text2)}
+  .ro{background:var(--s1);border-radius:10px;padding:7px 10px;font-size:11px;color:var(--text3);text-align:center}
+  .lock{flex:1;margin:-16px -14px;padding:40px 14px 16px;background:linear-gradient(180deg,#1b1650,#05051d);display:flex;flex-direction:column;gap:9px}
+  .clock{font-family:'Barlow Condensed';font-size:56px;font-weight:800;text-align:center;line-height:1}.date{text-align:center;font-size:12px;color:var(--text2);margin-bottom:14px}
+  .push{background:rgba(246,247,252,.12);border-radius:16px;padding:10px 12px;font-size:12px;line-height:1.4}
+  .push .a{display:flex;justify-content:space-between;font-size:10.5px;color:var(--text3);margin-bottom:3px}.push b{font-size:12.5px}
+  .res{background:var(--s1);border-radius:12px;padding:10px;font-size:12px;color:var(--text2);line-height:1.5}
+  .res b{color:var(--text)}.res .ok{color:var(--mint);font-weight:800}.res .hard{color:var(--reinforce);font-weight:800}
+  .ask{max-width:1500px;margin:30px auto 0;background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:20px 22px}
+  .ask h2{font-size:18px;margin-bottom:8px}.ask li{color:var(--text2);font-size:14px;line-height:1.6;margin-left:18px}
+</style>
+</head>
+<body>
+<header>
+  <h1><span>Panel de padres</span> · M11</h1>
+  <p class="lead">El encargado («usted») ve palabras y el porqué, no puntajes (decisión A). Las barras cuentan pilares. Textos borrador para Jose. Desliza hacia la derecha.</p>
+</header>
+<div class="strip">
+
+  <div class="col">
+    <div class="step">1 · Inicio</div>
+    <div class="cap">Por hijo: alerta de seguridad arriba (si hay), la semana, exámenes próximos con qué tan preparado está, y qué reforzar con «Asignar práctica».</div>
+    <div class="phone">
+      <div class="title">Sofi</div>
+      <div class="chips"><div class="chip on">Sofi</div><div class="chip">Mateo</div></div>
+      <div class="alert"><div><b>Frankie notó algo que conviene conversar</b>Ayer, durante una clase. Vea la guía antes de hablar con Sofi.</div><div class="go">Ver ›</div></div>
+      <div class="label">Esta semana</div>
+      <div class="week"><div class="stat"><b>82<small style="font-size:14px"> / 120</small></b><span>minutos de su meta</span></div><div class="stat"><b>🔥 5</b><span>días seguidos</span></div></div>
+      <div class="label">Exámenes próximos</div>
+      <div class="card"><div class="t">Matemáticas · jueves <span class="ch p">2 de 3 temas listos</span></div><div class="m">Falta: Porcentajes. Tiene un simulacro el miércoles.</div></div>
+      <div class="label">Para reforzar</div>
+      <div class="card"><div class="t">Comparar fracciones <span class="btn">Asignar práctica</span></div><div class="m">Fracciones · le costó en las dos últimas prácticas</div></div>
+      <div class="card"><div class="t">Mis materias</div>
+        <div class="sm">Matemáticas · 5 de 12 pilares dominados</div><div class="bar"><i class="bm" style="width:42%"></i><i class="ba" style="width:17%"></i><i class="bs" style="width:16%"></i></div>
+        <div class="sm">Inglés · 2 de 8 pilares dominados</div><div class="bar"><i class="bm" style="width:25%"></i><i class="ba" style="width:12%"></i><i class="bs" style="width:25%"></i></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="step">2 · Materia</div>
+    <div class="cap">Cobertura (vistos, evaluados, dominados) y cada tema con sus pilares y su estado. Logros recientes de la materia.</div>
+    <div class="phone">
+      <div class="title">Matemáticas</div><div class="sub">Sofi · 3 temas · 12 pilares</div>
+      <div class="card"><div class="t">9 vistos · 7 evaluados · 5 dominados</div><div class="bar"><i class="bm" style="width:42%"></i><i class="ba" style="width:17%"></i><i class="bs" style="width:16%"></i></div><div class="sm">Dominado · Evaluado · Visto · Sin ver</div></div>
+      <div class="label">Temas</div>
+      <div class="card"><div class="t">Fracciones <span class="ch r">↻ Para reforzar</span></div><div class="m">2 de 4 pilares dominados</div></div>
+      <div class="card"><div class="t">Decimales <span class="ch p">En progreso</span></div><div class="m">1 de 4 pilares dominados</div></div>
+      <div class="card"><div class="t">Números grandes <span class="ch d">✓ Dominado</span></div><div class="m">4 de 4 pilares dominados</div></div>
+      <div class="label">Logros recientes</div>
+      <div class="tl"><div>Dominó «Qué es una fracción» <small>· hoy, simulacro</small></div><div class="r">«Comparar fracciones» pasó a para reforzar <small>· martes</small></div></div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="step">3 · Tema: pilares y porqué</div>
+    <div class="cap">Cada pilar con su estado y la evidencia en palabras: evaluaciones, última práctica, próximo repaso, qué le cuesta. Sin puntajes.</div>
+    <div class="phone">
+      <div class="title">Fracciones</div><div class="sub">Matemáticas · desde el libro, pág. 44-47</div>
+      <div class="pil"><div class="t">1 · Qué es una fracción <span class="ch d">✓ Dominado</span></div><div class="ev"><b>2 evaluaciones buenas</b> en días distintos. Próximo repaso: viernes.</div></div>
+      <div class="pil"><div class="t">2 · Comparar fracciones <span class="ch r">↻ Para reforzar</span></div><div class="ev">Le costó en <b>2 prácticas seguidas</b>. Confunde el denominador más grande con la fracción más grande.</div><div class="btn" style="margin-top:6px;align-self:flex-start;display:inline-block">Asignar práctica</div></div>
+      <div class="pil"><div class="t">3 · Fracciones equivalentes <span class="ch p">En progreso</span></div><div class="ev">Vista en clase, <b>1 evaluación buena</b>. Falta otra en otro día.</div></div>
+      <div class="pil"><div class="t">4 · Sumar fracciones <span class="ch n">Sin ver</span></div><div class="ev">Está en el plan del jueves.</div></div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="step">4 · Lo que Frankie le enseña</div>
+    <div class="cap">Las clases recientes con su resumen: qué se trabajó, cómo le fue y qué sigue. Desde aquí se abre la conversación completa.</div>
+    <div class="phone">
+      <div class="title">Clases</div><div class="sub">Sofi · todas las materias</div>
+      <div class="sess"><div class="t">Fracciones · Matemáticas</div><div class="m">Hoy, 4:00 pm · 24 min</div><p>Comparó fracciones con dibujos de pizzas. Acertó 3 de 5 preguntas y entendió por qué 1/3 es mayor que 1/4. Sigue: fracciones equivalentes.</p><div class="l">Ver conversación ›</div></div>
+      <div class="sess"><div class="t">Unit 4 · Inglés</div><div class="m">Ayer, 5:10 pm · 18 min</div><p>Practicó presente simple con «I like / She likes». Siguiente paso: preguntas con «do / does».</p><div class="l">Ver conversación ›</div></div>
+      <div class="sess"><div class="t">Decimales · Matemáticas</div><div class="m">Lunes · 20 min</div><p>Resumen en preparación.</p><div class="l">Ver conversación ›</div></div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="step">5 · Conversación</div>
+    <div class="cap">Solo lectura, igual a como la vio el hijo (pizarra y preguntas incluidas, sin respuestas correctas). Cada lectura queda registrada.</div>
+    <div class="phone">
+      <div class="title">Fracciones</div><div class="sub">Hoy, 4:00 pm · 24 min</div>
+      <div class="ro">Solo lectura · Sofi sabe que usted puede ver sus clases</div>
+      <div class="msg f">¡Hola, Sofi! El martes vimos qué es una fracción. Hoy las comparamos. ¿Qué es más grande: 1/3 o 1/4 de pizza?</div>
+      <div class="msg s">1/4 porque 4 es más grande</div>
+      <div class="msg f">Buena idea revisar los números. Mira la pizarra: si partes la pizza en 4, ¿los pedazos son más grandes o más pequeños?</div>
+      <div class="wb">🧑‍🏫 Pizarra · dos pizzas partidas en 3 y en 4</div>
+      <div class="msg s">más pequeños! entonces 1/3 es más grande</div>
+    </div>
+  </div>
+
+
+  <div class="col">
+    <div class="step">6 · Notificaciones</div>
+    <div class="cap">Una al empezar y otra al terminar (clase, práctica o simulacro). En la notificación solo va el nombre, la materia y el tiempo; el detalle se ve dentro de la app.</div>
+    <div class="phone">
+      <div class="lock">
+        <div class="clock">4:25</div><div class="date">martes 15 de diciembre</div>
+        <div class="push"><div class="a"><span>FRANKIE TUTORIA</span><span>ahora</span></div><b>Sofi terminó de estudiar</b><br>Matemáticas · 24 min. Toque para ver cómo le fue.</div>
+        <div class="push"><div class="a"><span>FRANKIE TUTORIA</span><span>4:01 pm</span></div><b>Sofi empezó a estudiar</b><br>Matemáticas · clase del plan</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="step">7 · Cómo le fue</div>
+    <div class="cap">Lo que abre la notificación de fin: tiempo, qué trabajó, qué avanzó y qué le costó, en palabras. De aquí se puede asignar práctica o leer la conversación.</div>
+    <div class="phone">
+      <div class="title">Clase terminada</div><div class="sub">Sofi · Fracciones · hoy 4:01 a 4:25 pm</div>
+      <div class="week"><div class="stat"><b>24</b><span>minutos</span></div><div class="stat"><b>2</b><span>pilares trabajados</span></div></div>
+      <div class="res"><span class="ok">Avanzó:</span> <b>Qué es una fracción</b> ahora está dominado.</div>
+      <div class="res"><span class="hard">Le costó:</span> <b>Comparar fracciones</b>. Conviene practicarlo otro día.</div>
+      <div class="res">Comparó fracciones con dibujos de pizzas y entendió por qué 1/3 es mayor que 1/4. <b>Sigue:</b> fracciones equivalentes.</div>
+      <div style="flex:1"></div>
+      <div class="btn" style="padding:11px;font-size:13.5px">Asignar práctica de Comparar fracciones</div>
+      <div class="btn" style="padding:11px;font-size:13.5px;background:none;border:1px solid var(--line)">Ver conversación</div>
+    </div>
+  </div>
+</div>
+<div class="ask">
+  <h2>Decisiones y propuestas</h2>
+  <ul>
+    <li>El encargado ve palabras y el porqué, no puntajes (decisión A).</li>
+    <li>El estudiante sabe que el encargado puede leer sus clases y que recibe avisos al empezar y terminar (decisión).</li>
+    <li>Avisos al empezar y al terminar de estudiar (pedido del producto): activados por defecto, cada uno se puede apagar; en horas de silencio el de inicio no se envía y el de fin llega al terminar el silencio.</li>
+    <li>La notificación lleva solo nombre, materia y tiempo; el tema y el resumen se ven en la app (propuesta, Jose confirma).</li>
+  </ul>
+</div>
+</body>
+</html>
