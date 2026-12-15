@@ -8,6 +8,7 @@ import type { M3Api } from '@/api/m3';
 import { MOCK_IDS, mockStudent } from '@/api/mocks/m1';
 import { MOCK_M3_IDS, mockMaterialSummary, mockSubject } from '@/api/mocks/m3';
 import { renderWithProviders } from '@/test/render';
+import { expectNamedControls } from '@/test/a11y';
 
 import { MaterialTab } from './MaterialTab';
 import { useGuardianTabDots } from './material-tab-dot';
@@ -125,6 +126,8 @@ describe('M03-R01 Material tab', () => {
     expect(screen.getByLabelText(/^Sin materia, 1 página · el 20 nov/)).toBeOnTheScreen();
     // One student: no chips.
     expect(screen.queryByRole('radiogroup')).toBeNull();
+    // M03-AC11: every control here has a name for screen readers.
+    expectNamedControls();
   });
 
   it('M03-AC03 moves a processing material to "Para revisar" and shows the tab dot, without a reload', async () => {

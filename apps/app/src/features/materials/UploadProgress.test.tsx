@@ -7,6 +7,7 @@ import type { M3Api } from '@/api/m3';
 import { mockStudent } from '@/api/mocks/m1';
 import { mockMaterial } from '@/api/mocks/m3';
 import { renderWithProviders } from '@/test/render';
+import { expectNamedControls } from '@/test/a11y';
 
 import { MATERIAL_POLL_MS } from './materials-api';
 import { progressView } from './upload-progress';
@@ -84,6 +85,8 @@ describe('M03-R07 uploading', () => {
       progress: 0.42,
     });
     expect(screen.getByRole('header', { name: 'Subiendo página 2 de 3' })).toBeOnTheScreen();
+    // M03-AC11: every control here has a name for screen readers.
+    expectNamedControls();
     expect(screen.getByRole('progressbar', { name: 'Subida, 42 por ciento' })).toHaveProp(
       'accessibilityValue',
       { min: 0, max: 100, now: 42 },

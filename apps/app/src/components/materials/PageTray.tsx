@@ -19,13 +19,14 @@ function IconButton({
   disabled?: boolean;
 }) {
   // The first page cannot move earlier nor the last later: an empty slot keeps the columns.
-  if (disabled) return <View className="h-tap w-tap" />;
+  // `tap` exists only as a min size (44 pt / 48 dp, M03-R19), so these use min-h and min-w.
+  if (disabled) return <View className="min-h-tap min-w-tap" />;
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
-      className="h-tap w-tap items-center justify-center rounded-full active:bg-surface-3"
+      className="min-h-tap min-w-tap items-center justify-center rounded-full active:bg-surface-3"
     >
       <SymbolView name={icon} size={20} tintColor={colors.text} />
     </Pressable>

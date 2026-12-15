@@ -14,8 +14,9 @@ import {
   mockTopic,
   mockTopicDetail,
 } from '@/api/mocks/m3';
-import type { Logger } from '@/lib/logger';
+import { createLogger, type Logger, type LogSink } from '@/lib/logger';
 import { renderWithProviders } from '@/test/render';
+import { expectNamedControls } from '@/test/a11y';
 
 import { MaterialDetail } from './MaterialReview';
 
@@ -67,7 +68,10 @@ async function renderReview(
     onUploadAgain: jest.fn(),
     onConsents: jest.fn(),
   };
-  const log: Logger = { event: jest.fn() };
+  // The real logger behind a spy: tests see both the raw call and what would leave the device.
+  const logged: Parameters<LogSink>[0][] = [];
+  const scrubbed = createLogger((event) => logged.push(event));
+  const log: Logger = { event: jest.fn((name, data) => scrubbed.event(name, data)) };
   await renderWithProviders(
     <QueryClientProvider client={client}>
       <MaterialDetail
@@ -82,7 +86,7 @@ async function renderReview(
   );
   await screen.findByRole('header', { name: 'Revise lo que encontramos' });
   await screen.findByRole('radio', { name: 'Matemáticas' });
-  return { confirmMaterial, calls, log, ...handlers };
+  return { confirmMaterial, calls, log, logged, ...handlers };
 }
 
 const confirmButton = () => screen.getByRole('button', { name: 'Confirmar' });
@@ -221,6 +225,33 @@ describe('M03-R09 M03-R10 review', () => {
     expect(confirmButton()).toBeDisabled();
   });
 
+  it('M03-AC10 logs no topic or pillar title and no signed URL when confirming', async () => {
+    const { confirmMaterial, onConfirmed, logged } = await renderReview(
+      mockMaterial('needs_confirmation'),
+    );
+    await fireEvent.press(screen.getByRole('radio', { name: /^Tema nuevo/ }));
+    await fireEvent.press(confirmButton());
+    await waitFor(() => expect(onConfirmed).toHaveBeenCalled());
+
+    const body = lastBody(confirmMaterial);
+    const titles = [
+      ...body.objectives.map(({ title }) => title),
+      ...(body.newTopic ? [body.newTopic.title] : []),
+    ];
+    expect(titles.length).toBeGreaterThan(1);
+    const sent = JSON.stringify(logged);
+    for (const title of titles) expect(sent).not.toContain(title);
+    expect(sent).not.toMatch(/https?:|token=/);
+    expect(logged).toContainEqual({
+      name: 'materials.confirmed',
+      data: {
+        materialId: MOCK_M3_IDS.material,
+        pillarCount: body.objectives.length,
+        kind: 'new_topic',
+      },
+    });
+  });
+
   it('says so when confirming fails offline, and keeps the form', async () => {
     const { onConfirmed, log } = await renderReview(mockMaterial('needs_confirmation'), {
       confirm: () => Promise.resolve({ ok: false, error: { kind: 'offline' } }) as never,
@@ -266,6 +297,8 @@ describe('M03-R12 warnings', () => {
     ).toBeOnTheScreen();
     expect(screen.getByText(/más de un tema/)).toBeOnTheScreen();
     expect(screen.getByText(/datos personales/)).toBeOnTheScreen();
+    // M03-AC11: every control here has a name for screen readers.
+    expectNamedControls();
     // The page message covers ILLEGIBLE_PAGE: no second, generic one.
     expect(
       screen.queryByText('Alguna página se ve borrosa. Si puede, tómela otra vez.'),
