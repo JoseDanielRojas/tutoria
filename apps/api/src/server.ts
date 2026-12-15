@@ -1,13 +1,16 @@
 // HTTP API entrypoint (specs/backend.md §1).
 import { serve } from '@hono/node-server';
 import { createDb, pingDb } from '@tutoria/db';
+import { PgBoss } from 'pg-boss';
 import { createApp } from './app.ts';
 import { createApiDeps } from './deps.ts';
 import { loadEnv } from './env.ts';
 import { generateStudentKeys, studentKeysFromPem } from './lib/auth/student-token.ts';
 import { remoteSupabaseKeys } from './lib/auth/supabase-token.ts';
-import { createLogger } from './lib/logger.ts';
+import { ensureQueues, pgBossJobQueue } from './lib/jobs.ts';
+import { createLogger, safeErrorFields } from './lib/logger.ts';
 import { createShutdown } from './lib/shutdown.ts';
+import { createSupabaseStorage, unconfiguredStorage } from './lib/storage.ts';
 
 const env = loadEnv();
 const logger = createLogger({ level: env.LOG_LEVEL });
@@ -27,10 +30,33 @@ if (env.STUDENT_TOKEN_PRIVATE_KEY) {
   studentKeys = generateStudentKeys();
 }
 
+// Job sender only (§14): no supervision or cron here, the worker owns those.
+const boss = new PgBoss({
+  connectionString: env.DATABASE_URL,
+  schema: 'pgboss',
+  supervise: false,
+  schedule: false,
+});
+boss.on('error', (err: unknown) => logger.error(safeErrorFields(err), 'pg-boss error'));
+await boss.start();
+await ensureQueues(boss);
+
+// Private Storage for uploads and material pages (BE-ING-01).
+const storage =
+  env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY
+    ? createSupabaseStorage({
+        url: env.SUPABASE_URL,
+        serviceRoleKey: env.SUPABASE_SERVICE_ROLE_KEY,
+      })
+    : unconfiguredStorage;
+if (storage === unconfiguredStorage) logger.warn('Supabase Storage not configured');
+
 const api = createApiDeps({
   db,
   logger,
   studentKeys,
+  storage,
+  jobs: pgBossJobQueue(boss),
   supabase: {
     getKey: remoteSupabaseKeys(jwksUrl),
     ...(env.SUPABASE_URL ? { issuer: `${env.SUPABASE_URL}/auth/v1` } : {}),
@@ -50,7 +76,14 @@ const server = serve({ fetch: app.fetch, port: env.PORT }, (info) => {
   logger.info({ port: info.port }, 'api listening');
 });
 
-const shutdown = createShutdown({ server, db, logger });
+// Stop the pg-boss sender before closing the pool (both share the deadline in createShutdown).
+const resources = {
+  destroy: async (): Promise<void> => {
+    await boss.stop({ graceful: true, timeout: 5_000 });
+    await db.destroy();
+  },
+};
+const shutdown = createShutdown({ server, db: resources, logger });
 
 process.on('SIGTERM', () => shutdown('SIGTERM'));
 process.on('SIGINT', () => shutdown('SIGINT'));

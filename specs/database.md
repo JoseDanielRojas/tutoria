@@ -1,7 +1,7 @@
 # Database spec
 
 Status: Draft for review · Owner: Developer B · Source of truth: `supabase/migrations/20261201000000_init.sql`
-Verified: the migration applies cleanly on Postgres 16 and on the Supabase local stack with Postgres 17 (17.12, `supabase/config.toml`), and `supabase/tests/rls_isolation.sql` passes (family isolation, sibling isolation, answer keys hidden, no-claims = no rows). Student hard-delete cascade verified.
+Verified: the migrations apply cleanly on Postgres 16 and on the Supabase local stack with Postgres 17 (17.12, `supabase/config.toml`). `supabase/tests/rls_isolation.sql` covers every table in `public` (DB-05): it fails if a table lacks enabled+forced RLS, if a table has no expectation in the test, or if a view is not `security_invoker`; with fixtures for two families and two siblings in every table it checks, for a guardian, a student, no claims and an admin claim without a family, exact visible row counts per the §4 matrix, no cross-family or sibling rows, inserts/updates/deletes of other families' or siblings' rows rejected, answer keys and secrets not readable, and student rows that point at a sibling's data rejected. Student hard-delete cascade verified.
 
 ## 1. Principles
 
@@ -19,6 +19,7 @@ Verified: the migration applies cleanly on Postgres 16 and on the Supabase local
 | DB-17 | `students.school_name` (nullable text, 1-120 chars): free-text school typed by a guardian when it is not in the global `schools` catalog (M01-R05). Check `school_id is null or school_name is null`: one or the other. Kept as typed so it can be matched to a catalog school later (set `school_id`, clear the name). Added by migration `20261201150000_student_school_name`, which also enables `unaccent` (schema `extensions`) for the catalog search (BE-AUTH-13). |
 | DB-18 | `students.interests` holds only ids from `INTEREST_IDS` (packages/contracts), at most 3 (check `students_interests_known`; the empty default stays valid, the API requires 1-3 on create, BE-AUTH-02). `students.interest_other` (nullable text, 1-40 chars): free-text extra interest typed by a guardian (M01-R05); student content, prompt wording only, never logged. Added by migration `20261201160000_student_interests`. Changing the interest list needs a new migration replacing the check. |
 | DB-12 | Answer keys, rubrics and explanations are in `question_keys` (service-only). `questions.body` must be safe to send to the client. |
+| DB-15 | Server-only columns, enforced with column privileges on role `authenticated` (`20261201202355_server_only_columns.sql`): `session_messages.llm_content` cannot be selected, inserted or updated (so `select *` on `session_messages` is rejected: list columns); `answers` grading fields (`score`, `is_correct`, `feedback`, `grading`, `graded_by`, `graded_at`) cannot be inserted or updated, only read. The tutor pipeline and the graders write them through a service-role path filtered by `family_id`. A column added later to these tables needs an explicit grant. |
 | DB-20 | Curriculum is two-level: global `template_topics/template_objectives` (admin), and per-student `topics/learning_objectives`. **A learning objective is a "pilar".** |
 | DB-21 | `school_events` belong to the family; `school_event_students` targets students; `school_event_topics` lists evaluated topics. |
 | DB-22 | Coverage = per subject: objectives total / seen (`mastery.seen_in_session`) / assessed / mastered / to reinforce (`subject_coverage` view). |
@@ -37,6 +38,7 @@ families ─┬─ profiles (guardians; admins have family_id null) ── auth.
           │            ├─ topics ── learning_objectives (= pillars) ─┐
           │            │      └─ template_topics/objectives (global, optional link)
           │            ├─ materials ─ material_pages, material_chunks (pgvector)
+          │            ├─ uploads (signed-upload tickets; calendar imports have no student)
           │            ├─ tutoring_sessions ─ session_pillars, session_messages
           │            ├─ questions ─ question_keys (service-only)
           │            ├─ assessments ─ assessment_items ; answers
@@ -84,16 +86,16 @@ schools, subjects, template_*, app_settings: global
 |---|---|---|---|
 | families, school_terms, school_events | read/write | read | all |
 | students | read/write all in family | read self | all |
-| profiles | read family adults, update self | none | all |
+| profiles | read family adults, update self, insert own guardian profile in own family (onboarding, `guardian_self_insert`) | none | all |
 | consents, devices, calendar/email connections, processed_emails, safety_alerts | read/write | none | all |
 | topics, objectives, mastery*, misconceptions, achievements, plans, questions, availability | read/write | read own | all |
-| materials, chunks, sessions, messages, pillars, assessments, items, answers, study_tasks | read/write | read/write own | all |
+| materials, chunks, uploads, sessions, messages, pillars, assessments, items, answers, study_tasks | read/write | read/write own | all |
 | notifications | read/write | read own | all |
 | audit_log, data_requests | read | none | all |
-| question_keys, integration_secrets, ai_usage | none | none | all |
+| question_keys, integration_secrets, ai_usage, pin_attempts, student_refresh_tokens | none | none | all |
 | subjects, schools, template_*, app_settings | read | read | all |
 
-Note: RLS protects **between families and between siblings**. It does not stop a student from writing their own rows; the API is the only client and enforces business rules.
+Note: RLS protects **between families and between siblings**. A student's write is accepted only if every student-owned row it references (topic, objective, material, session, assessment, question, plan) is also the student's (`20261201200000_rls_hardening.sql`). Server-only columns (DB-15) are not writable by guardians or students. It does not stop a student from writing their own rows; the API is the only client and enforces business rules.
 
 ## 5. Vector search
 

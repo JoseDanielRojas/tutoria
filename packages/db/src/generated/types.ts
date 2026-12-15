@@ -87,6 +87,10 @@ export type Timestamp = ColumnType<Date, Date | string, Date | string>;
 
 export type TopicSource = "manual" | "material" | "template";
 
+export type UploadPurpose = "calendar_import" | "material";
+
+export type UploadStatus = "attached" | "pending";
+
 export interface Achievements {
   earned_at: Generated<Timestamp>;
   family_id: string;
@@ -343,6 +347,7 @@ export interface Materials {
   confirmed_at: Timestamp | null;
   created_at: Generated<Timestamp>;
   detection: Json | null;
+  embedded_at: Timestamp | null;
   error: string | null;
   extracted_text: string | null;
   family_id: string;
@@ -710,6 +715,23 @@ export interface TutoringSessions {
   topic_id: string;
 }
 
+export interface Uploads {
+  attached_at: Timestamp | null;
+  content_type: string;
+  created_at: Generated<Timestamp>;
+  created_by_role: AppRole;
+  expires_at: Timestamp;
+  family_id: string;
+  id: Generated<string>;
+  material_id: string | null;
+  page_number: number | null;
+  purpose: UploadPurpose;
+  size_bytes: Int8;
+  status: Generated<UploadStatus>;
+  storage_path: string;
+  student_id: string | null;
+}
+
 export interface DB {
   achievements: Achievements;
   ai_usage: AiUsage;
@@ -762,4 +784,5 @@ export interface DB {
   template_topics: TemplateTopics;
   topics: Topics;
   tutoring_sessions: TutoringSessions;
+  uploads: Uploads;
 }

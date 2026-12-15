@@ -1,0 +1,41 @@
+prompt: tutor
+id: mat-pri-fracciones-verify
+description: Verify step asks one choice question with a key, short primary-level text.
+subject: matematicas
+level: primary
+student:
+  firstName: Sofi
+  grade: 4
+  subjectName: Matemáticas
+  topicTitle: Fracciones equivalentes
+  interests: [fútbol]
+directive:
+  objectiveId: obj-frac-eq
+  objectiveTitle: Reconocer fracciones equivalentes
+  step: verify
+  approach: null
+  hintLevel: 0
+  produce: question
+  questionType: single_choice
+  difficulty: 1
+  grading: null
+  sessionStart: false
+  notes: []
+materials:
+  - page: 45
+    materialPageId: mp-45
+    text: Dos fracciones son equivalentes cuando representan la misma parte de un entero. Por ejemplo, 1/2 y 2/4.
+transcript:
+  - role: tutor
+    text: Si partís una pizza en 2 y te comés 1 pedazo, comiste lo mismo que si la partís en 4 y te comés 2. ¡Eso son fracciones equivalentes!
+  - role: student
+    text: ah ok, entonces son iguales aunque los números cambien
+expect:
+  maxQuestions: 1
+  maxParagraphs: 2
+  maxAvgSentenceWords: 14
+  requiredTools: [ask_question]
+judge:
+  - Praises the student's reasoning specifically, not just with a generic "muy bien".
+  - The question checks understanding of equivalent fractions at a 4th-grade level.
+  - Does not ask a yes/no question such as "¿entendiste?".

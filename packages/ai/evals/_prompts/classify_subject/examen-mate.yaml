@@ -1,0 +1,13 @@
+prompt: classify_subject
+id: classify-examen-mate
+description: Common abbreviation "Mate" maps to mathematics, as an exam.
+input:
+  title: I Examen parcial de Mate - fracciones y decimales
+  subjects:
+    - { code: MAT, name: Matemáticas }
+    - { code: ESP, name: Español }
+    - { code: ESS, name: Estudios Sociales }
+    - { code: ING, name: Inglés }
+expect:
+  subjectCode: MAT
+  eventType: exam
