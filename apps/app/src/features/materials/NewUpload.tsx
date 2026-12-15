@@ -5,7 +5,7 @@ import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type { M1Api } from '@/api/m1';
-import type { M3Api } from '@/api/m3';
+import type { M3Api, MaterialAuth } from '@/api/m3';
 import { PageSourceButtons } from '@/components/materials/PageSourceButtons';
 import { PageTray } from '@/components/materials/PageTray';
 import { Button } from '@/components/ui/Button';
@@ -32,6 +32,11 @@ const NO_HINT = 'none';
 export interface NewUploadProps {
   /** The student chosen on the Material tab, preselected here. */
   initialStudentId?: string | undefined;
+  /**
+   * Student mode (M03-R16): the student is fixed (no "¿Para quién?"), the calls use the student
+   * session and the text says "tú".
+   */
+  student?: { id: string } | undefined;
   /** The subject of a failed material uploaded again (M03-R15), preselected as the hint. */
   initialSubjectHint?: string | undefined;
   onBack: () => void;
@@ -61,6 +66,7 @@ export interface NewUploadProps {
  */
 export function NewUpload({
   initialStudentId,
+  student,
   initialSubjectHint,
   onBack,
   onStarted,
@@ -76,11 +82,15 @@ export function NewUpload({
   api,
 }: NewUploadProps) {
   const { t } = useTranslation();
-  const students = useFamilyStudents(m1 ? { api: m1 } : {});
-  const list = students.data ?? [];
+  const auth = student ? 'student' : 'guardian';
+  const context = student ? 'student' : undefined;
+  const students = useFamilyStudents({ ...(m1 ? { api: m1 } : {}), enabled: !student });
+  const list = student ? [] : (students.data ?? []);
   const [chosen, setChosen] = useState<string | null>(initialStudentId ?? null);
   const studentId =
-    list.find(({ id }) => id === chosen)?.id ?? (list.length === 1 ? list[0]!.id : null);
+    student?.id ??
+    list.find(({ id }) => id === chosen)?.id ??
+    (list.length === 1 ? list[0]!.id : null);
 
   const [hint, setHint] = useState<string>(initialSubjectHint ?? NO_HINT);
   const [tray, setTray] = useState<Tray>([]);
@@ -223,7 +233,7 @@ export function NewUpload({
   function submit() {
     if (!studentId || tray.length === 0) return;
     const started = queue.start({
-      auth: 'guardian',
+      auth,
       studentId,
       ...(hint === NO_HINT ? {} : { subjectHint: hint }),
       pages: tray.map((page) => ({ page, deleteAfterUpload: true })),
@@ -253,10 +263,10 @@ export function NewUpload({
             {t('materialUpload.title')}
           </Text>
 
-          {students.isPending ? (
+          {!student && students.isPending ? (
             <ActivityIndicator color={colors.text} accessibilityLabel={t('common.loading')} />
           ) : null}
-          {students.isError ? (
+          {!student && students.isError ? (
             <View className="gap-s3">
               <Notice tone="error" message={t('materials.studentsError')} />
               <View className="self-start">
@@ -280,7 +290,7 @@ export function NewUpload({
             />
           ) : null}
           {studentId ? (
-            <SubjectHint studentId={studentId} hint={hint} onHint={setHint} api={api} />
+            <SubjectHint auth={auth} studentId={studentId} hint={hint} onHint={setHint} api={api} />
           ) : null}
 
           <View className="gap-s3">
@@ -292,7 +302,7 @@ export function NewUpload({
             </Text>
             {tray.length === 0 && !busy ? (
               <Text className="font-sans text-body text-text-2">
-                {t('materialUpload.emptyTray')}
+                {t('materialUpload.emptyTray', { context })}
               </Text>
             ) : null}
             <PageTray
@@ -311,7 +321,10 @@ export function NewUpload({
             {problem ? (
               <Notice
                 tone="error"
-                message={t(`materialUpload.errors.${problem}`, { max: MAX_MATERIAL_PAGES })}
+                message={t(`materialUpload.errors.${problem}`, {
+                  max: MAX_MATERIAL_PAGES,
+                  context,
+                })}
               />
             ) : null}
           </View>
@@ -321,6 +334,7 @@ export function NewUpload({
             onGallery={() => void addFromGallery()}
             onPdf={() => void addPdf()}
             disabled={busy}
+            student={student !== undefined}
           />
         </View>
       </ScrollView>
@@ -339,18 +353,20 @@ export function NewUpload({
 
 /** The optional subject hint: "No sé" plus the student's enrolled subjects (M03-R03). */
 function SubjectHint({
+  auth,
   studentId,
   hint,
   onHint,
   api,
 }: {
+  auth: MaterialAuth;
   studentId: string;
   hint: string;
   onHint: (hint: string) => void;
   api: M3Api | undefined;
 }) {
   const { t } = useTranslation();
-  const subjects = useStudentSubjects('guardian', studentId, api ? { api } : {});
+  const subjects = useStudentSubjects(auth, studentId, api ? { api } : {});
   const all = subjects.data ?? [];
   const enrolled = all.filter((subject) => subject.enrolled);
   const listed = enrolled.length > 0 ? enrolled : all;

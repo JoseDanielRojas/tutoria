@@ -39,12 +39,15 @@ export function PageSourceButtons({
   onGallery,
   onPdf,
   disabled = false,
+  student = false,
 }: {
   /** Absent on a device without a camera (e.g. a desktop browser). */
   onCamera?: (() => void) | undefined;
   onGallery: () => void;
   onPdf: () => void;
   disabled?: boolean;
+  /** Student mode: the reminder says "tú" (M03-R16, R19). */
+  student?: boolean;
 }) {
   const { t } = useTranslation();
   return (
@@ -71,7 +74,9 @@ export function PageSourceButtons({
           disabled={disabled}
         />
       </View>
-      <Text className="text-secondary font-sans text-text-2">{t('materialUpload.reminder')}</Text>
+      <Text className="text-secondary font-sans text-text-2">
+        {t('materialUpload.reminder', { context: student ? 'student' : undefined })}
+      </Text>
     </View>
   );
 }

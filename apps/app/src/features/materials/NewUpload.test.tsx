@@ -176,6 +176,31 @@ describe('M03-R03 new upload', () => {
     expect(onStarted).toHaveBeenCalled();
   });
 
+  it('M03-R16 a student uploads for themself, with "tú" and the student session', async () => {
+    const listStudents = jest.fn(() => ok({ students: [mockStudent()] }));
+    const { ui, start, api } = setup({
+      student: { id: MOCK_IDS.student },
+      m1: { listStudents } as never,
+    });
+    await renderWithProviders(ui);
+
+    expect(await screen.findByRole('radio', { name: 'Matemáticas' })).toBeOnTheScreen();
+    expect(screen.queryByRole('radiogroup', { name: '¿Para quién?' })).toBeNull();
+    expect(listStudents).not.toHaveBeenCalled();
+    expect(api.listSubjects).toHaveBeenCalledWith('student', MOCK_IDS.student);
+    expect(screen.getByText('Agrega fotos de las páginas o un PDF.')).toBeOnTheScreen();
+    expect(
+      screen.getByText('Toma fotos solo de páginas del libro o cuaderno, nunca de personas.'),
+    ).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Galería' }));
+    await screen.findByLabelText('Página 2 de 2');
+    await fireEvent.press(submit('Subir 2 páginas'));
+    expect(start).toHaveBeenCalledWith(
+      expect.objectContaining({ auth: 'student', studentId: MOCK_IDS.student }),
+    );
+  });
+
   it('M03-R15 uploading a failed material again keeps its subject, even if not enrolled', async () => {
     const { ui, start } = setup({ initialSubjectHint: MOCK_M3_IDS.science });
     await renderWithProviders(ui);
