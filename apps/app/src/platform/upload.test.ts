@@ -107,7 +107,9 @@ describe('M03-R07 web putFile', () => {
   }
 
   beforeEach(() => {
-    globalThis.fetch = jest.fn(async () => ({ blob: async () => 'BLOB' })) as unknown as typeof fetch;
+    globalThis.fetch = jest.fn(async () => ({
+      blob: async () => 'BLOB',
+    })) as unknown as typeof fetch;
     globalThis.XMLHttpRequest = FakeXhr as unknown as typeof XMLHttpRequest;
   });
   afterEach(() => {
