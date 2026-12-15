@@ -33,8 +33,12 @@ export type ApiError =
   | { kind: 'validation'; details: unknown }
   | { kind: 'forbidden' }
   | { kind: 'notFound' }
+  /** `AI_BUDGET_EXCEEDED`: the family reached this month's AI limit (BE-AI-04, M03-R18). */
+  | { kind: 'aiBudgetExceeded' }
+  /** `AI_UNAVAILABLE`: the AI provider is down; try again later (M03-R15). */
+  | { kind: 'aiUnavailable' }
   /**
-   * Anything else: `INTERNAL`, an AI code M1 does not use, a code or body outside the contract,
+   * Anything else: `INTERNAL`, a code or body outside the contract,
    * or a 2xx body that does not match its response schema (`code: null`).
    */
   | { kind: 'unknown'; status: number; code: string | null };
@@ -118,6 +122,10 @@ export function classifyError(
       return { kind: 'forbidden' };
     case 'NOT_FOUND':
       return { kind: 'notFound' };
+    case 'AI_BUDGET_EXCEEDED':
+      return { kind: 'aiBudgetExceeded' };
+    case 'AI_UNAVAILABLE':
+      return { kind: 'aiUnavailable' };
     default:
       return { kind: 'unknown', status, code };
   }

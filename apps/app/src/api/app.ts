@@ -11,6 +11,7 @@ import { logger, type Logger } from '@/lib/logger';
 import { createApiClient, type ApiClient, type ApiClientOptions, type SessionEnd } from './client';
 import { supabaseGuardianTokens } from './guardian-tokens';
 import { createM1Api } from './m1';
+import { createM3Api } from './m3';
 
 /** The consents the app can route to today (M01-R16); later modules add theirs. */
 const ROUTED_CONSENTS: ReadonlySet<string> = new Set<ConsentType>([
@@ -120,3 +121,6 @@ const appClient: ApiClient = {
 
 /** The M1 endpoints the screens' APIs use by default. */
 export const appM1 = createM1Api(appClient);
+
+/** The M3 endpoints (materials) the screens use by default. */
+export const appM3 = createM3Api(appClient);

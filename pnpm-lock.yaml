@@ -99,6 +99,9 @@ importers:
       '@supabase/supabase-js':
         specifier: ^2.120.0
         version: 2.120.0(@opentelemetry/api@1.10.0)
+      '@tanstack/react-query':
+        specifier: 5.108.7
+        version: 5.108.7(@types/react@19.3.4)(react@19.3.0)
       '@tutoria/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
@@ -2565,6 +2568,18 @@ packages:
       '@opentelemetry/api': '>=1.0.0'
     peerDependenciesMeta:
       '@opentelemetry/api':
+        optional: true
+
+  '@tanstack/query-core@5.108.7':
+    resolution: {integrity: sha512-xtKF9iDnfshAv9PCytGLAjt7CmZASPhDLa+7CacrrvvAo4ZEMyIlYxM0hcXHsWjoMzbLuPlqcgungQibpaDsyA==}
+
+  '@tanstack/react-query@5.108.7':
+    resolution: {integrity: sha512-vM3UWn7Q+0GYWrYl3ijwJMr6M77tbZfxNZjnsgT2yYAbr3D5jL7JqfLS/yWCICeAc3TWLCIvshTxH0i3+vqL5A==}
+    peerDependencies:
+      '@types/react': ^18 || ^19
+      react: ^18 || ^19
+    peerDependenciesMeta:
+      '@types/react':
         optional: true
 
   '@testing-library/react-native@14.1.1':
@@ -9189,6 +9204,15 @@ snapshots:
     optionalDependencies:
       '@opentelemetry/api': 1.10.0
 
+  '@tanstack/query-core@5.108.7': {}
+
+  '@tanstack/react-query@5.108.7(@types/react@19.3.4)(react@19.3.0)':
+    dependencies:
+      '@tanstack/query-core': 5.108.7
+      react: 19.3.0
+    optionalDependencies:
+      '@types/react': 19.3.4
+
   '@testing-library/react-native@14.1.1(jest@30.5.2(@types/node@22.20.7))(react-native@0.88.1(@babel/core@7.29.19)(@react-native/metro-config@0.88.1(@babel/core@7.29.19))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)(test-renderer@1.3.0(@types/react@19.3.4)(react@19.3.0))':
     dependencies:
       jest-matcher-utils: 30.5.2
@@ -9782,7 +9806,7 @@ snapshots:
   babel-plugin-jest-hoist@29.6.3:
     dependencies:
       '@babel/template': 7.29.17
-      '@babel/types': 7.29.15
+      '@babel/types': 7.29.18
       '@types/babel__core': 7.20.5
       '@types/babel__traverse': 7.28.0
 
@@ -11509,7 +11533,7 @@ snapshots:
   istanbul-lib-instrument@5.2.1:
     dependencies:
       '@babel/core': 7.29.19
-      '@babel/parser': 7.29.15
+      '@babel/parser': 7.29.19
       '@istanbuljs/schema': 0.1.6
       istanbul-lib-coverage: 3.2.2
       semver: 6.3.2
@@ -11770,7 +11794,7 @@ snapshots:
 
   jest-message-util@29.7.0:
     dependencies:
-      '@babel/code-frame': 7.29.7
+      '@babel/code-frame': 7.29.17
       '@jest/types': 29.6.3
       '@types/stack-utils': 2.0.3
       chalk: 4.1.2

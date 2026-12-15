@@ -58,12 +58,16 @@ describe('M01-R20 error mapping', () => {
       code: null,
     });
     expect(classifyError(500, null)).toEqual({ kind: 'unknown', status: 500, code: null });
-    // In the contract but not used by M1.
-    expect(classifyError(402, body('AI_BUDGET_EXCEEDED'))).toEqual({
+    expect(classifyError(500, body('INTERNAL'))).toEqual({
       kind: 'unknown',
-      status: 402,
-      code: 'AI_BUDGET_EXCEEDED',
+      status: 500,
+      code: 'INTERNAL',
     });
+  });
+
+  it('M03-R18 maps the AI codes to their own kinds', () => {
+    expect(classifyError(402, body('AI_BUDGET_EXCEEDED'))).toEqual({ kind: 'aiBudgetExceeded' });
+    expect(classifyError(503, body('AI_UNAVAILABLE'))).toEqual({ kind: 'aiUnavailable' });
   });
 
   it('returns null for missing or malformed details', () => {
