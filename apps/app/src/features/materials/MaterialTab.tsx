@@ -1,4 +1,5 @@
 import type { MaterialSummary } from '@tutoria/contracts';
+import { SymbolView } from 'expo-symbols';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
@@ -18,6 +19,8 @@ import { isTakingLong, useMaterials, useStudentSubjects } from './materials-api'
 
 export interface MaterialTabProps {
   onAddStudent: () => void;
+  /** Opens the new-upload screen for the student shown. */
+  onUpload: (studentId: string) => void;
   /** Opens a material (review or processing screen); rows are not pressable without it. */
   onOpen?: (material: MaterialSummary) => void;
   m1?: Pick<M1Api, 'listStudents'>;
@@ -32,7 +35,15 @@ export interface MaterialTabProps {
  * revisar", "Procesando", "Listos" and "Con problema", newest first. The list refreshes itself
  * while something is processing (M03-R08), from the same cache entry as the tab dot (M03-R02).
  */
-export function MaterialTab({ onAddStudent, onOpen, m1, api, now, timeZone }: MaterialTabProps) {
+export function MaterialTab({
+  onAddStudent,
+  onUpload,
+  onOpen,
+  m1,
+  api,
+  now,
+  timeZone,
+}: MaterialTabProps) {
   const { t } = useTranslation();
   const students = useFamilyStudents(m1 ? { api: m1 } : {});
   const [chosen, setChosen] = useState<string | null>(null);
@@ -43,8 +54,8 @@ export function MaterialTab({ onAddStudent, onOpen, m1, api, now, timeZone }: Ma
   return (
     <SafeAreaView edges={['top', 'left', 'right']} className="flex-1 bg-ground">
       <ScrollView contentContainerClassName="px-s4 py-s5 tablet:px-s5">
-        {/* One readable column from tablet width up, like Ajustes (FE-X-06). */}
-        <View className="w-full gap-s4 tablet:mx-auto tablet:w-[640px]">
+        {/* One readable column from tablet width up (design: max 720 px, FE-X-06). */}
+        <View className="w-full gap-s4 tablet:mx-auto tablet:w-[720px]">
           <Text accessibilityRole="header" className="font-display text-title text-text">
             {t('nav.guardian.material')}
           </Text>
@@ -81,6 +92,19 @@ export function MaterialTab({ onAddStudent, onOpen, m1, api, now, timeZone }: Ma
               options={list.map(({ id, displayName }) => ({ value: id, label: displayName }))}
               selected={student.id}
               onSelect={setChosen}
+            />
+          ) : null}
+          {student ? (
+            <Button
+              label={t('materials.upload')}
+              onPress={() => onUpload(student.id)}
+              icon={
+                <SymbolView
+                  name={{ ios: 'plus', android: 'add', web: 'add' }}
+                  size={20}
+                  tintColor={colors['on-primary']}
+                />
+              }
             />
           ) : null}
           {student ? (
