@@ -44,6 +44,14 @@
           "photosPermission": "Frankie usa las fotos que usted elija solo para subir páginas del libro o el cuaderno.",
           "microphonePermission": false
         }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Frankie usa la cámara solo para fotografiar páginas del libro o el cuaderno.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
       ]
     ],
     "experiments": {

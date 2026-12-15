@@ -17,6 +17,7 @@ import { confirmDestructive, type ConfirmDestructive } from '@/platform/confirm'
 import { deleteFile, type DeleteFile } from '@/platform/upload';
 import { colors } from '@/theme/tokens';
 
+import { cameraHandoff, type CameraHandoff } from './camera-handoff';
 import { useStudentSubjects } from './materials-api';
 import { devicePageSources, type PageSources } from './page-sources';
 import { addPhotos, isPdfTray, movePage, photosLeft, removePage, type Tray } from './page-tray';
@@ -33,8 +34,12 @@ export interface NewUploadProps {
   onBack: () => void;
   /** The upload is queued; it keeps going after this screen closes (M03-R07). */
   onStarted: () => void;
-  /** Opens the in-app camera; without it (or without a camera) the source is hidden. */
-  onOpenCamera?: () => void;
+  /**
+   * Opens the in-app camera for at most `limit` photos, which come back through `handoff`;
+   * without it (or without a camera) the source is hidden.
+   */
+  onOpenCamera?: (limit: number) => void;
+  handoff?: Pick<CameraHandoff, 'listen'>;
   sources?: PageSources;
   prepare?: (page: PickedPage) => ReturnType<typeof preparePage>;
   queue?: Pick<UploadQueue, 'start'>;
@@ -56,6 +61,7 @@ export function NewUpload({
   onBack,
   onStarted,
   onOpenCamera,
+  handoff = cameraHandoff,
   sources = devicePageSources,
   prepare = preparePage,
   queue = uploadQueue,
@@ -117,7 +123,8 @@ export function NewUpload({
     return { ready, failure };
   }
 
-  async function addFromGallery() {
+  /** Photos replace a PDF only after confirming; `null` when there is no room or no consent. */
+  async function roomForPhotos(): Promise<number | null> {
     setProblem(null);
     if (isPdfTray(tray)) {
       const replace = await confirm({
@@ -126,23 +133,55 @@ export function NewUpload({
         confirmLabel: t('materialUpload.replacePdf.confirm'),
         cancelLabel: t('materialUpload.cancel'),
       });
-      if (!replace) return;
+      if (!replace) return null;
     }
     const left = photosLeft(tray);
-    if (left === 0) return setProblem('maxPages');
+    if (left === 0) {
+      setProblem('maxPages');
+      return null;
+    }
+    return left;
+  }
+
+  /**
+   * Prepares photos and adds them after the current pages. Camera originals are deleted once
+   * prepared: only the re-encoded copy (no EXIF) is kept until the upload (M03-R20).
+   */
+  async function addPhotoPages(picked: readonly PickedPage[], deleteOriginals: boolean) {
     setBusy(true);
     try {
-      const { ready, failure } = await prepareAll(await sources.pickPhotos(left));
+      const { ready, failure } = await prepareAll(picked);
+      if (deleteOriginals) picked.forEach((page) => void removeFile(page.uri));
+      const current = trayRef.current;
       if (ready.length === 0 && !failure) return;
-      const { tray: next, dropped } = addPhotos(tray, ready);
-      if (isPdfTray(tray) && ready.length > 0) drop(tray);
+      const { tray: next, dropped } = addPhotos(current, ready);
+      if (isPdfTray(current) && ready.length > 0) drop(current);
       drop(ready.slice(ready.length - dropped));
+      trayRef.current = next;
       setTray(next);
       setProblem(failure ?? (dropped > 0 ? 'maxPages' : null));
     } finally {
       setBusy(false);
     }
   }
+
+  async function addFromGallery() {
+    const left = await roomForPhotos();
+    if (left === null) return;
+    await addPhotoPages(await sources.pickPhotos(left), false);
+  }
+
+  async function openCamera() {
+    const left = await roomForPhotos();
+    if (left !== null) onOpenCamera?.(left);
+  }
+
+  // Photos taken in the camera screen arrive here while this screen is under it.
+  const receive = useRef(addPhotoPages);
+  useEffect(() => {
+    receive.current = addPhotoPages;
+  });
+  useEffect(() => handoff.listen((pages) => void receive.current(pages, true)), [handoff]);
 
   async function addPdf() {
     setProblem(null);
@@ -270,7 +309,7 @@ export function NewUpload({
           </View>
 
           <PageSourceButtons
-            onCamera={camera ? onOpenCamera : undefined}
+            onCamera={camera && onOpenCamera ? () => void openCamera() : undefined}
             onGallery={() => void addFromGallery()}
             onPdf={() => void addPdf()}
             disabled={busy}

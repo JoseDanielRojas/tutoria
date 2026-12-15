@@ -1,6 +1,6 @@
 import type { Student } from '@tutoria/contracts';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { screen, fireEvent, waitFor } from '@testing-library/react-native';
+import { act, screen, fireEvent, waitFor } from '@testing-library/react-native';
 
 import type { M1Result } from '@/api/m1';
 import type { M3Api } from '@/api/m3';
@@ -8,6 +8,7 @@ import { MOCK_IDS, mockStudent } from '@/api/mocks/m1';
 import { MOCK_M3_IDS, mockSubject } from '@/api/mocks/m3';
 import { renderWithProviders } from '@/test/render';
 
+import { createCameraHandoff } from './camera-handoff';
 import { NewUpload, type NewUploadProps } from './NewUpload';
 import type { PageSources } from './page-sources';
 import type { PickedPage, PrepareResult } from './prepare-image';
@@ -120,11 +121,22 @@ describe('M03-R03 new upload', () => {
     ).toBeOnTheScreen();
   });
 
-  it('M03-R04 offers "Tomar foto" where there is a camera', async () => {
-    const { ui, onOpenCamera } = setup({ camera: true });
+  it('M03-R05 opens the camera with the room left and adds the photos it hands back', async () => {
+    const handoff = createCameraHandoff();
+    const { ui, onOpenCamera, removeFile } = setup({ camera: true, photos: [picked(1)], handoff });
     await renderWithProviders(ui);
-    await fireEvent.press(await screen.findByRole('button', { name: 'Tomar foto' }));
-    expect(onOpenCamera).toHaveBeenCalled();
+    await fireEvent.press(await screen.findByRole('button', { name: 'Galería' }));
+    await screen.findByLabelText('Página 1 de 1');
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Tomar foto' }));
+    await waitFor(() => expect(onOpenCamera).toHaveBeenCalledWith(9));
+
+    await act(async () => {
+      handoff.deliver([picked(7), picked(8)]);
+    });
+    expect(await screen.findByLabelText('Página 3 de 3')).toBeOnTheScreen();
+    // The camera originals go once prepared; the gallery photo is the user's own file.
+    expect(removeFile.mock.calls).toEqual([['file:///picked/p7.heic'], ['file:///picked/p8.heic']]);
   });
 
   it('M03-R03 preselects the only student, offers "No sé" and the enrolled subjects', async () => {
