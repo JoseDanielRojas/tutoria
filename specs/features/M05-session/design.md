@@ -55,6 +55,7 @@ Layout switches at the tablet breakpoint (FE-X-06): side by side ≥ 768 px wide
 - **Reducer** (`session-reducer.ts`): pure; state = `SessionState` + `{ streaming: {turnId, text} | null, board: {blocks, open}, avatar: AvatarState, pendingTurn, lastGrading, notices }`. `turn.completed` folds the streamed text into `messages` and sets `pendingQuestion` from the last question component (its id must match `pendingQuestionId`).
 - **Avatar state** is derived in the reducer from the events (M05-R09), never from text.
 - **Read-aloud:** `expo-speech` on each `turn.completed` when the toggle is on; stops when the student sends or leaves. The toggle is stored per student in local preferences.
+- **Languages (M05-R24):** `speakSegments(text, subjectCode)` splits the text into segments with a language: from `:en[…]` marks when present; otherwise, in topics of a language subject (`english`, later others), a pure sentence-level detector (common-word lists for es and en, ties go to Spanish) labels each sentence. Each segment is spoken in order with `Speech.speak(text, { language })` (`es-CR`/`es-419`/`es-ES`, `en-US`/`en-GB`, the first installed). Marks are stripped before rendering. Unit-tested with mixed fixtures.
 - **Query keys:** `['session', id]` (TanStack Query, added by M03 task 1); invalidated on `turn.completed` only when the screen re-mounts.
 
 ## Whiteboard (approach A)
