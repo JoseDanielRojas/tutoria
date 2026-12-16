@@ -227,14 +227,20 @@ describe('M05-R19 errors', () => {
 });
 
 describe('leaving the screen', () => {
-  it('cancel stops the retries and nothing is dispatched afterwards', async () => {
-    const { runner, state, delays } = setup([offline, offline], atQuestion());
-    const sleeping = runner.send(choice);
-    runner.cancel();
-    await expect(sleeping).resolves.toBe('cancelled');
-    expect(delays.length).toBeLessThanOrEqual(1);
+  it('cancel stops the turn in flight: no retries and nothing more is dispatched', async () => {
+    const { runner, requests, state, delays } = setup([offline, offline], atQuestion());
+    const sent = runner.send(choice);
     const before = state.view;
-    await expect(runner.send(choice)).resolves.toBe('busy');
+    runner.cancel();
+    await expect(sent).resolves.toBe('cancelled');
+    expect(requests).toHaveLength(1);
+    expect(delays).toEqual([]);
     expect(state.view).toBe(before);
+  });
+
+  it('a runner cancelled with nothing in flight still works (a remounted screen)', async () => {
+    const { runner } = setup([streamed(toSseText(startTurnEvents))]);
+    runner.cancel();
+    await expect(runner.send({ kind: 'start' })).resolves.toBe('completed');
   });
 });

@@ -144,10 +144,13 @@ export function useTopics(
 }
 
 /** One topic with its pillars, once the guardian chose it (M03-R11). */
-export function useTopic(topicId: string | null, { api = appM3 }: MaterialsApiOptions = {}) {
+export function useTopic(
+  topicId: string | null,
+  { api = appM3, auth = 'guardian' }: MaterialsApiOptions & { auth?: MaterialAuth } = {},
+) {
   return useQuery({
     queryKey: materialKeys.topic(topicId ?? ''),
-    queryFn: () => dataOf(api.getTopic(topicId ?? '')),
+    queryFn: () => dataOf(api.getTopic(topicId ?? '', auth)),
     enabled: topicId !== null,
   });
 }

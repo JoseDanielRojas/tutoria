@@ -797,4 +797,57 @@ export const en: Shape<Messages> = {
   shell: {
     studentPreview: 'Open student mode (development)',
   },
+  session: {
+    loading: 'Getting your class ready…',
+    loadError: 'We could not open your class.',
+    thinking: 'Frankie is thinking…',
+    backToToday: 'Back to Today',
+    pause: 'Pause',
+    pauseHint: 'Leave the class and pick it up later where you left off.',
+    titleFallback: 'Your class',
+    coverLabel: 'Cover of {{title}}',
+    board: {
+      title: 'Whiteboard',
+      show: 'Show',
+      hide: 'Hide',
+      empty: 'What Frankie explains will show up here.',
+      page: 'Page of your book',
+    },
+    turn: {
+      reconnecting: 'Reconnecting…',
+      failed: 'Could not send. Check your internet.',
+      error: 'Frankie could not answer this time.',
+      budget: 'Frankie is resting for today. Tell your guardian.',
+      rateLimited: 'Wait a moment and try again.',
+    },
+    pillar: {
+      a11y: 'Pillar {{number}}, {{title}}, {{status}}',
+      a11yStep: 'Pillar {{number}}, {{title}}, {{step}}',
+      status: {
+        pending: 'Pending',
+        in_progress: 'In progress',
+        understood: 'Understood',
+        needs_reinforcement: 'To reinforce',
+        skipped: 'Skipped',
+      },
+      step: {
+        diagnose: "Let's see what you know",
+        explain: 'Explaining',
+        verify: 'Checking',
+        reexplain: 'Another way to see it',
+        guided_practice: 'Practicing together',
+        independent_practice: 'Your turn',
+        done: 'Done',
+      },
+    },
+    student: {
+      help: {
+        didnt_understand: "I didn't get it",
+        hint: 'Give me a hint',
+        another_example: 'Another example',
+      },
+      answer: 'Your answer',
+      photo: 'Photo of your work',
+    },
+  },
 };
