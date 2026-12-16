@@ -486,3 +486,16 @@ describe('M05-AC09 summary and assessment ready', () => {
     expect(onBackToToday).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('M05-R08 Frankie on the whiteboard', () => {
+  it('greets at the top of the board when a class starts', async () => {
+    await renderSession(mockSessionState(), { streams: [toSseText(startTurnEvents)] });
+    expect(await screen.findByRole('image', { name: 'Frankie: te saluda' })).toBeTruthy();
+  });
+
+  it('X01-AC08 is not on screen while a verification question waits for an answer', async () => {
+    await renderSession(mockResumedSessionState());
+    expect(await screen.findByRole('radio', { name: 'Opción A: 2/4' })).toBeTruthy();
+    expect(screen.queryByTestId('tutor-avatar')).toBeNull();
+  });
+});

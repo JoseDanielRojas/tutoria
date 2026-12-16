@@ -797,6 +797,22 @@ export const en: Shape<Messages> = {
   shell: {
     studentPreview: 'Open student mode (development)',
   },
+  tutor: {
+    avatar: {
+      label: 'Frankie: {{state}}',
+      caption: 'Frankie {{state}}',
+      states: {
+        greeting: 'says hello',
+        listening: 'is listening',
+        explaining: 'is explaining',
+        thinking: 'is thinking',
+        hint: 'gives you a hint',
+        celebrating: 'celebrates with you',
+        resting: 'is resting',
+        error: 'had a problem, let us try again',
+      },
+    },
+  },
   session: {
     loading: 'Getting your class ready…',
     loadError: 'We could not open your class.',

@@ -804,6 +804,22 @@ export const esCR = {
     studentPreview: 'Ver modo estudiante (desarrollo)',
   },
   // M05 tutoring session (student, "tú"). Drafts for Jose.
+  tutor: {
+    avatar: {
+      label: 'Frankie: {{state}}',
+      caption: 'Frankie {{state}}',
+      states: {
+        greeting: 'te saluda',
+        listening: 'te escucha',
+        explaining: 'está explicando',
+        thinking: 'está pensando',
+        hint: 'te da una pista',
+        celebrating: 'celebra contigo',
+        resting: 'descansa',
+        error: 'tuvo un problema, intentemos otra vez',
+      },
+    },
+  },
   session: {
     loading: 'Preparando tu clase…',
     loadError: 'No pudimos abrir tu clase.',

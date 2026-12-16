@@ -20,7 +20,12 @@ import { nightSky } from '@/theme/effects';
 import { breakpoints, colors } from '@/theme/tokens';
 
 import type { ReadAloudStore, Speaker } from './read-aloud';
-import { isTurnInFlight, type SessionAction, type SessionView } from './session-reducer';
+import {
+  isTurnInFlight,
+  selectAvatar,
+  type SessionAction,
+  type SessionView,
+} from './session-reducer';
 import type { TurnRunner } from './turn-runner';
 import { useReadAloud } from './use-read-aloud';
 import { useTutoringSession, type SessionApiOptions } from './use-session';
@@ -184,6 +189,7 @@ function SessionLayout({
   const board = (
     <BoardPanel
       blocks={view.board.blocks}
+      avatar={selectAvatar(view)}
       open={view.board.open}
       wide={wide}
       onToggle={(open) => dispatch({ type: 'set_board_open', open })}
