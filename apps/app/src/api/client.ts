@@ -29,11 +29,39 @@ export interface ApiRequest {
   body?: unknown;
   /** Extra headers, such as `X-Device-Id` (BE-AUTH-10). */
   headers?: Record<string, string>;
+  /**
+   * Read a 2xx response as a stream (SSE, M05-R04) instead of JSON: the result carries the
+   * unread body in `stream`. Error responses are still read as the JSON envelope.
+   */
+  stream?: boolean;
+  /** Cancels the request, e.g. when the student leaves the session screen. */
+  signal?: AbortSignal;
 }
 
-/** `data` is the parsed JSON body (`null` for an empty one); `m1.ts` parses it with the contract. */
+/** The unread body and headers of a streamed response. */
+export interface StreamedResponse {
+  body: ReadableStream<Uint8Array> | null;
+  headers: { get(name: string): string | null };
+}
+
+/**
+ * `data` is the parsed JSON body (`null` for an empty one); `m1.ts` parses it with the contract.
+ * `stream` is set only for a 2xx response to a `stream` request (`data` is then `null`).
+ */
 export type ApiResult =
-  { ok: true; status: number; data: unknown } | { ok: false; error: ApiError };
+  | { ok: true; status: number; data: unknown; stream?: StreamedResponse }
+  | { ok: false; error: ApiError };
+
+/** What the client needs from a fetch that can stream (`expo/fetch` on iOS and Android). */
+export type StreamFetch = (
+  url: string,
+  init: { method: string; headers: Record<string, string>; body?: string; signal?: AbortSignal },
+) => Promise<{
+  status: number;
+  headers: { get(name: string): string | null };
+  text(): Promise<string>;
+  body: ReadableStream<Uint8Array> | null;
+}>;
 
 /** The guardian's Supabase session, seen from the API client. */
 export interface GuardianTokens {
@@ -53,6 +81,11 @@ export interface ApiClientOptions {
   guardian: GuardianTokens;
   student?: StudentSessionStore;
   fetch?: typeof fetch;
+  /**
+   * The fetch for `stream` requests. React Native's global fetch does not stream response
+   * bodies, so the app passes `expo/fetch`; defaults to `fetch`.
+   */
+  streamFetch?: StreamFetch;
   now?: () => Date;
   log?: Logger;
   /**
@@ -77,7 +110,13 @@ type Refreshed =
   | { kind: 'offline' | 'unauthorized' | 'deviceRevoked' };
 
 type Sent =
-  | { kind: 'response'; status: number; body: unknown; retryAfter: string | null }
+  | {
+      kind: 'response';
+      status: number;
+      body: unknown;
+      retryAfter: string | null;
+      stream: StreamedResponse | null;
+    }
   | { kind: 'offline' };
 
 /**
@@ -94,6 +133,7 @@ export function createApiClient({
   guardian,
   student = studentSessionStore,
   fetch: send = (input, init) => fetch(input, init),
+  streamFetch,
   now = () => new Date(),
   log = logger,
   onSessionEnd,
@@ -104,18 +144,34 @@ export function createApiClient({
 
   async function sendRaw(request: ApiRequest, token: string | null): Promise<Sent> {
     const query = request.query ? `?${new URLSearchParams(request.query).toString()}` : '';
-    const headers: Record<string, string> = { Accept: 'application/json', ...request.headers };
+    const headers: Record<string, string> = {
+      Accept: request.stream ? 'text/event-stream' : 'application/json',
+      ...request.headers,
+    };
     if (token) headers.Authorization = `Bearer ${token}`;
     if (request.body !== undefined) headers['Content-Type'] = 'application/json';
-    let response: Response;
+    const url = `${root}${request.path}${query}`;
+    const init = {
+      method: request.method,
+      headers,
+      body: request.body === undefined ? undefined : JSON.stringify(request.body),
+      signal: request.signal,
+    };
+    let response: Awaited<ReturnType<StreamFetch>>;
     try {
-      response = await send(`${root}${request.path}${query}`, {
-        method: request.method,
-        headers,
-        body: request.body === undefined ? undefined : JSON.stringify(request.body),
-      });
+      response = request.stream ? await (streamFetch ?? send)(url, init) : await send(url, init);
     } catch {
       return { kind: 'offline' };
+    }
+    const retryAfter = response.headers.get('Retry-After');
+    if (request.stream && response.status < 400) {
+      return {
+        kind: 'response',
+        status: response.status,
+        body: null,
+        retryAfter,
+        stream: { body: response.body, headers: response.headers },
+      };
     }
     let body: unknown = null;
     try {
@@ -124,12 +180,7 @@ export function createApiClient({
     } catch {
       body = null;
     }
-    return {
-      kind: 'response',
-      status: response.status,
-      body,
-      retryAfter: response.headers.get('Retry-After'),
-    };
+    return { kind: 'response', status: response.status, body, retryAfter, stream: null };
   }
 
   function errorOf(sent: Sent): ApiError | null {
@@ -139,8 +190,11 @@ export function createApiClient({
 
   function finish(request: ApiRequest, sent: Sent): ApiResult {
     const error = errorOf(sent);
-    if (!error && sent.kind === 'response')
-      return { ok: true, status: sent.status, data: sent.body };
+    if (!error && sent.kind === 'response') {
+      return sent.stream
+        ? { ok: true, status: sent.status, data: null, stream: sent.stream }
+        : { ok: true, status: sent.status, data: sent.body };
+    }
     return fail(request, error ?? { kind: 'offline' }, sent.kind === 'response' ? sent.status : 0);
   }
 

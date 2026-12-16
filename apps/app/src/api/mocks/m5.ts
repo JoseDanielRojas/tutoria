@@ -261,6 +261,40 @@ export const budgetErrorTurnEvents: TutorEvent[] = [
   { event: 'error', data: { code: 'AI_BUDGET_EXCEEDED', retryable: false } },
 ];
 
+/** A recorded turn as the SSE text the API sends (§6.2), for the stream and runner tests. */
+export function toSseText(events: TutorEvent[]): string {
+  return events
+    .map(({ event, data }) => `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`)
+    .join('');
+}
+
+/**
+ * A response body that yields `chunks` (encoded as UTF-8) and then ends, or throws when
+ * `breaks` is set (a dropped connection). `cancelled` records whether the reader was cancelled.
+ */
+export function fakeByteStream(chunks: (string | Uint8Array)[], { breaks = false } = {}) {
+  const encoder = new TextEncoder();
+  const queue = chunks.map((c) => (typeof c === 'string' ? encoder.encode(c) : c));
+  const state = { cancelled: false };
+  const body = {
+    getReader() {
+      return {
+        async read(): Promise<ReadableStreamReadResult<Uint8Array>> {
+          const value = queue.shift();
+          if (value) return { done: false, value };
+          if (breaks) throw new TypeError('Network request failed');
+          return { done: true, value: undefined };
+        },
+        async cancel() {
+          state.cancelled = true;
+        },
+        releaseLock() {},
+      };
+    },
+  } as unknown as ReadableStream<Uint8Array>;
+  return { body, state };
+}
+
 function message(
   i: number,
   role: SessionMessage['role'],

@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { fetch as expoFetch } from 'expo/fetch';
 
 import { appSupabase } from '@/features/auth/supabase-auth';
 import {
@@ -97,6 +98,8 @@ export function createAppClient({
     await supabase?.auth.signOut({ scope: 'local' });
   };
   const client = createApiClient({
+    // Streams the tutor's turns on iOS and Android too (M05-R04).
+    streamFetch: expoFetch,
     ...options,
     baseUrl,
     guardian: supabaseGuardianTokens(supabase),
