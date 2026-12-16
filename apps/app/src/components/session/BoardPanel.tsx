@@ -1,6 +1,8 @@
 import type { WhiteboardBlock } from '@tutoria/contracts';
 import { useTranslation } from 'react-i18next';
-import { Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
+
+import Whiteboard from './Whiteboard';
 
 export interface BoardPanelProps {
   blocks: WhiteboardBlock[];
@@ -10,12 +12,13 @@ export interface BoardPanelProps {
   onToggle: (open: boolean) => void;
 }
 
-const MONO = Platform.select({ ios: 'Menlo', android: 'monospace', default: 'monospace' });
+/** The native web view sizes itself to the blocks; the ScrollView around it scrolls. */
+const BOARD_DOM = { matchContents: true, scrollEnabled: false } as const;
 
 /**
  * The whiteboard zone (M05-R02, M05-R06). On the phone it can be hidden and opens by itself when
- * a new whiteboard arrives (the reducer sets `open`). Blocks show their source text, the
- * spec's fallback, until the renderer of task 4 (KaTeX, Markdown, Mermaid) replaces it.
+ * a new whiteboard arrives (the reducer sets `open`). The blocks render in `Whiteboard`: in the
+ * page on web, in one web view on iOS/Android (decision A).
  */
 export function BoardPanel({ blocks, open, wide, onToggle }: BoardPanelProps) {
   const { t } = useTranslation();
@@ -54,55 +57,14 @@ export function BoardPanel({ blocks, open, wide, onToggle }: BoardPanelProps) {
             className={wide ? 'flex-1' : 'max-h-[240px]'}
             contentContainerClassName="gap-s3"
           >
-            {blocks.map((block, i) => (
-              <Block key={i} block={block} />
-            ))}
+            <Whiteboard
+              blocks={blocks}
+              labels={{ page: t('session.board.page') }}
+              dom={BOARD_DOM}
+            />
           </ScrollView>
         )
       ) : null}
     </View>
   );
-}
-
-function Block({ block }: { block: WhiteboardBlock }) {
-  const { t } = useTranslation();
-  switch (block.kind) {
-    case 'markdown':
-      return <Text className="font-sans text-body text-text">{block.text}</Text>;
-    case 'steps':
-      return (
-        <View className="gap-s1">
-          {block.steps.map((step, i) => (
-            <Text key={i} className="font-sans text-body text-text-2">
-              {i + 1}. {step}
-            </Text>
-          ))}
-        </View>
-      );
-    case 'formula':
-      return (
-        <Text
-          style={{ fontFamily: MONO }}
-          className="rounded-control bg-ground p-s3 text-center text-body text-text"
-        >
-          {block.latex}
-        </Text>
-      );
-    case 'diagram':
-      return (
-        <Text
-          style={{ fontFamily: MONO }}
-          className="rounded-control bg-ground p-s3 text-secondary text-text-2"
-        >
-          {block.mermaid}
-        </Text>
-      );
-    case 'image':
-      // M05-R07: until the app can get a page's signed URL.
-      return (
-        <View className="h-[120px] items-center justify-center rounded-control bg-surface-2">
-          <Text className="font-sans text-secondary text-text-2">{t('session.board.page')}</Text>
-        </View>
-      );
-  }
 }

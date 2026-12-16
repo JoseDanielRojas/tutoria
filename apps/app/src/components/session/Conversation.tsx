@@ -14,6 +14,12 @@ import type {
 } from '@/features/session/session-reducer';
 import { useReduceMotion } from '@/lib/use-reduce-motion';
 
+import MathText from './MathText';
+import { hasMath } from './math-spans';
+
+/** The native web view sizes itself to the message and does not scroll on its own. */
+const MATH_DOM = { matchContents: true, scrollEnabled: false } as const;
+
 export interface ConversationProps {
   view: Pick<SessionView, 'messages' | 'streaming' | 'pendingTurn'>;
   /** «Reintentar» on a failed turn: the same `clientTurnId` (M05-R18, M05-R19). */
@@ -85,6 +91,15 @@ function Message({
 }
 
 function TutorBubble({ text, streaming = false }: { text: string; streaming?: boolean }) {
+  // A finished message with math renders it with KaTeX (M05-R06). While it streams the text stays
+  // plain, so a half-written formula never shows and the web view is not reloaded per token.
+  if (!streaming && hasMath(text)) {
+    return (
+      <View className="max-w-[92%] self-start rounded-card bg-surface-1 px-s3 py-s2">
+        <MathText text={text} dom={MATH_DOM} />
+      </View>
+    );
+  }
   return (
     <Text className="max-w-[92%] self-start rounded-card bg-surface-1 px-s3 py-s2 font-sans text-body text-text">
       {text}
