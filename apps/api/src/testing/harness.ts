@@ -1,6 +1,8 @@
 // Integration-test harness: real Postgres (TEST_DATABASE_URL), local JWKS, ephemeral student key.
 import { randomUUID } from 'node:crypto';
 import { Writable } from 'node:stream';
+import { createAiClient, type AiClient, type ClaudeTransport } from '@tutoria/ai';
+import { FakeClaudeTransport, noSleep } from '@tutoria/ai/testing';
 import { createDb, type Db } from '@tutoria/db';
 import { sql } from 'kysely';
 import { createApp } from '../app.ts';
@@ -9,6 +11,8 @@ import { generateStudentKeys } from '../lib/auth/student-token.ts';
 import { InMemoryJobQueue } from '../lib/jobs.ts';
 import type { RateLimiter } from '../lib/rate-limit.ts';
 import { InMemoryObjectStorage } from '../lib/storage.ts';
+import { dbUsageRepository } from '../modules/ai/privileged/usage-repo.ts';
+import type { TutorPhotoResolver } from '../modules/tutoring/photos.ts';
 import { createLogger } from '../lib/logger.ts';
 import { createTestSupabase, type GuardianTokenOptions, type TestSupabase } from './auth.ts';
 
@@ -37,7 +41,7 @@ export interface Harness {
   api: ApiDeps;
   app: ReturnType<typeof createApp>;
   supabase: TestSupabase;
-  /** In-memory Storage (BE-ING-01) and job queue (§14) wired into the API. */
+  /** In-memory Storage (BE-ING-01) and job queue (§14) wired into the API (never run here). */
   storage: InMemoryObjectStorage;
   jobs: InMemoryJobQueue;
   logs: string[];
@@ -50,7 +54,14 @@ export interface Harness {
   close(): Promise<void>;
 }
 
-export async function createHarness(options: { rateLimiter?: RateLimiter } = {}): Promise<Harness> {
+export interface HarnessOptions {
+  rateLimiter?: RateLimiter;
+  /** Claude transport for packages/ai (never the network). Default: a fake with no responses. */
+  transport?: ClaudeTransport;
+  photos?: TutorPhotoResolver;
+}
+
+export async function createHarness(options: HarnessOptions = {}): Promise<Harness> {
   const db = createDb({ connectionString: TEST_DATABASE_URL ?? '', max: 5 });
   const clock = { now: Date.now() };
   const now = (): Date => new Date(clock.now);
@@ -65,15 +76,23 @@ export async function createHarness(options: { rateLimiter?: RateLimiter } = {})
   const supabase = await createTestSupabase(now);
   const storage = new InMemoryObjectStorage(now);
   const jobs = new InMemoryJobQueue();
+  const ai: AiClient = createAiClient({
+    transport: options.transport ?? new FakeClaudeTransport(),
+    usage: dbUsageRepository(db, 'tutor'),
+    now,
+    sleep: noSleep,
+  });
   const api = createApiDeps({
     db,
     logger,
     now,
+    ai,
+    jobs,
+    ...(options.photos ? { photos: options.photos } : {}),
     supabase: supabase.config,
     studentKeys: generateStudentKeys(),
     rateLimiter: options.rateLimiter ?? noLimit,
     storage,
-    jobs,
   });
   const app = createApp({ logger, api });
   const users: string[] = [];
