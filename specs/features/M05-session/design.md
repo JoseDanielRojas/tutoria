@@ -9,7 +9,7 @@ Companion to `spec.md`. Contracts: JoseDanielRojas/tutoria#15 (`packages/contrac
 - B. The animated explanation player from DESIGN.md (Stage, animation bank, timed subtitles). Needs a new `UiComponent`, an animation bank produced by someone, and TTS timing. Deferred to its own spec.
 
 **Formulas, Markdown and diagrams**
-- **A. Whiteboard as web content (chosen).** Web: KaTeX and Markdown render in the DOM. iOS/Android: one `react-native-webview` per whiteboard renders the same HTML. Messages are native text; a message with inline math renders that math in a small web view. Exact math on every platform; Mermaid works on native too.
+- **A. Whiteboard as web content (chosen).** Web: KaTeX and Markdown render in the DOM. iOS/Android: the same component runs in one web view per whiteboard, as an Expo DOM component (`'use dom'`, on Expo's own `@expo/dom-webview`, no extra package; Developer A's call in task 4, 2026-12-16, replacing a hand-built `react-native-webview` shell). Messages are native text; a message with inline math renders in a small web view. Exact math on every platform; Mermaid works on native too.
 - B. All native, math drawn as SVG. Needs `react-native-svg`, whose install was declined; ruled out.
 - C. The server renders formulas to images. Extra backend work, slower turns, blurry zoom; ruled out.
 
@@ -60,15 +60,18 @@ Layout switches at the tablet breakpoint (FE-X-06): side by side ≥ 768 px wide
 
 ## Whiteboard (approach A)
 
-- `Whiteboard.web.tsx`: renders blocks in the DOM. Markdown via a small Markdown-to-HTML library with HTML disabled (no raw HTML from the model), formulas via `katex.renderToString({ output: 'htmlAndMathml', throwOnError: false })`, diagrams via `mermaid` loaded lazily on first use, steps as an ordered list, images as `<img>` with the crop as CSS.
-- `Whiteboard.native.tsx`: one `WebView` with a bundled HTML shell (KaTeX CSS and fonts inlined, our tokens as CSS variables). Blocks are posted with `postMessage`; the page reports its height back so the board sizes to content. `originWhitelist` is limited to the shell, JavaScript from the model is never executed, and links are blocked.
-- `InlineMath`: messages are parsed for `$…$` / `\(...\)` spans; text renders natively, each math span in a tiny web view (native) or KaTeX span (web). A message without math uses no web view.
-- Fallbacks: a block or span that fails to render shows its source text in a monospace style.
-- Accessibility: KaTeX MathML gives screen readers the formula; the native web view is accessible as a group with the board's text summary.
+- `Whiteboard.tsx` is an Expo DOM component (`'use dom'`): in the page on web, in one web view on iOS/Android (`dom={{ matchContents: true }}` sizes it to its blocks). KaTeX, markdown-it and Mermaid live only in its bundle, never in the native one. Blocks come in as props; the component gets UI text as props too, since it has no i18n of its own.
+- `board-html.ts` turns blocks into HTML: Markdown via `markdown-it` with HTML off and links and images rendered as their text only, formulas via `katex.renderToString({ output: 'htmlAndMathml', throwOnError: true, trust: false, strict: 'ignore' })`, steps as an ordered list. `strict: 'ignore'` keeps KaTeX from writing formulas to the console (M05-R22).
+- Diagrams: `mermaid` loaded lazily on the first diagram, `securityLevel: 'strict'`, `logLevel: 'fatal'`, themed with our tokens; the source shows until it renders and if it fails.
+- Images (task 7): `<img>` with the crop as CSS; a «Página de tu libro» placeholder until then.
+- Inline math: `math-spans.ts` finds `\(…\)`, `$…$` (pandoc rule, so prices stay text), `\[…\]` and `$$…$$` with no dependency. A finished tutor message with math renders in `MathText` (a DOM component: KaTeX span on web, small web view on native); while it streams, and when it has no math, it stays native text.
+- Fallbacks: a formula or span that fails to parse shows its LaTeX text in a monospace style.
+- Accessibility: KaTeX MathML gives screen readers the formula, on web and inside the web view.
+- Tests: `board-html.test.ts` checks the HTML (M05-AC05); component tests replace the two DOM components with their props as text (`jest.setup.js`), since Jest cannot run a web view.
 
 ## Components (new)
 
-`SessionTopBar`, `PillarRow` (+ `PillarTile`, `PillarStub`), `Conversation`, `TutorMessage`, `StudentMessage`, `GradingResult`, `SafetyNotice`, `BreakCard`, `SummaryCard`, `Whiteboard` (+ `.web`/`.native`), `BoardBlock`, `InlineMath`, `HelpBar`, `ChoiceAnswer`, `TrueFalseAnswer`, `TextAnswer`, `ComingSoonAnswer`. `TutorAvatar` comes from X01. Presentational parts in `src/components/session/`, the screen, reducer and turn runner in `src/features/session/`.
+`SessionTopBar`, `PillarRow` (+ `PillarTile`, `PillarStub`), `Conversation`, `TutorMessage`, `StudentMessage`, `GradingResult`, `SafetyNotice`, `BreakCard`, `SummaryCard`, `Whiteboard` and `MathText` (DOM components), `BoardPanel`, `HelpBar`, `ChoiceAnswer`, `TrueFalseAnswer`, `TextAnswer`, `ComingSoonAnswer`. `TutorAvatar` comes from X01. Presentational parts in `src/components/session/`, the screen, reducer and turn runner in `src/features/session/`.
 
 ## Copy samples (es-CR, «tú», drafts for Jose)
 
@@ -80,8 +83,8 @@ Layout switches at the tablet breakpoint (FE-X-06): side by side ≥ 768 px wide
 
 ## Risks
 
-- **New dependencies** (asked before installing): `react-native-webview`, `katex`, a Markdown library (e.g. `markdown-it` with HTML off), `mermaid` (web only, lazy), and a secure random source for UUID v7 if Hermes lacks `crypto.getRandomValues` (e.g. `expo-crypto`).
-- **Web view cost on native:** one per whiteboard and one per inline formula; messages with many formulas may feel slow on low-end Android. Mitigation: render inline math only for the visible messages; measure on a low-end device in task 4.
+- **New dependencies** (approved 2026-12-16): `katex` 0.19, `markdown-it` 15 (+ `@types/markdown-it`), `mermaid` 12 (lazy). No `react-native-webview`: Expo DOM components use `@expo/dom-webview`, which ships with `expo`. A secure random source for UUID v7 (e.g. `expo-crypto`) only if Hermes lacks `crypto.getRandomValues`.
+- **Web view cost on native:** one per whiteboard and one per finished message with math; messages with many formulas may feel slow on low-end Android. Mitigation: math renders only once a message is complete; measure on a low-end device (manual check of task 4).
 - **Streaming on native:** `expo/fetch` streaming must be verified on iOS and Android in task 2 before the rest is built on it.
 - **Model Markdown:** HTML is disabled and links are not clickable, so model output cannot inject content.
 - **Image blocks** wait on the signed-URL endpoint; the placeholder ships first.
