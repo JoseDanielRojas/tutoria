@@ -1,4 +1,5 @@
 import type { SafetyNoticeKind, UiAssessmentReady, UiSessionSummary } from '@tutoria/contracts';
+import type { TFunction } from 'i18next';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
@@ -13,11 +14,12 @@ import type { GradingResult as Grading } from '@/features/session/session-reduce
  */
 export function GradingResult({ grading }: { grading: Grading }) {
   const { t } = useTranslation();
-  const title = grading.correct ? t('session.grading.correct') : t('session.grading.almost');
+  const title = gradingTitle(grading, t);
+  // Screen readers hear it with the completed turn (`use-announce.ts`), not as a live region.
   return (
     <View
       accessible
-      accessibilityLiveRegion="polite"
+      accessibilityLabel={describeGrading(grading, t)}
       className={`max-w-[85%] gap-s1 self-end rounded-card border px-s3 py-s2 ${
         grading.correct ? 'border-progress bg-surface-1' : 'border-line bg-surface-1'
       }`}
@@ -32,6 +34,15 @@ export function GradingResult({ grading }: { grading: Grading }) {
       ) : null}
     </View>
   );
+}
+
+function gradingTitle(grading: Grading, t: TFunction): string {
+  return grading.correct ? t('session.grading.correct') : t('session.grading.almost');
+}
+
+/** The grading result in words, for screen readers (M05-R21). */
+export function describeGrading(grading: Grading, t: TFunction): string {
+  return [gradingTitle(grading, t), grading.feedback].filter(Boolean).join(' ');
 }
 
 /**

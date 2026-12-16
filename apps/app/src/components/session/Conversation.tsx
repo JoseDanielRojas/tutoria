@@ -13,6 +13,7 @@ import type {
   TurnFailure,
 } from '@/features/session/session-reducer';
 import { stripLanguageMarks } from '@/features/session/speak-segments';
+import { useCompletedMessageAnnouncement } from '@/features/session/use-announce';
 import { useReduceMotion } from '@/lib/use-reduce-motion';
 
 import MathText from './MathText';
@@ -20,6 +21,7 @@ import { hasMath } from './math-spans';
 import {
   AssessmentCard,
   BreakCard,
+  describeGrading,
   GradingResult,
   SafetyNotice,
   SummaryCard,
@@ -65,6 +67,9 @@ export function Conversation({ view, onRetry, actions = NO_ACTIONS }: Conversati
   // Only the latest tutor message's cards have buttons; «Seguir un poco más» closes a break card.
   const lastTutor = [...view.messages].reverse().find((m) => m.role === 'tutor')?.key ?? null;
   const [closedBreaks, setClosedBreaks] = useState<ReadonlySet<string>>(() => new Set());
+  const liveText = useCompletedMessageAnnouncement(view.messages, (grading) =>
+    describeGrading(grading, t),
+  );
   const turn = view.pendingTurn;
   const thinking =
     turn !== null &&
@@ -72,35 +77,43 @@ export function Conversation({ view, onRetry, actions = NO_ACTIONS }: Conversati
     !view.streaming?.text;
 
   return (
-    <ScrollView
-      ref={scroll}
-      className="flex-1"
-      contentContainerClassName="grow justify-end gap-s3 py-s2"
-      onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: !reduceMotion })}
-    >
-      {view.messages.map((message) => (
-        <Message
-          key={message.key}
-          message={message}
-          questions={questions}
-          active={message.key === lastTutor && view.pendingTurn === null}
-          breakClosed={closedBreaks.has(message.key)}
-          onCloseBreak={() => setClosedBreaks((s) => new Set(s).add(message.key))}
-          actions={actions}
-        />
-      ))}
-      {view.streaming?.text ? (
-        <TutorBubble text={view.streaming.text} streaming />
-      ) : thinking ? (
-        <Text
-          accessibilityLabel={t('session.thinking')}
-          className="self-start rounded-card bg-surface-1 px-s3 py-s2 font-sans text-body text-text-3"
-        >
-          …
+    <View className="flex-1">
+      {/* Web only: the completed message for screen readers (M05-R21). */}
+      {liveText ? (
+        <Text accessibilityLiveRegion="polite" style={VISUALLY_HIDDEN}>
+          {liveText}
         </Text>
       ) : null}
-      {turn ? <TurnStatus turn={turn} onRetry={onRetry} /> : null}
-    </ScrollView>
+      <ScrollView
+        ref={scroll}
+        className="flex-1"
+        contentContainerClassName="grow justify-end gap-s3 py-s2"
+        onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: !reduceMotion })}
+      >
+        {view.messages.map((message) => (
+          <Message
+            key={message.key}
+            message={message}
+            questions={questions}
+            active={message.key === lastTutor && view.pendingTurn === null}
+            breakClosed={closedBreaks.has(message.key)}
+            onCloseBreak={() => setClosedBreaks((s) => new Set(s).add(message.key))}
+            actions={actions}
+          />
+        ))}
+        {view.streaming?.text ? (
+          <TutorBubble text={view.streaming.text} streaming />
+        ) : thinking ? (
+          <Text
+            accessibilityLabel={t('session.thinking')}
+            className="self-start rounded-card bg-surface-1 px-s3 py-s2 font-sans text-body text-text-3"
+          >
+            …
+          </Text>
+        ) : null}
+        {turn ? <TurnStatus turn={turn} onRetry={onRetry} /> : null}
+      </ScrollView>
+    </View>
   );
 }
 
@@ -204,7 +217,13 @@ function TutorBubble({ text: raw, streaming = false }: { text: string; streaming
     );
   }
   return (
-    <Text className="max-w-[92%] self-start rounded-card bg-surface-1 px-s3 py-s2 font-sans text-body text-text">
+    <Text
+      // While it streams the text changes per token: hidden from screen readers, which hear the
+      // completed message once instead (M05-R21).
+      importantForAccessibility={streaming ? 'no-hide-descendants' : 'auto'}
+      accessibilityElementsHidden={streaming}
+      className="max-w-[92%] self-start rounded-card bg-surface-1 px-s3 py-s2 font-sans text-body text-text"
+    >
       {text}
       {streaming ? <Text className="text-progress">{CARET}</Text> : null}
     </Text>
@@ -253,6 +272,15 @@ function questionsById(messages: ConversationMessage[]): Map<string, UiQuestion>
 }
 
 const LETTERS = 'ABCDEFGHIJKLMNOPQRST';
+
+/** Off screen but read by screen readers. */
+const VISUALLY_HIDDEN = {
+  position: 'absolute',
+  width: 1,
+  height: 1,
+  overflow: 'hidden',
+  opacity: 0,
+} as const;
 
 /** Decorative: the cursor after Frankie's text while it streams. */
 const CARET = ' ▍';
