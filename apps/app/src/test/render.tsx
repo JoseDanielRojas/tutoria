@@ -9,7 +9,12 @@ import { i18n } from '@/lib/i18n';
 
 /** Renders with i18n (es-CR), safe-area metrics and an optional `AuthApi`. RNTL 14: async. */
 export function renderWithProviders(ui: ReactElement, api?: AuthApi) {
-  return render(
+  return render(withProviders(ui, api));
+}
+
+/** The providers alone, for `rerender` (which replaces the whole tree). */
+export function withProviders(ui: ReactElement, api?: AuthApi) {
+  return (
     <I18nextProvider i18n={i18n}>
       <SafeAreaProvider
         initialMetrics={{
@@ -19,7 +24,7 @@ export function renderWithProviders(ui: ReactElement, api?: AuthApi) {
       >
         {api ? <AuthProvider api={api}>{ui}</AuthProvider> : ui}
       </SafeAreaProvider>
-    </I18nextProvider>,
+    </I18nextProvider>
   );
 }
 

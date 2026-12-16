@@ -1,7 +1,8 @@
 import { screen } from '@testing-library/react-native';
+import { AccessibilityInfo, Platform } from 'react-native';
 
 import type { ConversationMessage } from '@/features/session/session-reducer';
-import { renderWithProviders } from '@/test/render';
+import { renderWithProviders, withProviders } from '@/test/render';
 
 import { Conversation } from './Conversation';
 
@@ -64,6 +65,89 @@ describe('M05-R06 math in tutor messages', () => {
       />,
     );
     expect(screen.queryByTestId('math-text')).toBeNull();
-    expect(screen.getByText(/Mira: \$\\frac\{1\}\{2\}\$/)).toBeTruthy();
+    // Hidden from screen readers while it streams (M05-R21).
+    expect(
+      screen.getByText(/Mira: \$\\frac\{1\}\{2\}\$/, { includeHiddenElements: true }),
+    ).toBeTruthy();
+  });
+});
+
+describe('M05-R21 screen reader announcements', () => {
+  const view = (messages: ConversationMessage[], streamingText: string | null = null) => ({
+    messages,
+    streaming: streamingText
+      ? { turnId: 't', text: streamingText, components: [], safety: null, celebrate: false }
+      : null,
+    pendingTurn: null,
+  });
+
+  it('announces a completed tutor message once, in words, and not the ones already there', async () => {
+    const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
+    const old = tutor('a', 'Hola de nuevo.');
+    const { rerender } = await renderWithProviders(
+      <Conversation view={view([old])} onRetry={jest.fn()} />,
+    );
+    expect(announce).not.toHaveBeenCalled();
+
+    const done = tutor('b', 'Di :en[apple]. Mira: $\\frac{1}{2}$');
+    await rerender(withProviders(<Conversation view={view([old, done])} onRetry={jest.fn()} />));
+    await rerender(withProviders(<Conversation view={view([old, done])} onRetry={jest.fn()} />));
+    expect(announce).toHaveBeenCalledTimes(1);
+    expect(announce.mock.calls[0]?.[0]).toBe('Di apple. Mira: 1/2');
+    announce.mockRestore();
+  });
+
+  it('says the grading result first, then Frankie’s answer, in one announcement', async () => {
+    const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
+    const answer: ConversationMessage = {
+      key: 's',
+      role: 'student',
+      content: '',
+      input: { kind: 'choice', questionId: 'q', optionIds: ['b'] },
+      components: [],
+      grading: null,
+      safety: null,
+    };
+    const { rerender } = await renderWithProviders(
+      <Conversation view={view([answer])} onRetry={jest.fn()} />,
+    );
+    const graded = {
+      ...answer,
+      grading: { questionId: 'q', correct: false, score: 0, feedback: 'Fíjate abajo.' },
+    };
+    await rerender(
+      withProviders(
+        <Conversation view={view([graded, tutor('t', 'Probemos otra.')])} onRetry={jest.fn()} />,
+      ),
+    );
+    expect(announce).toHaveBeenCalledTimes(1);
+    expect(announce).toHaveBeenCalledWith('Casi. Mira esto: Fíjate abajo. Probemos otra.');
+    expect(screen.getByLabelText('Casi. Mira esto: Fíjate abajo.')).toBeTruthy();
+    announce.mockRestore();
+  });
+
+  it('keeps the streaming text away from screen readers', async () => {
+    await renderWithProviders(
+      <Conversation view={view([], 'Hoy vemos frac')} onRetry={jest.fn()} />,
+    );
+    expect(screen.queryByText(/Hoy vemos frac/)).toBeNull();
+    expect(
+      screen.getByText(/Hoy vemos frac/, { includeHiddenElements: true }).props
+        .importantForAccessibility,
+    ).toBe('no-hide-descendants');
+  });
+
+  it('web: the completed message goes to a polite live region', async () => {
+    jest.replaceProperty(Platform, 'OS', 'web');
+    const { rerender } = await renderWithProviders(
+      <Conversation view={view([])} onRetry={jest.fn()} />,
+    );
+    await rerender(
+      withProviders(
+        <Conversation view={view([tutor('b', 'Muy bien. **Sigamos.**')])} onRetry={jest.fn()} />,
+      ),
+    );
+    const live = screen.getByText('Muy bien. Sigamos.');
+    expect(live.props.accessibilityLiveRegion).toBe('polite');
   });
 });

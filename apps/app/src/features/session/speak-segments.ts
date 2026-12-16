@@ -91,7 +91,7 @@ export function detectLanguage(sentence: string): SpeechLanguage {
 }
 
 /** Text a voice can read: no Markdown marks, math as plain text, single spaces. */
-function speakable(text: string): string {
+export function speakable(text: string): string {
   return splitMath(text)
     .map((span) => (span.kind === 'math' ? mathAsText(span.value) : span.value))
     .join('')
