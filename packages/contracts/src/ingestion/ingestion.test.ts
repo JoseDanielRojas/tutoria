@@ -124,4 +124,15 @@ describe('BE-ING-05 materials contract', () => {
       MaterialDetection.safeParse({ ...detection, proposal: { action: 'new_topic' } }).success,
     ).toBe(true);
   });
+
+  it('BE-ING-01 BE-TUT-03 photo answers accept images up to 10 MB only', () => {
+    const photo = { purpose: 'answer_photo', contentType: 'image/webp', sizeBytes: 1000 };
+    expect(CreateUploadRequest.safeParse(photo).success).toBe(true);
+    expect(
+      CreateUploadRequest.safeParse({ ...photo, contentType: 'application/pdf' }).success,
+    ).toBe(false);
+    expect(
+      CreateUploadRequest.safeParse({ ...photo, sizeBytes: 10 * 1024 * 1024 + 1 }).success,
+    ).toBe(false);
+  });
 });

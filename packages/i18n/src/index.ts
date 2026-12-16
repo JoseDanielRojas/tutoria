@@ -7,6 +7,8 @@ import { DEFAULT_LOCALE, type Locale } from './locales.ts';
 
 export { SUPPORTED_LOCALES, DEFAULT_LOCALE } from './locales.ts';
 export type { Locale } from './locales.ts';
+export { translate, resolveLocale } from './messages.ts';
+export type { MessageKey } from './messages.ts';
 export { INTEREST_LABEL_IDS, interestText, interestMessage } from './interests.ts';
 export type { InterestLabelId, InterestText } from './interests.ts';
 
