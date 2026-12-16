@@ -22,10 +22,12 @@ export interface SessionTopBarProps {
   wide: boolean;
   /** «Pausa»: back to Hoy with no request; the session stays open (M05-R15). */
   onPause: () => void;
+  /** Primary topics: the read-aloud switch (M05-R20). Hidden when null. */
+  readAloud?: { on: boolean; onToggle: () => void } | null;
 }
 
-/** The topic bar (M05-R02): cover, title, subject and «Pausa». */
-export function SessionTopBar({ title, subject, wide, onPause }: SessionTopBarProps) {
+/** The topic bar (M05-R02): cover, title, subject, the read-aloud switch (primary) and «Pausa». */
+export function SessionTopBar({ title, subject, wide, onPause, readAloud }: SessionTopBarProps) {
   const { t } = useTranslation();
   const shown = title ?? t('session.titleFallback');
   return (
@@ -51,6 +53,24 @@ export function SessionTopBar({ title, subject, wide, onPause }: SessionTopBarPr
           </Text>
         ) : null}
       </View>
+      {readAloud ? (
+        <Pressable
+          onPress={readAloud.onToggle}
+          accessibilityRole="switch"
+          accessibilityLabel={t('session.readAloud.label')}
+          accessibilityState={{ checked: readAloud.on }}
+          hitSlop={4}
+          className={`min-h-tap min-w-tap items-center justify-center rounded-pill border px-s3 active:bg-surface-2 ${
+            readAloud.on ? 'border-progress' : 'border-line'
+          }`}
+        >
+          <Text
+            className={`font-sans text-secondary font-bold ${readAloud.on ? 'text-progress' : 'text-text-3'}`}
+          >
+            {readAloud.on ? t('session.readAloud.on') : t('session.readAloud.off')}
+          </Text>
+        </Pressable>
+      ) : null}
       <Pressable
         onPress={onPause}
         accessibilityRole="button"

@@ -12,6 +12,7 @@ import type {
   SessionView,
   TurnFailure,
 } from '@/features/session/session-reducer';
+import { stripLanguageMarks } from '@/features/session/speak-segments';
 import { useReduceMotion } from '@/lib/use-reduce-motion';
 
 import MathText from './MathText';
@@ -90,7 +91,9 @@ function Message({
   return message.content ? <TutorBubble text={message.content} /> : null;
 }
 
-function TutorBubble({ text, streaming = false }: { text: string; streaming?: boolean }) {
+function TutorBubble({ text: raw, streaming = false }: { text: string; streaming?: boolean }) {
+  // Language marks steer read-aloud only (M05-R24); the screen shows their text.
+  const text = stripLanguageMarks(raw);
   // A finished message with math renders it with KaTeX (M05-R06). While it streams the text stays
   // plain, so a half-written formula never shows and the web view is not reloaded per token.
   if (!streaming && hasMath(text)) {

@@ -3,18 +3,25 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import type { TurnInput } from '@tutoria/contracts';
+
 import type { M3Api } from '@/api/m3';
+import { AnswerDock } from '@/components/session/AnswerDock';
 import { BoardPanel } from '@/components/session/BoardPanel';
 import { Conversation } from '@/components/session/Conversation';
+import { HelpBar } from '@/components/session/HelpBar';
 import { PillarRow } from '@/components/session/PillarRow';
 import { SessionTopBar } from '@/components/session/SessionTopBar';
 import { Button } from '@/components/ui/Button';
+import { Notice } from '@/components/ui/Notice';
 import { useStudentSubjects, useTopic } from '@/features/materials/materials-api';
 import { nightSky } from '@/theme/effects';
 import { breakpoints, colors } from '@/theme/tokens';
 
-import type { SessionAction, SessionView } from './session-reducer';
+import type { ReadAloudStore, Speaker } from './read-aloud';
+import { isTurnInFlight, type SessionAction, type SessionView } from './session-reducer';
 import type { TurnRunner } from './turn-runner';
+import { useReadAloud } from './use-read-aloud';
 import { useTutoringSession, type SessionApiOptions } from './use-session';
 
 export interface SessionScreenProps extends SessionApiOptions {
@@ -23,9 +30,10 @@ export interface SessionScreenProps extends SessionApiOptions {
   onPause: () => void;
   /** From the load error. */
   onBackToToday: () => void;
-  /** The dock (answer controls and help), built in task 5. */
-  dock?: ReactNode;
   topicApi?: M3Api;
+  /** Tests pass a fake voice and storage for read-aloud. */
+  speaker?: Speaker;
+  readAloudStore?: ReadAloudStore;
 }
 
 /**
@@ -37,8 +45,9 @@ export function SessionScreen({
   sessionId,
   onPause,
   onBackToToday,
-  dock,
   topicApi,
+  speaker,
+  readAloudStore,
   ...options
 }: SessionScreenProps) {
   const { t } = useTranslation();
@@ -80,8 +89,9 @@ export function SessionScreen({
       runner={state.runner}
       dispatch={state.dispatch}
       onPause={onPause}
-      dock={dock}
       topicApi={topicApi}
+      speaker={speaker}
+      readAloudStore={readAloudStore}
     />
   );
 }
@@ -99,16 +109,59 @@ interface LayoutProps {
   runner: TurnRunner;
   dispatch: (action: SessionAction) => void;
   onPause: () => void;
-  dock: ReactNode;
   topicApi: M3Api | undefined;
+  speaker: Speaker | undefined;
+  readAloudStore: ReadAloudStore | undefined;
 }
 
-function SessionLayout({ view, runner, dispatch, onPause, dock, topicApi }: LayoutProps) {
+function SessionLayout({
+  view,
+  runner,
+  dispatch,
+  onPause,
+  topicApi,
+  speaker,
+  readAloudStore,
+}: LayoutProps) {
+  const { t } = useTranslation();
   const { width } = useWindowDimensions();
   const wide = width >= breakpoints.tablet;
   const topic = useTopic(view.session.topicId, { auth: 'student', api: topicApi });
   const subjects = useStudentSubjects('student', view.session.studentId, { api: topicApi });
-  const subject = subjects.data?.find((s) => s.id === topic.data?.subjectId)?.nameEs ?? null;
+  const subject = subjects.data?.find((s) => s.id === topic.data?.subjectId) ?? null;
+  // The student app has no grade of its own; the topic's grade is the student's (M05-R20).
+  const grade = topic.data?.grade ?? null;
+
+  const readAloud = useReadAloud({
+    studentId: view.session.studentId,
+    grade,
+    // Only English: the detector knows Spanish and English (M05-R24).
+    detectLanguage: subject?.code === 'english',
+    messages: view.messages,
+    speaker,
+    store: readAloudStore,
+  });
+
+  const busy = isTurnInFlight(view);
+  const send = (input: TurnInput) => {
+    readAloud.stop();
+    void runner.send(input);
+  };
+
+  const dock = (
+    <View className="gap-s3">
+      {readAloud.missingEnglishVoice ? (
+        <Notice message={t('session.readAloud.noEnglishVoice')} />
+      ) : null}
+      <AnswerDock question={view.pendingQuestion} busy={busy} onSend={send} />
+      <HelpBar
+        busy={busy}
+        onHelp={(action) => send({ kind: 'help', action })}
+        onRepeat={readAloud.repeat}
+        canRepeat={readAloud.canRepeat}
+      />
+    </View>
+  );
 
   const board = (
     <BoardPanel
@@ -125,9 +178,14 @@ function SessionLayout({ view, runner, dispatch, onPause, dock, topicApi }: Layo
       <View className="flex-1 gap-s3 px-s4 pb-s2 pt-s2 tablet:px-s5">
         <SessionTopBar
           title={topic.data?.title ?? null}
-          subject={subject}
+          subject={subject?.nameEs ?? null}
           wide={wide}
           onPause={onPause}
+          readAloud={
+            readAloud.enabled !== null && grade !== null && grade <= 6
+              ? { on: readAloud.enabled, onToggle: readAloud.toggle }
+              : null
+          }
         />
         <PillarRow pillars={view.pillars} wide={wide} />
         {wide ? (

@@ -7,11 +7,14 @@ import type { ApiClient, ApiRequest, ApiResult } from '@/api/client';
 import type { M1Result } from '@/api/m1';
 import type { M3Api } from '@/api/m3';
 import type { M5Api } from '@/api/m5';
-import { mockSubjects, mockTopicDetail } from '@/api/mocks/m3';
+import { mockSubject, mockSubjects, mockTopicDetail } from '@/api/mocks/m3';
 import {
   fakeByteStream,
   mockResumedSessionState,
   mockSessionState,
+  correctAnswerTurnEvents,
+  hintTurnEvents,
+  mockChoiceQuestion,
   retryableErrorTurnEvents,
   startTurnEvents,
   toSseText,
@@ -19,6 +22,7 @@ import {
 import { expectNamedControls } from '@/test/a11y';
 import { renderWithProviders } from '@/test/render';
 
+import type { ReadAloudStore, Speaker } from './read-aloud';
 import { SessionScreen } from './SessionScreen';
 
 const ok = <T,>(data: T): Promise<M1Result<T>> => Promise.resolve({ ok: true, data });
@@ -34,12 +38,13 @@ function setWidth(width: number) {
   jest.spyOn(Dimensions, 'get').mockReturnValue(metrics);
 }
 
-/** A client whose turn requests stream `streams` in order. */
-function streamingClient(streams: string[]) {
+/** A client whose turn requests stream `streams` in order, each after `gate` resolves. */
+function streamingClient(streams: string[], gate: Promise<void> = Promise.resolve()) {
   const requests: ApiRequest[] = [];
   const client: ApiClient = {
     request: jest.fn(async (request: ApiRequest): Promise<ApiResult> => {
       requests.push(request);
+      await gate;
       const text = streams.shift() ?? '';
       return {
         ok: true,
@@ -54,18 +59,42 @@ function streamingClient(streams: string[]) {
 
 async function renderSession(
   state: SessionState | M1Result<SessionState>,
-  { streams = [] as string[], width = 390 } = {},
+  {
+    streams = [] as string[],
+    width = 390,
+    grade = 4,
+    english = false,
+    saved = null as boolean | null,
+    gate = Promise.resolve(),
+  } = {},
 ) {
   setWidth(width);
   const result: M1Result<SessionState> = 'ok' in state ? state : { ok: true, data: state };
   const api = {
     getSession: jest.fn(() => Promise.resolve(result)),
   } as unknown as jest.Mocked<M5Api>;
+  const englishSubject = mockSubject({
+    id: 'c1d2e3f4-a5b6-4c7d-8e9f-0a1b2c3d4e5f',
+    code: 'english',
+    nameEs: 'Inglés',
+    nameEn: 'English',
+    isLanguage: true,
+  });
   const topicApi = {
-    getTopic: jest.fn(() => ok(mockTopicDetail())),
-    listSubjects: jest.fn(() => ok({ subjects: mockSubjects })),
+    getTopic: jest.fn(() =>
+      ok(mockTopicDetail(english ? { grade, subjectId: englishSubject.id } : { grade })),
+    ),
+    listSubjects: jest.fn(() => ok({ subjects: [...mockSubjects, englishSubject] })),
   } as unknown as M3Api;
-  const { client, requests } = streamingClient(streams);
+  const speaker = {
+    speak: jest.fn(async () => ({ missingEnglishVoice: false })),
+    stop: jest.fn(),
+  } satisfies Speaker;
+  const readAloudStore = {
+    load: jest.fn(async () => saved),
+    save: jest.fn(async () => undefined),
+  } satisfies ReadAloudStore;
+  const { client, requests } = streamingClient(streams, gate);
   const onPause = jest.fn();
   const onBackToToday = jest.fn();
   const queryClient = new QueryClient({
@@ -81,12 +110,14 @@ async function renderSession(
         api={api}
         client={client}
         topicApi={topicApi}
+        speaker={speaker}
+        readAloudStore={readAloudStore}
         onPause={onPause}
         onBackToToday={onBackToToday}
       />
     </QueryClientProvider>,
   );
-  return { api, topicApi, requests, onPause, onBackToToday };
+  return { api, topicApi, requests, onPause, onBackToToday, speaker, readAloudStore };
 }
 
 describe('M05-R01 opening a session', () => {
@@ -220,5 +251,106 @@ describe('M05-R21 accessibility', () => {
     await screen.findByText('Veamos si quedó claro.');
     expect(expectNamedControls()).toEqual(expect.arrayContaining(['Pausa', 'Pizarra: Mostrar']));
     expect(screen.getByLabelText('Pilar 3, Simplificar fracciones, Pendiente')).toBeTruthy();
+  });
+});
+
+describe('M05-AC03 answering the pending question', () => {
+  it('shows the question with its options and sends a choice with the picked option', async () => {
+    const { requests } = await renderSession(mockResumedSessionState(), {
+      streams: [toSseText(correctAnswerTurnEvents)],
+    });
+
+    expect(
+      await screen.findByRole('header', { name: /¿Cuál fracción es equivalente/ }),
+    ).toBeTruthy();
+    const send = screen.getByRole('button', { name: 'Enviar' });
+    expect(send).toBeDisabled();
+    await fireEvent.press(screen.getByRole('radio', { name: 'Opción A: 2/4' }));
+    expect(screen.getByRole('radio', { name: 'Opción A: 2/4' })).toBeChecked();
+    await fireEvent.press(send);
+
+    expect(await screen.findByText('¡Muy bien! Ahora vamos a amplificar.')).toBeTruthy();
+    expect(requests[0]?.body).toMatchObject({
+      input: { kind: 'choice', questionId: mockChoiceQuestion.questionId, optionIds: ['a'] },
+    });
+  });
+});
+
+describe('M05-AC06 help bar', () => {
+  it('disables the four buttons while a turn streams and enables them after turn.completed', async () => {
+    let open!: () => void;
+    const gate = new Promise<void>((resolve) => (open = resolve));
+    const { requests } = await renderSession(mockSessionState(), {
+      streams: [toSseText(startTurnEvents)],
+      gate,
+    });
+
+    const names = ['No entendí', 'Dame una pista', 'Otro ejemplo', 'Repetir en voz alta'];
+    await waitFor(() => expect(requests).toHaveLength(1));
+    for (const name of names) expect(screen.getByRole('button', { name })).toBeDisabled();
+
+    open();
+    await screen.findByText(
+      '¡Hola! Hoy vemos fracciones equivalentes. Son fracciones que valen lo mismo.',
+    );
+    for (const name of names) expect(screen.getByRole('button', { name })).toBeEnabled();
+  });
+
+  it('«Dame una pista» sends a help turn', async () => {
+    const { requests } = await renderSession(mockResumedSessionState(), {
+      streams: [toSseText(hintTurnEvents)],
+    });
+    await fireEvent.press(await screen.findByRole('button', { name: 'Dame una pista' }));
+    await waitFor(() => expect(requests).toHaveLength(1));
+    expect(requests[0]?.body).toMatchObject({ input: { kind: 'help', action: 'hint' } });
+  });
+
+  it('«Repetir en voz alta» reads the last tutor message and sends no request', async () => {
+    const { requests, speaker } = await renderSession(mockResumedSessionState());
+    await fireEvent.press(await screen.findByRole('button', { name: 'Repetir en voz alta' }));
+    expect(speaker.speak).toHaveBeenCalledWith('Veamos si quedó claro.', { detect: false });
+    expect(requests).toHaveLength(0);
+  });
+});
+
+describe('M05-AC10 read-aloud by grade', () => {
+  const hello = '¡Hola! Hoy vemos fracciones equivalentes. Son fracciones que valen lo mismo.';
+
+  it('grade 2: on by default, each completed tutor message is read once', async () => {
+    const { speaker } = await renderSession(mockSessionState(), {
+      streams: [toSseText(startTurnEvents)],
+      grade: 2,
+    });
+    await screen.findByText(hello);
+    await waitFor(() => expect(speaker.speak).toHaveBeenCalledWith(hello, { detect: false }));
+    expect(speaker.speak).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('switch', { name: 'Leer en voz alta' })).toBeChecked();
+  });
+
+  it('grade 6: off by default; the student can turn it on and it is saved for them', async () => {
+    const { speaker, readAloudStore } = await renderSession(mockSessionState(), {
+      streams: [toSseText(startTurnEvents)],
+      grade: 6,
+    });
+    await screen.findByText(hello);
+    const toggle = await screen.findByRole('switch', { name: 'Leer en voz alta' });
+    expect(toggle).not.toBeChecked();
+    expect(speaker.speak).not.toHaveBeenCalled();
+
+    await fireEvent.press(toggle);
+    expect(screen.getByRole('switch', { name: 'Leer en voz alta' })).toBeChecked();
+    expect(readAloudStore.save).toHaveBeenCalledWith(mockSessionState().session.studentId, true);
+  });
+
+  it('a saved choice wins over the grade, and a resumed session does not re-read old messages', async () => {
+    const { speaker } = await renderSession(mockResumedSessionState(), { grade: 2, saved: false });
+    expect(await screen.findByRole('switch', { name: 'Leer en voz alta' })).not.toBeChecked();
+    expect(speaker.speak).not.toHaveBeenCalled();
+  });
+
+  it('M05-R24 English topics read with language detection', async () => {
+    const { speaker } = await renderSession(mockResumedSessionState(), { english: true });
+    await fireEvent.press(await screen.findByRole('button', { name: 'Repetir en voz alta' }));
+    expect(speaker.speak).toHaveBeenCalledWith('Veamos si quedó claro.', { detect: true });
   });
 });
