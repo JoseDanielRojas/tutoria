@@ -95,9 +95,13 @@ describe('M05-R01 opening a session', () => {
       streams: [toSseText(startTurnEvents)],
     });
 
+    // The file's first render pays the cold load of the screen: more than the 1 s default when
+    // the whole suite runs in parallel.
     expect(
       await screen.findByText(
         '¡Hola! Hoy vemos fracciones equivalentes. Son fracciones que valen lo mismo.',
+        {},
+        { timeout: 5000 },
       ),
     ).toBeTruthy();
     expect(requests).toHaveLength(1);

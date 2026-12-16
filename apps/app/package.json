@@ -31,6 +31,9 @@
     "expo-symbols": "~58.0.5",
     "expo-system-ui": "~58.0.7",
     "expo-web-browser": "~58.1.0",
+    "katex": "0.19.1",
+    "markdown-it": "15.1.0",
+    "mermaid": "12.4.1",
     "nativewind": "4.2.7",
     "react": "19.3.0",
     "react-dom": "19.3.0",
@@ -46,6 +49,7 @@
   "devDependencies": {
     "@testing-library/react-native": "^14.1.1",
     "@types/jest": "30.0.0",
+    "@types/markdown-it": "14.2.0",
     "@types/react": "~19.3.0",
     "eslint": "^9.39.5",
     "eslint-config-expo": "~58.0.4",
