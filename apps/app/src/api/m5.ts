@@ -23,6 +23,13 @@ export function createM5Api(client: ApiClient, log: Logger = logger) {
     /** `GET /v1/sessions/:id`: everything needed to rebuild the screen (M05-R18). */
     getSession: (sessionId: string) =>
       call({ method: 'GET', path: `/v1/sessions/${id(sessionId)}`, auth: 'student' }, SessionState),
+
+    /** `POST /v1/sessions/:id/end`: after the summary (M05-R17). */
+    endSession: (sessionId: string) =>
+      call(
+        { method: 'POST', path: `/v1/sessions/${id(sessionId)}/end`, auth: 'student' },
+        SessionState,
+      ),
   };
 }
 

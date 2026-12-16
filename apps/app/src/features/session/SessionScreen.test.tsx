@@ -12,13 +12,17 @@ import {
   fakeByteStream,
   mockResumedSessionState,
   mockSessionState,
+  breakTurnEvents,
   correctAnswerTurnEvents,
   hintTurnEvents,
   mockChoiceQuestion,
   retryableErrorTurnEvents,
+  safetyTurnEvents,
   startTurnEvents,
+  summaryTurnEvents,
   toSseText,
 } from '@/api/mocks/m5';
+import { setLogSink, type LogSink } from '@/lib/logger';
 import { expectNamedControls } from '@/test/a11y';
 import { renderWithProviders } from '@/test/render';
 
@@ -72,6 +76,7 @@ async function renderSession(
   const result: M1Result<SessionState> = 'ok' in state ? state : { ok: true, data: state };
   const api = {
     getSession: jest.fn(() => Promise.resolve(result)),
+    endSession: jest.fn(() => Promise.resolve(result)),
   } as unknown as jest.Mocked<M5Api>;
   const englishSubject = mockSubject({
     id: 'c1d2e3f4-a5b6-4c7d-8e9f-0a1b2c3d4e5f',
@@ -97,6 +102,7 @@ async function renderSession(
   const { client, requests } = streamingClient(streams, gate);
   const onPause = jest.fn();
   const onBackToToday = jest.fn();
+  const onStartAssessment = jest.fn();
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false, gcTime: Infinity } },
   });
@@ -114,10 +120,20 @@ async function renderSession(
         readAloudStore={readAloudStore}
         onPause={onPause}
         onBackToToday={onBackToToday}
+        onStartAssessment={onStartAssessment}
       />
     </QueryClientProvider>,
   );
-  return { api, topicApi, requests, onPause, onBackToToday, speaker, readAloudStore };
+  return {
+    api,
+    topicApi,
+    requests,
+    onPause,
+    onBackToToday,
+    onStartAssessment,
+    speaker,
+    readAloudStore,
+  };
 }
 
 describe('M05-R01 opening a session', () => {
@@ -211,7 +227,13 @@ describe('M05-R23 loading, offline and errors', () => {
     clients.push(queryClient);
     await renderWithProviders(
       <QueryClientProvider client={queryClient}>
-        <SessionScreen sessionId="s1" api={api} onPause={jest.fn()} onBackToToday={jest.fn()} />
+        <SessionScreen
+          sessionId="s1"
+          api={api}
+          onPause={jest.fn()}
+          onBackToToday={jest.fn()}
+          onStartAssessment={jest.fn()}
+        />
       </QueryClientProvider>,
     );
     expect(screen.getByText('Preparando tu clase…')).toBeTruthy();
@@ -350,7 +372,117 @@ describe('M05-AC10 read-aloud by grade', () => {
 
   it('M05-R24 English topics read with language detection', async () => {
     const { speaker } = await renderSession(mockResumedSessionState(), { english: true });
+    // Detection follows the subject, which loads after the session: wait for it.
+    expect(await screen.findByText('Inglés')).toBeTruthy();
     await fireEvent.press(await screen.findByRole('button', { name: 'Repetir en voz alta' }));
     expect(speaker.speak).toHaveBeenCalledWith('Veamos si quedó claro.', { detect: true });
+  });
+});
+
+/** Picks option A of the resumed session's pending question and sends it. */
+async function answerA() {
+  await fireEvent.press(await screen.findByRole('radio', { name: 'Opción A: 2/4' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Enviar' }));
+}
+
+describe('M05-R14 grading result', () => {
+  it('shows «¡Correcto!» and the feedback under the answer', async () => {
+    await renderSession(mockResumedSessionState(), {
+      streams: [toSseText(correctAnswerTurnEvents)],
+    });
+    await answerA();
+    expect(await screen.findByText('✓ ¡Correcto!')).toBeTruthy();
+    expect(screen.getByText('2/4 es la mitad, igual que 1/2.')).toBeTruthy();
+  });
+
+  it('a wrong answer gets a gentle «Casi» with the feedback, never the right answer', async () => {
+    await renderSession(mockResumedSessionState(), { streams: [toSseText(breakTurnEvents)] });
+    await answerA();
+    expect(await screen.findByText('Casi. Mira esto:')).toBeTruthy();
+    expect(screen.getByText('Fíjate en el número de abajo.')).toBeTruthy();
+  });
+});
+
+describe('M05-AC08 safety notice', () => {
+  it('shows the protocol text calmly with help, and logs the kind only', async () => {
+    const events: Parameters<LogSink>[0][] = [];
+    setLogSink((event) => void events.push(event));
+    try {
+      await renderSession(mockResumedSessionState(), { streams: [toSseText(safetyTurnEvents)] });
+      await fireEvent.press(await screen.findByRole('button', { name: 'No entendí' }));
+
+      expect(await screen.findByRole('header', { name: 'Frankie te escucha' })).toBeTruthy();
+      expect(
+        screen.getByText('Gracias por contármelo. Habla con un adulto de confianza.'),
+      ).toBeTruthy();
+      expect(screen.getByText(/cuéntaselo a una persona adulta de confianza/)).toBeTruthy();
+      expect(screen.queryByRole('alert')).toBeNull();
+
+      expect(events).toContainEqual({ name: 'safety.notice', data: { kind: 'wellbeing' } });
+      expect(JSON.stringify(events)).not.toMatch(/contármelo|adulto/);
+    } finally {
+      setLogSink(() => undefined);
+    }
+  });
+});
+
+describe('M05-R15 break card', () => {
+  it('«Descansar» leaves like «Pausa»', async () => {
+    const { onPause, requests } = await renderSession(mockResumedSessionState(), {
+      streams: [toSseText(breakTurnEvents)],
+    });
+    await answerA();
+    expect(await screen.findByRole('header', { name: '¿Descansamos un ratito?' })).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Descansar' }));
+    expect(onPause).toHaveBeenCalledTimes(1);
+    expect(requests).toHaveLength(1);
+  });
+
+  it('«Seguir un poco más» closes the card and the class goes on', async () => {
+    await renderSession(mockResumedSessionState(), { streams: [toSseText(breakTurnEvents)] });
+    await answerA();
+    await fireEvent.press(await screen.findByRole('button', { name: 'Seguir un poco más' }));
+    expect(screen.queryByRole('header', { name: '¿Descansamos un ratito?' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Dame una pista' })).toBeEnabled();
+  });
+});
+
+describe('M05-AC09 summary and assessment ready', () => {
+  it('shows the summary, «Hacer la evaluación» and the unprepared note', async () => {
+    const { onStartAssessment, onBackToToday, api } = await renderSession(
+      mockResumedSessionState(),
+      { streams: [toSseText(summaryTurnEvents)] },
+    );
+    await fireEvent.press(await screen.findByRole('button', { name: 'Otro ejemplo' }));
+
+    expect(await screen.findByRole('header', { name: 'Lo que aprendiste hoy' })).toBeTruthy();
+    expect(screen.getByText('Las equivalentes valen lo mismo.')).toBeTruthy();
+    expect(screen.getByText('Amplificar es multiplicar.')).toBeTruthy();
+    expect(screen.getByText('Dominaste las fracciones equivalentes.')).toBeTruthy();
+    expect(screen.getByText('Practicar simplificar.')).toBeTruthy();
+    expect(
+      screen.getByText('Todavía hay pilares por reforzar. Puedes hacerla igual.'),
+    ).toBeTruthy();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Hacer la evaluación' }));
+    expect(onStartAssessment).toHaveBeenCalledWith(mockSessionState().session.topicId);
+
+    // The server already completed the session: «Volver a Hoy» only navigates.
+    await fireEvent.press(screen.getByRole('button', { name: 'Volver a Hoy' }));
+    expect(onBackToToday).toHaveBeenCalledTimes(1);
+    expect(api.endSession).not.toHaveBeenCalled();
+  });
+
+  it('ends a session the server left active when the student goes back to Hoy', async () => {
+    const stillActive = summaryTurnEvents.map((e) =>
+      e.event === 'turn.completed' ? { ...e, data: { ...e.data, sessionStatus: 'active' } } : e,
+    ) as typeof summaryTurnEvents;
+    const { onBackToToday, api } = await renderSession(mockResumedSessionState(), {
+      streams: [toSseText(stillActive)],
+    });
+    await fireEvent.press(await screen.findByRole('button', { name: 'Otro ejemplo' }));
+    await fireEvent.press(await screen.findByRole('button', { name: 'Volver a Hoy' }));
+    expect(api.endSession).toHaveBeenCalledWith(mockSessionState().session.id);
+    expect(onBackToToday).toHaveBeenCalledTimes(1);
   });
 });

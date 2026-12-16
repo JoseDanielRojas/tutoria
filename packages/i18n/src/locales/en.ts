@@ -874,5 +874,31 @@ export const en: Shape<Messages> = {
       off: 'Voice: off',
       noEnglishVoice: 'Install an English voice to hear it better.',
     },
+    grading: {
+      correct: 'Correct!',
+      almost: 'Almost. Look at this:',
+    },
+    safety: {
+      title: 'Frankie is listening',
+      wellbeing: 'If you feel bad, tell an adult you trust, at home or at school.',
+      personalData: 'Your data is yours: do not share your address, phone number or passwords.',
+    },
+    break: {
+      title: 'Shall we take a short break?',
+      body: 'You have been thinking for a while. Drink some water, stretch, and when you are back we continue right here.',
+      rest: 'Take a break',
+      keepGoing: 'Keep going a bit more',
+    },
+    summary: {
+      title: 'What you learned today',
+      achievement: 'Your achievement',
+      nextStep: 'What comes next',
+      backToToday: 'Back to Today',
+    },
+    assessment: {
+      title: 'You can take the assessment now',
+      start: 'Take the assessment',
+      unprepared: 'Some pillars still need reinforcement. You can take it anyway.',
+    },
   },
 };

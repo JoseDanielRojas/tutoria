@@ -881,6 +881,35 @@ export const esCR = {
       off: 'Voz: no',
       noEnglishVoice: 'Instala una voz en inglés para escucharlo mejor.',
     },
+    grading: {
+      correct: '¡Correcto!',
+      almost: 'Casi. Mira esto:',
+    },
+    // Drafts: the help resources (who to talk to, phone lines) are an open question for Jose.
+    safety: {
+      title: 'Frankie te escucha',
+      wellbeing:
+        'Si te sientes mal, cuéntaselo a una persona adulta de confianza, de tu familia o de tu escuela.',
+      personalData:
+        'Tus datos son tuyos: no compartas tu dirección, tu teléfono ni tus contraseñas.',
+    },
+    break: {
+      title: '¿Descansamos un ratito?',
+      body: 'Llevas un buen rato pensando. Toma agua, estírate, y cuando vuelvas seguimos justo aquí.',
+      rest: 'Descansar',
+      keepGoing: 'Seguir un poco más',
+    },
+    summary: {
+      title: 'Lo que aprendiste hoy',
+      achievement: 'Tu logro',
+      nextStep: 'Lo que sigue',
+      backToToday: 'Volver a Hoy',
+    },
+    assessment: {
+      title: 'Ya puedes hacer la evaluación',
+      start: 'Hacer la evaluación',
+      unprepared: 'Todavía hay pilares por reforzar. Puedes hacerla igual.',
+    },
   },
 } as const;
 

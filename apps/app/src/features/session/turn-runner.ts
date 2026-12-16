@@ -103,6 +103,8 @@ export function createTurnRunner({
           continue;
         }
         emit({ type: 'event', clientTurnId: turn.clientTurnId, event });
+        // M05-R16, M05-AC08: the kind only, never the tutor's text or the student's message.
+        if (event.event === 'safety.notice') log.event('safety.notice', { kind: event.data.kind });
         if (event.event === 'turn.completed') return 'completed';
         if (event.event === 'error') return 'error';
       }
