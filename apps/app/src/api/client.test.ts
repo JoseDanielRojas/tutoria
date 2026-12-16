@@ -391,3 +391,77 @@ describe('M01-R20 API client transport', () => {
     ]);
   });
 });
+
+describe('M05-R04 streamed responses', () => {
+  const turn = {
+    method: 'POST' as const,
+    path: '/v1/sessions/s1/turns',
+    auth: 'student' as const,
+    body: { clientTurnId: 'c1', input: { kind: 'start' } },
+    stream: true,
+  };
+
+  it('asks for an event stream with the student token and returns the body unread', async () => {
+    const { client, fetch } = setup({
+      student: session(1),
+      handler: () =>
+        new Response('event: turn.accepted\n\n', {
+          status: 200,
+          headers: { 'Content-Type': 'text/event-stream', 'Idempotent-Replayed': 'true' },
+        }),
+    });
+    const result = await client.request(turn);
+    if (!result.ok) throw new Error('expected a stream');
+    expect(result.data).toBeNull();
+    expect(result.stream?.headers.get('Idempotent-Replayed')).toBe('true');
+    expect(await new Response(result.stream?.body).text()).toBe('event: turn.accepted\n\n');
+    const init = fetch.mock.calls[0]![1]!;
+    expect((init.headers as Record<string, string>).Accept).toBe('text/event-stream');
+    expect(auth(init)).toBe('Bearer access-1');
+  });
+
+  it('refreshes once on UNAUTHORIZED and then streams', async () => {
+    let turns = 0;
+    const { client, sessions } = setup({
+      student: session(1),
+      handler: (url) => {
+        if (url.endsWith('/refresh')) return json(200, session(2));
+        turns += 1;
+        return turns === 1
+          ? apiError(401, 'UNAUTHORIZED')
+          : new Response('data: x\n\n', { status: 200 });
+      },
+    });
+    const result = await client.request(turn);
+    expect(result.ok && result.stream).toBeTruthy();
+    expect(sessions.current()?.accessToken).toBe('access-2');
+  });
+
+  it('reads an error response as the JSON envelope', async () => {
+    const { client } = setup({
+      student: session(1),
+      handler: () => apiError(402, 'AI_BUDGET_EXCEEDED'),
+    });
+    await expect(client.request(turn)).resolves.toEqual({
+      ok: false,
+      error: { kind: 'aiBudgetExceeded' },
+    });
+  });
+
+  it('uses streamFetch for stream requests and fetch for the rest', async () => {
+    const plain = jest.fn(async () => json(200, {}));
+    const streaming = jest.fn(async () => new Response('data: x\n\n', { status: 200 }));
+    const client = createApiClient({
+      baseUrl: BASE,
+      guardian: { accessToken: async () => 'g', refresh: async () => null },
+      student: memoryStore(session(1)).store,
+      fetch: plain as unknown as typeof globalThis.fetch,
+      streamFetch: streaming,
+      now: () => NOW,
+    });
+    await client.request(turn);
+    await client.request({ method: 'GET', path: '/v1/sessions/s1', auth: 'student' });
+    expect(streaming).toHaveBeenCalledTimes(1);
+    expect(plain).toHaveBeenCalledTimes(1);
+  });
+});
