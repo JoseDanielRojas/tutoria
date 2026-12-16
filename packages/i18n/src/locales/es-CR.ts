@@ -856,6 +856,31 @@ export const esCR = {
       answer: 'Tu respuesta',
       photo: 'Foto de tu trabajo',
     },
+    help: {
+      label: 'Ayuda',
+      repeat: 'Repetir en voz alta',
+      repeatHint: 'Frankie lee otra vez su último mensaje.',
+    },
+    dock: {
+      send: 'Enviar',
+      write: 'Escribe tu respuesta',
+      writePlaceholder: 'Escribe aquí…',
+      question: 'Pregunta',
+      pickOne: 'Elige una respuesta.',
+      pickMany: 'Puedes elegir varias.',
+      option: 'Opción {{letter}}: {{text}}',
+      true: 'Verdadero',
+      false: 'Falso',
+      why: '¿Por qué?',
+      whyPlaceholder: 'Explica con tus palabras…',
+      comingSoon: 'Este tipo de respuesta llega pronto. Pídele a Frankie otro ejemplo.',
+    },
+    readAloud: {
+      label: 'Leer en voz alta',
+      on: 'Voz: sí',
+      off: 'Voz: no',
+      noEnglishVoice: 'Instala una voz en inglés para escucharlo mejor.',
+    },
   },
 } as const;
 

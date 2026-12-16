@@ -32,6 +32,20 @@ describe('M05-R06 math in tutor messages', () => {
     expect(screen.getByText('Cuesta $5 y $10.')).toBeTruthy();
   });
 
+  it('M05-R24 hides the language marks, which only steer read-aloud', async () => {
+    await renderWithProviders(
+      <Conversation
+        view={{
+          messages: [tutor('a', 'Di :en[apple] otra vez.')],
+          streaming: null,
+          pendingTurn: null,
+        }}
+        onRetry={jest.fn()}
+      />,
+    );
+    expect(screen.getByText('Di apple otra vez.')).toBeTruthy();
+  });
+
   it('keeps the streaming text plain until the message is complete', async () => {
     await renderWithProviders(
       <Conversation
