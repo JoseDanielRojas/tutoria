@@ -5,10 +5,11 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type { TurnInput } from '@tutoria/contracts';
 
+import { appM5 } from '@/api/app';
 import type { M3Api } from '@/api/m3';
 import { AnswerDock } from '@/components/session/AnswerDock';
 import { BoardPanel } from '@/components/session/BoardPanel';
-import { Conversation } from '@/components/session/Conversation';
+import { Conversation, type CardActions } from '@/components/session/Conversation';
 import { HelpBar } from '@/components/session/HelpBar';
 import { PillarRow } from '@/components/session/PillarRow';
 import { SessionTopBar } from '@/components/session/SessionTopBar';
@@ -28,8 +29,10 @@ export interface SessionScreenProps extends SessionApiOptions {
   sessionId: string;
   /** «Pausa»: back to Hoy, no request; «Continuar» resumes it (M05-R15). */
   onPause: () => void;
-  /** From the load error. */
+  /** From the load error and the summary card. */
   onBackToToday: () => void;
+  /** «Hacer la evaluación» on the assessment card: the M06 start screen (M05-R17). */
+  onStartAssessment: (topicId: string) => void;
   topicApi?: M3Api;
   /** Tests pass a fake voice and storage for read-aloud. */
   speaker?: Speaker;
@@ -45,6 +48,7 @@ export function SessionScreen({
   sessionId,
   onPause,
   onBackToToday,
+  onStartAssessment,
   topicApi,
   speaker,
   readAloudStore,
@@ -89,6 +93,18 @@ export function SessionScreen({
       runner={state.runner}
       dispatch={state.dispatch}
       onPause={onPause}
+      actions={{
+        onRest: onPause,
+        onFinish: () => {
+          // M05-R17: the summary ends the class. The server usually has already; if not, end it
+          // without waiting: Hoy shows the session as done either way once it is.
+          if (state.view.session.status === 'active') {
+            void (options.api ?? appM5).endSession(state.view.session.id);
+          }
+          onBackToToday();
+        },
+        onStartAssessment,
+      }}
       topicApi={topicApi}
       speaker={speaker}
       readAloudStore={readAloudStore}
@@ -109,6 +125,7 @@ interface LayoutProps {
   runner: TurnRunner;
   dispatch: (action: SessionAction) => void;
   onPause: () => void;
+  actions: CardActions;
   topicApi: M3Api | undefined;
   speaker: Speaker | undefined;
   readAloudStore: ReadAloudStore | undefined;
@@ -119,6 +136,7 @@ function SessionLayout({
   runner,
   dispatch,
   onPause,
+  actions,
   topicApi,
   speaker,
   readAloudStore,
@@ -171,7 +189,9 @@ function SessionLayout({
       onToggle={(open) => dispatch({ type: 'set_board_open', open })}
     />
   );
-  const conversation = <Conversation view={view} onRetry={() => void runner.retry()} />;
+  const conversation = (
+    <Conversation view={view} onRetry={() => void runner.retry()} actions={actions} />
+  );
 
   return (
     <SafeAreaView className="flex-1 bg-ground" style={nightSky}>

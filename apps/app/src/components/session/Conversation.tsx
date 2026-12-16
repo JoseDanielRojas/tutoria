@@ -1,6 +1,6 @@
 import type { TurnInput, UiQuestion } from '@tutoria/contracts';
 import type { TFunction } from 'i18next';
-import { useRef, type ComponentRef } from 'react';
+import { useRef, useState, type ComponentRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, Text, View } from 'react-native';
 
@@ -17,6 +17,13 @@ import { useReduceMotion } from '@/lib/use-reduce-motion';
 
 import MathText from './MathText';
 import { hasMath } from './math-spans';
+import {
+  AssessmentCard,
+  BreakCard,
+  GradingResult,
+  SafetyNotice,
+  SummaryCard,
+} from './SessionCards';
 
 /** The native web view sizes itself to the message and does not scroll on its own. */
 const MATH_DOM = { matchContents: true, scrollEnabled: false } as const;
@@ -25,18 +32,39 @@ export interface ConversationProps {
   view: Pick<SessionView, 'messages' | 'streaming' | 'pendingTurn'>;
   /** «Reintentar» on a failed turn: the same `clientTurnId` (M05-R18, M05-R19). */
   onRetry: () => void;
+  /** The cards' actions (M05-R15, M05-R17). */
+  actions?: CardActions;
 }
+
+export interface CardActions {
+  /** «Descansar» on the break card: the same as «Pausa». */
+  onRest: () => void;
+  /** «Volver a Hoy» on the summary card. */
+  onFinish: () => void;
+  /** «Hacer la evaluación» (M06). */
+  onStartAssessment: (topicId: string) => void;
+}
+
+const NO_ACTIONS: CardActions = {
+  onRest: () => undefined,
+  onFinish: () => undefined,
+  onStartAssessment: () => undefined,
+};
 
 /**
  * The conversation (M05-R02, FE-SES-03): the student's and Frankie's messages, Frankie's text
- * while it streams, and the state of the turn in flight. Components (questions, grading, cards)
- * are rendered by later tasks; this shows the text.
+ * while it streams, the state of the turn in flight, the grading results, safety notices and the
+ * break, summary and assessment cards. Questions are answered in the dock; the whiteboard and the
+ * pillar row have their own zones.
  */
-export function Conversation({ view, onRetry }: ConversationProps) {
+export function Conversation({ view, onRetry, actions = NO_ACTIONS }: ConversationProps) {
   const { t } = useTranslation();
   const reduceMotion = useReduceMotion();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const questions = questionsById(view.messages);
+  // Only the latest tutor message's cards have buttons; «Seguir un poco más» closes a break card.
+  const lastTutor = [...view.messages].reverse().find((m) => m.role === 'tutor')?.key ?? null;
+  const [closedBreaks, setClosedBreaks] = useState<ReadonlySet<string>>(() => new Set());
   const turn = view.pendingTurn;
   const thinking =
     turn !== null &&
@@ -51,7 +79,15 @@ export function Conversation({ view, onRetry }: ConversationProps) {
       onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: !reduceMotion })}
     >
       {view.messages.map((message) => (
-        <Message key={message.key} message={message} questions={questions} />
+        <Message
+          key={message.key}
+          message={message}
+          questions={questions}
+          active={message.key === lastTutor && view.pendingTurn === null}
+          breakClosed={closedBreaks.has(message.key)}
+          onCloseBreak={() => setClosedBreaks((s) => new Set(s).add(message.key))}
+          actions={actions}
+        />
       ))}
       {view.streaming?.text ? (
         <TutorBubble text={view.streaming.text} streaming />
@@ -71,16 +107,27 @@ export function Conversation({ view, onRetry }: ConversationProps) {
 function Message({
   message,
   questions,
+  active,
+  breakClosed,
+  onCloseBreak,
+  actions,
 }: {
   message: ConversationMessage;
   questions: Map<string, UiQuestion>;
+  active: boolean;
+  breakClosed: boolean;
+  onCloseBreak: () => void;
+  actions: CardActions;
 }) {
   const { t } = useTranslation();
   if (message.role === 'student') {
     return (
-      <Text className="max-w-[85%] self-end rounded-card bg-surface-3 px-s3 py-s2 font-sans text-body text-text">
-        {studentText(message.input, message.content, questions, t)}
-      </Text>
+      <>
+        <Text className="max-w-[85%] self-end rounded-card bg-surface-3 px-s3 py-s2 font-sans text-body text-text">
+          {studentText(message.input, message.content, questions, t)}
+        </Text>
+        {message.grading ? <GradingResult grading={message.grading} /> : null}
+      </>
     );
   }
   if (message.role === 'system_event') {
@@ -88,7 +135,60 @@ function Message({
       <Text className="self-center font-sans text-caption text-text-3">{message.content}</Text>
     ) : null;
   }
-  return message.content ? <TutorBubble text={message.content} /> : null;
+  const text = message.content ? (
+    message.safety ? (
+      <SafetyNotice kind={message.safety}>
+        <TutorText text={message.content} />
+      </SafetyNotice>
+    ) : (
+      <TutorBubble text={message.content} />
+    )
+  ) : null;
+  return (
+    <>
+      {text}
+      {message.components.map((component, index) => {
+        switch (component.kind) {
+          case 'suggest_break':
+            return breakClosed ? null : (
+              <BreakCard
+                key={index}
+                active={active}
+                onRest={actions.onRest}
+                onKeepGoing={onCloseBreak}
+              />
+            );
+          case 'session_summary':
+            return (
+              <SummaryCard
+                key={index}
+                summary={component}
+                active={active}
+                onBackToToday={actions.onFinish}
+              />
+            );
+          case 'assessment_ready':
+            return (
+              <AssessmentCard
+                key={index}
+                component={component}
+                onStart={actions.onStartAssessment}
+              />
+            );
+          default:
+            // Questions go to the dock, whiteboards to the board, pillar progress to the row.
+            return null;
+        }
+      })}
+    </>
+  );
+}
+
+/** Frankie's text without the bubble, for the safety card. */
+function TutorText({ text: raw }: { text: string }) {
+  const text = stripLanguageMarks(raw);
+  if (hasMath(text)) return <MathText text={text} dom={MATH_DOM} />;
+  return <Text className="font-sans text-body text-text">{text}</Text>;
 }
 
 function TutorBubble({ text: raw, streaming = false }: { text: string; streaming?: boolean }) {
