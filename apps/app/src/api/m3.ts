@@ -116,9 +116,9 @@ export function createM3Api(client: ApiClient, log: Logger = logger) {
         TopicList,
       ),
 
-    /** `GET /v1/topics/:id`: a topic with its pillars. */
-    getTopic: (topicId: string) =>
-      call({ method: 'GET', path: `/v1/topics/${id(topicId)}`, auth: 'guardian' }, TopicDetail),
+    /** `GET /v1/topics/:id`: a topic with its pillars (guardian or student, M05 top bar). */
+    getTopic: (topicId: string, auth: MaterialAuth = 'guardian') =>
+      call({ method: 'GET', path: `/v1/topics/${id(topicId)}`, auth }, TopicDetail),
   };
 }
 

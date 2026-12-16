@@ -803,6 +803,60 @@ export const esCR = {
   shell: {
     studentPreview: 'Ver modo estudiante (desarrollo)',
   },
+  // M05 tutoring session (student, "tú"). Drafts for Jose.
+  session: {
+    loading: 'Preparando tu clase…',
+    loadError: 'No pudimos abrir tu clase.',
+    thinking: 'Frankie está pensando…',
+    backToToday: 'Volver a Hoy',
+    pause: 'Pausa',
+    pauseHint: 'Sales de la clase y la sigues después donde la dejaste.',
+    titleFallback: 'Tu clase',
+    coverLabel: 'Portada de {{title}}',
+    board: {
+      title: 'Pizarra',
+      show: 'Mostrar',
+      hide: 'Ocultar',
+      empty: 'Aquí aparecerá lo que Frankie explique.',
+      page: 'Página de tu libro',
+    },
+    turn: {
+      reconnecting: 'Reconectando…',
+      failed: 'No se pudo enviar. Revisa tu internet.',
+      error: 'Frankie no pudo responder esta vez.',
+      budget: 'Frankie descansa por hoy. Cuéntale a tu encargado.',
+      rateLimited: 'Espera un momento y vuelve a intentarlo.',
+    },
+    pillar: {
+      a11y: 'Pilar {{number}}, {{title}}, {{status}}',
+      a11yStep: 'Pilar {{number}}, {{title}}, {{step}}',
+      status: {
+        pending: 'Pendiente',
+        in_progress: 'En curso',
+        understood: 'Comprendido',
+        needs_reinforcement: 'Por reforzar',
+        skipped: 'Omitido',
+      },
+      step: {
+        diagnose: 'Veamos qué sabes',
+        explain: 'Explicando',
+        verify: 'Comprobando',
+        reexplain: 'Otra forma de verlo',
+        guided_practice: 'Practicamos juntos',
+        independent_practice: 'Ahora tú',
+        done: 'Listo',
+      },
+    },
+    student: {
+      help: {
+        didnt_understand: 'No entendí',
+        hint: 'Dame una pista',
+        another_example: 'Otro ejemplo',
+      },
+      answer: 'Tu respuesta',
+      photo: 'Foto de tu trabajo',
+    },
+  },
 } as const;
 
 export type Messages = typeof esCR;

@@ -13,6 +13,7 @@ import { createApiClient, type ApiClient, type ApiClientOptions, type SessionEnd
 import { supabaseGuardianTokens } from './guardian-tokens';
 import { createM1Api } from './m1';
 import { createM3Api } from './m3';
+import { createM5Api } from './m5';
 
 /** The consents the app can route to today (M01-R16); later modules add theirs. */
 const ROUTED_CONSENTS: ReadonlySet<string> = new Set<ConsentType>([
@@ -111,8 +112,11 @@ export function createAppClient({
 
 let shared: ApiClient | null = null;
 
-/** Built on the first request, so importing a screen never creates clients (tests, SSR). */
-const appClient: ApiClient = {
+/**
+ * Built on the first request, so importing a screen never creates clients (tests, SSR). Exported
+ * for the turn runner, which streams through it (M05-R04).
+ */
+export const appClient: ApiClient = {
   request(request) {
     shared ??= createAppClient({
       baseUrl: process.env.EXPO_PUBLIC_API_URL,
@@ -127,3 +131,6 @@ export const appM1 = createM1Api(appClient);
 
 /** The M3 endpoints (materials) the screens use by default. */
 export const appM3 = createM3Api(appClient);
+
+/** The M5 endpoints (tutoring sessions) the screens use by default. */
+export const appM5 = createM5Api(appClient);

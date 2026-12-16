@@ -28,7 +28,7 @@ export interface TurnRunner {
   send(input: TurnInput): Promise<TurnOutcome>;
   /** «Reintentar»: the failed turn again, same `clientTurnId` (M05-R18, M05-R19). */
   retry(): Promise<TurnOutcome>;
-  /** The screen is closing: stops the stream; nothing is dispatched afterwards. */
+  /** The screen is closing: stops the turn in flight; it dispatches nothing more. */
   cancel(): void;
 }
 
@@ -42,6 +42,8 @@ export interface TurnRunnerOptions {
 }
 
 type Attempt = 'completed' | 'error' | 'dropped' | 'cancelled';
+
+type Emit = (action: SessionAction) => void;
 
 interface Turn {
   clientTurnId: string;
@@ -62,16 +64,11 @@ export function createTurnRunner({
   sleep = wait,
   log = logger,
 }: TurnRunnerOptions): TurnRunner {
-  const controller = new AbortController();
-  const { signal } = controller;
+  /** The turn in flight; `cancel()` aborts it. Each turn gets its own controller. */
+  let inFlight: AbortController | null = null;
   let last: Turn | null = null;
-  let running = false;
 
-  const emit = (action: SessionAction) => {
-    if (!signal.aborted) dispatch(action);
-  };
-
-  async function attempt(turn: Turn): Promise<Attempt> {
+  async function attempt(turn: Turn, signal: AbortSignal, emit: Emit): Promise<Attempt> {
     const body: TurnRequest = { clientTurnId: turn.clientTurnId, input: turn.input };
     const result = await api.request({
       method: 'POST',
@@ -115,11 +112,17 @@ export function createTurnRunner({
     return signal.aborted ? 'cancelled' : 'dropped';
   }
 
-  async function run(turn: Turn): Promise<TurnOutcome> {
-    running = true;
+  async function run(turn: Turn, first: SessionAction): Promise<TurnOutcome> {
+    const controller = new AbortController();
+    const { signal } = controller;
+    inFlight = controller;
+    const emit: Emit = (action) => {
+      if (!signal.aborted) dispatch(action);
+    };
+    emit(first);
     try {
       for (let tries = 1; ; tries += 1) {
-        const outcome = await attempt(turn);
+        const outcome = await attempt(turn, signal, emit);
         if (outcome !== 'dropped') {
           // A completed turn is never retried; a failed one keeps its id for «Reintentar».
           if (outcome === 'completed') last = null;
@@ -137,24 +140,23 @@ export function createTurnRunner({
         if (signal.aborted) return 'cancelled';
       }
     } finally {
-      running = false;
+      if (inFlight === controller) inFlight = null;
     }
   }
 
   return {
     send(input) {
-      if (running || signal.aborted) return Promise.resolve('busy');
+      if (inFlight) return Promise.resolve('busy');
       last = { clientTurnId: newId(), input };
-      emit({ type: 'send', clientTurnId: last.clientTurnId, input });
-      return run(last);
+      return run(last, { type: 'send', clientTurnId: last.clientTurnId, input });
     },
     retry() {
-      if (running || signal.aborted || !last) return Promise.resolve('busy');
-      emit({ type: 'retry', clientTurnId: last.clientTurnId });
-      return run(last);
+      if (inFlight || !last) return Promise.resolve('busy');
+      return run(last, { type: 'retry', clientTurnId: last.clientTurnId });
     },
     cancel() {
-      controller.abort();
+      inFlight?.abort();
+      inFlight = null;
     },
   };
 }

@@ -1,0 +1,151 @@
+import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { ActivityIndicator, Text, useWindowDimensions, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import type { M3Api } from '@/api/m3';
+import { BoardPanel } from '@/components/session/BoardPanel';
+import { Conversation } from '@/components/session/Conversation';
+import { PillarRow } from '@/components/session/PillarRow';
+import { SessionTopBar } from '@/components/session/SessionTopBar';
+import { Button } from '@/components/ui/Button';
+import { useStudentSubjects, useTopic } from '@/features/materials/materials-api';
+import { nightSky } from '@/theme/effects';
+import { breakpoints, colors } from '@/theme/tokens';
+
+import type { SessionAction, SessionView } from './session-reducer';
+import type { TurnRunner } from './turn-runner';
+import { useTutoringSession, type SessionApiOptions } from './use-session';
+
+export interface SessionScreenProps extends SessionApiOptions {
+  sessionId: string;
+  /** «Pausa»: back to Hoy, no request; «Continuar» resumes it (M05-R15). */
+  onPause: () => void;
+  /** From the load error. */
+  onBackToToday: () => void;
+  /** The dock (answer controls and help), built in task 5. */
+  dock?: ReactNode;
+  topicApi?: M3Api;
+}
+
+/**
+ * The tutoring session screen (M05-R01..R03, M05-R23, FE-SES-01): topic bar, pillar row,
+ * conversation and whiteboard, and the dock. Tablet and desktop (≥ 768 px): conversation left
+ * (≈ 45 %) with the dock under it, whiteboard right. Phone: stacked, whiteboard collapsible.
+ */
+export function SessionScreen({
+  sessionId,
+  onPause,
+  onBackToToday,
+  dock,
+  topicApi,
+  ...options
+}: SessionScreenProps) {
+  const { t } = useTranslation();
+  const state = useTutoringSession(sessionId, options);
+
+  if (state.status === 'loading') {
+    return (
+      <Frame>
+        <View className="flex-1 items-center justify-center gap-s3">
+          <ActivityIndicator color={colors.progress} />
+          <Text accessibilityLiveRegion="polite" className="font-sans text-body text-text-2">
+            {t('session.loading')}
+          </Text>
+        </View>
+      </Frame>
+    );
+  }
+  if (state.status === 'error') {
+    return (
+      <Frame>
+        <View className="flex-1 justify-center gap-s5 tablet:items-center">
+          <View className="w-full gap-s3 tablet:w-[480px]">
+            <Text accessibilityRole="header" className="font-display text-title text-text">
+              {t('session.loadError')}
+            </Text>
+            <Text className="font-sans text-body text-text-2">
+              {state.error === 'offline' ? t('common.offline') : t('common.error')}
+            </Text>
+            <Button label={t('common.retry')} onPress={state.retry} />
+            <Button label={t('session.backToToday')} variant="outline" onPress={onBackToToday} />
+          </View>
+        </View>
+      </Frame>
+    );
+  }
+  return (
+    <SessionLayout
+      view={state.view}
+      runner={state.runner}
+      dispatch={state.dispatch}
+      onPause={onPause}
+      dock={dock}
+      topicApi={topicApi}
+    />
+  );
+}
+
+function Frame({ children }: { children: ReactNode }) {
+  return (
+    <SafeAreaView className="flex-1 bg-ground" style={nightSky}>
+      <View className="flex-1 px-s4 tablet:px-s5">{children}</View>
+    </SafeAreaView>
+  );
+}
+
+interface LayoutProps {
+  view: SessionView;
+  runner: TurnRunner;
+  dispatch: (action: SessionAction) => void;
+  onPause: () => void;
+  dock: ReactNode;
+  topicApi: M3Api | undefined;
+}
+
+function SessionLayout({ view, runner, dispatch, onPause, dock, topicApi }: LayoutProps) {
+  const { width } = useWindowDimensions();
+  const wide = width >= breakpoints.tablet;
+  const topic = useTopic(view.session.topicId, { auth: 'student', api: topicApi });
+  const subjects = useStudentSubjects('student', view.session.studentId, { api: topicApi });
+  const subject = subjects.data?.find((s) => s.id === topic.data?.subjectId)?.nameEs ?? null;
+
+  const board = (
+    <BoardPanel
+      blocks={view.board.blocks}
+      open={view.board.open}
+      wide={wide}
+      onToggle={(open) => dispatch({ type: 'set_board_open', open })}
+    />
+  );
+  const conversation = <Conversation view={view} onRetry={() => void runner.retry()} />;
+
+  return (
+    <SafeAreaView className="flex-1 bg-ground" style={nightSky}>
+      <View className="flex-1 gap-s3 px-s4 pb-s2 pt-s2 tablet:px-s5">
+        <SessionTopBar
+          title={topic.data?.title ?? null}
+          subject={subject}
+          wide={wide}
+          onPause={onPause}
+        />
+        <PillarRow pillars={view.pillars} wide={wide} />
+        {wide ? (
+          <View testID="session-wide" className="flex-1 flex-row gap-s4">
+            <View className="w-[45%] gap-s3">
+              {conversation}
+              {dock}
+            </View>
+            {board}
+          </View>
+        ) : (
+          <View testID="session-stacked" className="flex-1 gap-s3">
+            {board}
+            {conversation}
+            {dock}
+          </View>
+        )}
+      </View>
+    </SafeAreaView>
+  );
+}
