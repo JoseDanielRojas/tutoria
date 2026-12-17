@@ -59,6 +59,9 @@ The motto for the team: *children fall in love with the experience; parents trus
 | X01-R14 | The new surfaces shall not add infinite scroll, autoplay, random rewards, punitive streaks, leaderboards, "Mi lista" collections or any mechanic that pushes for more screen time (FE-STU-03). Celebrations (`reward` yellow) mark mastery and effort only. | Must |
 | X01-R15 | No student name, photo, school or free text shall be sent to any image or cover generation, and covers are never generated per child. The student is shown by first name or nickname only. | Must |
 | X01-R16 | Every new component and screen shall have loading (skeleton), empty, error, offline and slow-network states, all text from `packages/i18n`, accessibility labels and roles, tap targets ≥ 44 pt / 48 dp, and states conveyed by text or shape as well as color. | Must |
+| X01-R17 | `TutorAvatar` shall animate each tutor style from one Rive runtime file bundled with the app (`assets/tutor/frankie_<style>.riv`). The app drives it only through the `Tutor` state machine on the `Frankie` artboard, by setting four inputs:<br>- `state` (number): the X01-R11 state, 0 greeting … 7 recoverable error;<br>- `talking` (bool);<br>- `viseme` (number, 0-9);<br>- `still` (bool).<br><br>The app shall not play animations by name or change the file's art. Each file embeds its images, is at most 1.5 MB, and is never fetched from the network. | Must |
+| X01-R18 | While read-aloud (FE-SES-11) is speaking Frankie's message, the avatar shall move its mouth:<br>- `talking` is true, and `viseme` follows the text being spoken through a local text-to-viseme map timed to the speech;<br>- when the speech ends, is stopped or fails, `talking` returns to false and `viseme` to 0.<br><br>When read-aloud is off or silent, the mouth does not move. The text never leaves the device for this and is never logged. | Must |
+| X01-R19 | While the `.riv` file loads, or when it fails to load or the Rive runtime is not available on the platform, `TutorAvatar` shall show the style's still image for the current state, with the same accessible label. With Reduce Motion, `still` is true and `talking` stays false, which gives the still pose of X01-R11. | Must |
 
 ## Acceptance criteria
 
@@ -75,6 +78,11 @@ The motto for the team: *children fall in love with the experience; parents trus
 | X01-AC09 | Given an objective with 2 independent answers, when the guardian card renders, then it shows «poca evidencia» and no percentage, and no overall percentage appears on the card. | component |
 | X01-AC10 | Given a level change from `primary` to `secondary`, when "Hoy" renders, then text roles use the smaller ramp, never below 13 px, and tap targets stay ≥ 44 pt. | component |
 | X01-AC11 | Given phone (360-430 px), tablet and desktop widths, when "Hoy", a mission detail, the style picker and the guardian card render, then nothing overflows, rails keep their side padding, and keyboard focus order follows reading order on web. | Playwright (web) + manual native |
+| X01-AC12 | Given each of the eight avatar states, when `TutorAvatar` renders with a mocked Rive view, then the `state` input receives that state's number (greeting 0 … recoverable error 7). | component |
+| X01-AC13 | Given read-aloud starts reading Frankie's message, when time passes, then `talking` is true and `viseme` changes; and when the speech ends or is stopped, then `talking` is false and `viseme` is 0. | component (fake speaker, fake timers) |
+| X01-AC14 | Given Reduce Motion on, when read-aloud speaks, then `still` is true and `talking` stays false. | component |
+| X01-AC15 | Given the `.riv` file fails to load, when `TutorAvatar` renders, then the current state's still image shows with the same accessible label. | component |
+| X01-AC16 | Given a Spanish sentence, when the text-to-viseme map runs, then vowels, lip consonants (m, b, p, v), f, tongue consonants and pauses map to the visemes in `design.md` *Lip movement*, and letters with no sound (h) add none. | unit |
 
 ## Out of scope
 
@@ -90,6 +98,7 @@ The motto for the team: *children fall in love with the experience; parents trus
 - An optional light theme for the guardian panel.
 - **Voice:** TTS voice, speed and subtitle preferences per style (`AvatarPreference.voice/pace/captions`). Read-aloud stays as in FE-X-05 / FE-SES-11.
 - Final art for the logotype, the two Frankie styles and the cover library: these are design deliverables, not code.
+- **Exact lip sync** from phoneme timings. Device voices do not report which sound is playing, so X01-R18 approximates from the text. Exact sync would need server-side speech with timing marks (a backend change), in its own spec.
 
 ## Open questions
 
@@ -99,3 +108,6 @@ The motto for the team: *children fall in love with the experience; parents trus
 4. **Guardian control over the style** (Jose, pedagogy): can the guardian only change the style, or also lock it?
 5. **Cover library size** (design): 5 subjects × 12 interests = 60 covers plus 16:9 hero crops. A smaller first set, such as the pilot subjects only, may be enough.
 6. **Low-evidence threshold** (Jose, pedagogy, with Developer B for BE-ENG-01): below how many independent answers is an estimate shown as «poca evidencia»? Proposed: 3.
+7. **Rive and the Expo workflow** (Jose and Developer B): the Rive runtime for React Native has native code, so the app no longer runs in Expo Go and the team uses development builds. Is that acceptable? The alternative is stills only (X01-R19) until a release needs the animation.
+8. **Rive on web** (Developer A verifies in task 6b): if the React Native runtime does not run on Expo web, web uses Rive's web runtime behind the same component, or the stills. Proposed: the stills first, since the session also works without the animation.
+9. **Frankie Amigable art** (Jose, brand): approve the assembled character in `art/frankie/frankie_friendly.riv` (8 states, blink, 10 mouths, arm waving only in greeting) before it ships.

@@ -122,6 +122,60 @@ FE-SES-01 is unchanged. `TutorAvatar` sits in the conversation zone header:
 
 The explanation player keeps its avatar slot (DESIGN.md) and uses the chosen style. Neither slot renders on assessment or verification screens.
 
+### Rive avatar (X01-R17, X01-R19)
+
+Rive is the animation format for the avatar. This settles DESIGN.md open item (2) for the avatar; the animation bank stays open, and task 9 updates DESIGN.md.
+
+**The file contract.** Every style file has the same shape, so `TutorAvatar` does not know which style it draws:
+
+| Part | Value |
+|---|---|
+| File | `apps/app/assets/tutor/frankie_<style>.riv` (`friendly`, `dynamic`), images embedded, ≤ 1.5 MB |
+| Artboard | `Frankie`, 512 × 512, transparent |
+| State machine | `Tutor` |
+| `state` (number) | 0 greeting · 1 listening · 2 explaining · 3 thinking · 4 hint · 5 celebrating · 6 resting · 7 error. Same order as the session's `AvatarState`, mapped by a table, never by array position |
+| `talking` (bool) | the mouth follows `viseme` while true, and rests otherwise |
+| `viseme` (number) | 0-9, see *Lip movement* |
+| `still` (bool) | one still pose: no loops, blink or mouth |
+
+The file owns the motion per state (idle bob, blink, the arm), so changing the art never changes app code. The working source is `art/frankie/` (`README.md` documents the rig).
+
+**Component.**
+- `TutorAvatar` keeps its props (`state`, `tutorStyle`, `size`) and its accessible label.
+- Inside, a `RiveTutor` view sets the inputs on each change. When Reduce Motion is on, it sets `still` and never sets `talking`.
+- Until the file reports it loaded, and on any load error, the component shows the still image instead (X01-R19): `apps/app/assets/tutor/<style>/<n>_<state>.webp`, the same eight stills that `art/frankie/<style>/states/` holds.
+- On web, the stills, until open question 8 is answered.
+
+**New dependency.** `@rive-app/react-native` (MIT). It has native code, so it needs a development build instead of Expo Go (open question 7). It is added in task 6b, only after the human approves it.
+
+### Lip movement (X01-R18)
+
+Device voices (`expo-speech`) say when speech starts and ends, but not which sound is playing. The mouth is therefore approximate: a schedule built from the text, started and stopped by the speech events.
+
+- `textToVisemes(text)` (pure, in `features/session/`) turns the text being read into a list of `{ viseme, ms }`.
+- `useLipSync` plays that list while the `Speaker` reports the segment is speaking. On end, stop or error, it sets `talking` false and `viseme` 0.
+- Where the platform reports word boundaries, the schedule jumps to that word to stay in step.
+- The `Speaker` interface (app-internal, not `packages/contracts`) gains start and end callbacks per segment. Nothing is logged (M05-R22).
+
+**Map for Spanish** (English segments use the same map on their letters):
+
+| Viseme | Mouth | Letters |
+|---|---|---|
+| 0 | rest | spaces, punctuation, digits read as pauses |
+| 1 | A | a, á |
+| 2 | E | e, é, i, í, y as a vowel |
+| 3 | O | o, ó |
+| 4 | U | u, ú, ü |
+| 5 | M/B/P | m, b, p, v (in Spanish v sounds like b) |
+| 6 | F/V | f |
+| 7 | L | l, t, d, n, ñ |
+| 8 | S | s, z, x, c before e/i, ch, ll, y before a vowel |
+| 9 | R | r, rr, j, g, k, q, c otherwise |
+
+h adds nothing, and a repeated viseme is merged.
+
+**Timing (start values, tuned by eye in task 6b):** about 60 ms per letter, 120 ms for a space or comma, and 300 ms for a full stop or question mark, all scaled by the speech rate.
+
 ## Dependencies (Developer B)
 
 None of these changes `packages/contracts`, the engine or the database without Developer B. Contract changes are reviewed by both developers (CLAUDE.md).
@@ -147,7 +201,9 @@ Other dependencies:
 ## Assets (design, not code)
 
 - **Logotype and isotype:** SVG, monochrome variant, readable at 24 px.
-- **The two Frankie styles:** 8 states each, transparent background, as stills (WebP or PNG) plus an optional Rive/Lottie loop per state. The animation format is still undecided (DESIGN.md open item).
+- **The two Frankie styles:** per style, one Rive file with the contract in *Rive avatar*, plus 8 stills (WebP, transparent) for the fallback.
+  - Frankie Amigable is assembled: `art/frankie/frankie_friendly.riv` (1.1 MB), waiting for Jose's approval (open question 9).
+  - Frankie Dinámico: the pieces are cut (`art/frankie/dynamic/`); the rig is still to do.
 - **The cover library:** 2:3 art without text per `subjectCode × interestId` (5 × 12 = 60), plus 16:9 hero crops.
   - A pilot subset is enough to start (open question 5).
   - Never per child, never with identifiable data.
@@ -164,3 +220,6 @@ Until the art arrives, `assets/covers/_placeholder/` and `assets/tutor/_placehol
 - **Mint for both focus and mastered** could blur states. Mastered always carries a check and a word, and focus is a ring, never a fill.
 - **Two tutor styles could drift pedagogically** through prompt wording. B2 keeps the style to tone, and the evals check that both styles keep the same Socratic rules.
 - **Art bottleneck.** Placeholders keep the work moving, but children will not "fall in love" with placeholders. The pilot needs at least the final Frankie stills and the covers of the pilot subjects.
+- **Rive's native code** removes Expo Go from the workflow and adds app size. The stills (X01-R19) keep every screen working if the runtime is missing, fails, or is turned off for a platform.
+- **Approximate lip movement can look off** when the voice runs faster or slower than the estimate. The mouth only moves while the voice is audible, and it rests at every pause and at the end. Exact sync is out of scope.
+- **WebP inside the `.riv`.** The file stores its large images as WebP. Task 6b checks that they render on iOS, Android and web; if one platform fails, the file is exported again with PNG images, within the 1.5 MB budget.
