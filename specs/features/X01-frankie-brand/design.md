@@ -117,7 +117,7 @@ Once B3 lands, the server's `reasonCode` replaces this mapping. The wording stay
 ### Session placement (X01-R11)
 
 FE-SES-01 is unchanged. `TutorAvatar` sits in the conversation zone header:
-- 48 px on phone, 64 px on tablet and desktop;
+- 48 px on phone, 64 px on tablet and desktop (proposed in open question 11: 120 px on phone, and 200 px standing to the left of the whiteboard on tablet and desktop);
 - its state follows the stream: `message.delta` → explaining; waiting for the student → listening; a `help` hint → hint; `pillar.updated` understood → celebrating; `suggest_break` → resting; a stream error → recoverable error.
 
 The explanation player keeps its avatar slot (DESIGN.md) and uses the chosen style. Neither slot renders on assessment or verification screens.
@@ -220,6 +220,7 @@ Until the art arrives, `assets/covers/_placeholder/` and `assets/tutor/_placehol
 - **Mint for both focus and mastered** could blur states. Mastered always carries a check and a word, and focus is a ring, never a fill.
 - **Two tutor styles could drift pedagogically** through prompt wording. B2 keeps the style to tone, and the evals check that both styles keep the same Socratic rules.
 - **Art bottleneck.** Placeholders keep the work moving, but children will not "fall in love" with placeholders. The pilot needs at least the final Frankie stills and the covers of the pilot subjects.
+- **Rive splash on free exports.** A file exported from a free Rive account plays a Rive splash before the first frame. The app does not hide it; removing it needs a paid workspace (open question 10).
 - **Rive's native code** removes Expo Go from the workflow and adds app size. The stills (X01-R19) keep every screen working if the runtime is missing, fails, or is turned off for a platform.
 - **Approximate lip movement can look off** when the voice runs faster or slower than the estimate. The mouth only moves while the voice is audible, and it rests at every pause and at the end. Exact sync is out of scope.
 - **WebP inside the `.riv`.** The file stores its large images as WebP. Task 6b checks that they render on iOS, Android and web; if one platform fails, the file is exported again with PNG images, within the 1.5 MB budget.
