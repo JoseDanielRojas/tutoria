@@ -2,8 +2,11 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Animated, Easing, Text, View } from 'react-native';
 
+import { useLipSync } from '@/features/session/lip-sync';
 import type { AvatarState } from '@/features/session/session-reducer';
 import { useReduceMotion } from '@/lib/use-reduce-motion';
+
+import { RiveFrankie, riveFrankieAvailable } from './RiveFrankie';
 
 /**
  * The two tutor styles (X01-R10). The contract has no `tutorStyle` yet (backend task B1 of X01),
@@ -30,6 +33,31 @@ export function TutorAvatar({ state, tutorStyle = 'friendly', size = 72 }: Tutor
   const pose = POSES[state];
   const unit = size / 72;
   const ring = tutorStyle === 'friendly' ? 'border-progress' : 'border-primary';
+  // SPIKE (X01-R17..R19, spec PR #74): the Rive Frankie on web, the placeholder elsewhere.
+  const [riveFailed, setRiveFailed] = useState(false);
+  const useRiveArt = riveFrankieAvailable && tutorStyle === 'friendly' && !riveFailed;
+  const mouth = useLipSync(useRiveArt && !reduceMotion);
+
+  if (useRiveArt) {
+    return (
+      <View
+        accessible
+        accessibilityRole="image"
+        accessibilityLabel={t('tutor.avatar.label', { state: t(`tutor.avatar.states.${state}`) })}
+        testID="tutor-avatar"
+        style={{ width: size, height: size }}
+      >
+        <RiveFrankie
+          state={state}
+          still={reduceMotion}
+          talking={mouth.talking}
+          viseme={mouth.viseme}
+          size={size}
+          onFailed={() => setRiveFailed(true)}
+        />
+      </View>
+    );
+  }
 
   return (
     <View

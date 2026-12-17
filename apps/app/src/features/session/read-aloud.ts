@@ -1,11 +1,21 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Speech from 'expo-speech';
 
+import { speechActivity } from './lip-sync';
 import { speechSegments, type SpeechLanguage } from './speak-segments';
+
+interface SpeakOptions {
+  language?: string;
+  voice?: string;
+  onStart?: () => void;
+  onDone?: () => void;
+  onStopped?: () => void;
+  onError?: (error: Error) => void;
+}
 
 /** The part of `expo-speech` read-aloud uses; tests pass a fake. */
 export interface SpeechApi {
-  speak(text: string, options?: { language?: string; voice?: string }): void;
+  speak(text: string, options?: SpeakOptions): void;
   stop(): Promise<void>;
   getAvailableVoicesAsync(): Promise<{ identifier: string; language: string }[]>;
 }
@@ -51,19 +61,25 @@ export function createSpeaker(speech: SpeechApi = Speech): Speaker {
       const es = found.es ?? { language: PREFERRED.es[0] ?? 'es' };
       const en = found.en ?? (known ? null : { language: PREFERRED.en[0] ?? 'en' });
       let missingEnglishVoice = false;
-      for (const segment of speechSegments(text, { detect })) {
+      const segments = speechSegments(text, { detect });
+      segments.forEach((segment, index) => {
         let voice = segment.language === 'en' ? en : es;
         if (!voice) {
           missingEnglishVoice = true;
           voice = es;
         }
-        speech.speak(
-          segment.text,
-          voice.voice
+        // SPIKE (X01-R18): the avatar's mouth follows each part while it is spoken.
+        const end = () => speechActivity.emit({ type: 'end' });
+        speech.speak(segment.text, {
+          ...(voice.voice
             ? { language: voice.language, voice: voice.voice }
-            : { language: voice.language },
-        );
-      }
+            : { language: voice.language }),
+          onStart: () => speechActivity.emit({ type: 'start', text: segment.text }),
+          onDone: index === segments.length - 1 ? end : undefined,
+          onStopped: end,
+          onError: end,
+        });
+      });
       return { missingEnglishVoice };
     },
     stop() {

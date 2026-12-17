@@ -8,7 +8,14 @@ import {
 function fakeSpeech(voices: { identifier: string; language: string }[]) {
   const said: { text: string; options: unknown }[] = [];
   const speech: SpeechApi = {
-    speak: (text, options) => void said.push({ text, options }),
+    // Only the voice choice; the speech callbacks drive the avatar's mouth (spike, X01-R18).
+    speak: (text, options) =>
+      void said.push({
+        text,
+        options: options?.voice
+          ? { language: options.language, voice: options.voice }
+          : { language: options?.language },
+      }),
     stop: jest.fn(async () => undefined),
     getAvailableVoicesAsync: jest.fn(async () => voices),
   };
