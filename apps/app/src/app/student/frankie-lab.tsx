@@ -1,9 +1,10 @@
 import { Redirect } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Platform, Pressable, ScrollView, Text, View } from 'react-native';
 
 import { TutorAvatar } from '@/components/tutor/TutorAvatar';
+import { speechActivity } from '@/features/session/lip-sync';
 import { createSpeaker } from '@/features/session/read-aloud';
 import type { AvatarState } from '@/features/session/session-reducer';
 
@@ -25,10 +26,64 @@ const STATES: AvatarState[] = [
 const SAMPLE =
   'Hola, soy Frankie. Hoy vamos a aprender fracciones. Imagina que partes una pizza en cuatro pedazos iguales.';
 
+// Cloud voice trial (ADR 0002, PR #75): clips made by `scripts/voice-demo.mjs`, web only.
+interface DemoClip {
+  id: string;
+  state: AvatarState;
+  label: string;
+  text: string;
+  audio: string;
+  charTimesMs: number[] | null;
+}
+interface DemoVoice {
+  voiceId: string;
+  name: string;
+  model: string;
+  clips: DemoClip[];
+}
+
+function useDemoVoices(): DemoVoice[] {
+  const [voices, setVoices] = useState<DemoVoice[]>([]);
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    fetch('/tutor/voice-demo/index.json')
+      .then((r) => (r.ok ? (r.json() as Promise<DemoVoice[]>) : []))
+      .then(setVoices)
+      .catch(() => setVoices([]));
+  }, []);
+  return voices;
+}
+
 export default function FrankieLab() {
   const { t } = useTranslation();
   const [state, setState] = useState<AvatarState>('greeting');
   const speaker = useMemo(() => createSpeaker(), []);
+  const voices = useDemoVoices();
+  const audio = useRef<HTMLAudioElement | null>(null);
+
+  const stopClip = () => {
+    audio.current?.pause();
+    audio.current = null;
+  };
+
+  const playClip = (clip: DemoClip) => {
+    speaker.stop();
+    stopClip();
+    setState(clip.state);
+    const player = new Audio(clip.audio);
+    audio.current = player;
+    const end = () => speechActivity.emit({ type: 'end' });
+    player.addEventListener('playing', () =>
+      speechActivity.emit({
+        type: 'start',
+        text: clip.text,
+        ...(clip.charTimesMs ? { charTimesMs: clip.charTimesMs } : {}),
+      }),
+    );
+    player.addEventListener('ended', end);
+    player.addEventListener('pause', end);
+    void player.play();
+  };
 
   if (!__DEV__) return <Redirect href="/" />;
 
@@ -70,7 +125,10 @@ export default function FrankieLab() {
           </Text>
         </Pressable>
         <Pressable
-          onPress={() => speaker.stop()}
+          onPress={() => {
+            speaker.stop();
+            stopClip();
+          }}
           accessibilityRole="button"
           className="bg-surface-2"
           style={{ paddingHorizontal: 18, minHeight: 48, justifyContent: 'center', borderRadius: 12 }}
@@ -78,6 +136,29 @@ export default function FrankieLab() {
           <Text className="text-text">Callar</Text>
         </Pressable>
       </View>
+      {voices.map((voice) => (
+        <View key={voice.voiceId} style={{ gap: 8, alignItems: 'center' }}>
+          <Text className="text-text" style={{ fontWeight: '700' }}>
+            Voz en la nube: {voice.name} ({voice.model})
+          </Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' }}>
+            {voice.clips.map((clip) => (
+              <Pressable
+                key={clip.id}
+                onPress={() => playClip(clip)}
+                accessibilityRole="button"
+                className="bg-primary"
+                style={{ paddingHorizontal: 14, minHeight: 44, justifyContent: 'center', borderRadius: 12 }}
+              >
+                <Text className="text-text">
+                  {clip.label}
+                  {clip.charTimesMs ? '' : ' *'}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+        </View>
+      ))}
     </ScrollView>
   );
 }

@@ -88,6 +88,7 @@ export function createLipSyncPlayer(onMouth: (mouth: Mouth) => void, clock: LipS
   let startedAt = 0;
   let scale = 1;
   let wordSync = false;
+  let times: number[] | null = null;
   let cancel: (() => void) | null = null;
 
   const stopTimer = () => {
@@ -100,6 +101,12 @@ export function createLipSyncPlayer(onMouth: (mouth: Mouth) => void, clock: LipS
     if (!step) return;
     const next = steps[index + 1];
     onMouth({ talking: true, viseme: step.viseme });
+    if (times && next) {
+      // Exact timings from the voice: each mouth starts when the voice reaches its letter.
+      const due = (times[next.at] ?? times[times.length - 1] ?? 0) - (clock.now() - startedAt);
+      cancel = clock.after(Math.max(0, due), () => play(index + 1));
+      return;
+    }
     // With word events, a pause (space, comma, stop) waits for the voice's next word; the extra
     // margin only matters when a voice skips a word event, so the mouth never freezes.
     const wait = wordSync && step.viseme === 0 && next ? PAUSE_MARGIN_MS : 0;
@@ -110,16 +117,21 @@ export function createLipSyncPlayer(onMouth: (mouth: Mouth) => void, clock: LipS
     steps.reduce((sum, step) => (step.at < charIndex ? sum + step.ms : sum), 0);
 
   return {
-    start(text: string) {
+    /**
+     * `charTimesMs`, when the voice gives it, holds the moment (ms from the start) each letter of
+     * `text` is spoken, plus one last entry for the end; then the mouths follow it exactly.
+     */
+    start(text: string, charTimesMs?: number[]) {
       stopTimer();
       steps = textToVisemes(text);
       startedAt = clock.now();
       scale = 1;
       wordSync = false;
+      times = charTimesMs && charTimesMs.length === text.length + 1 ? charTimesMs : null;
       play(0);
     },
     word(charIndex: number) {
-      if (steps.length === 0) return;
+      if (steps.length === 0 || times) return;
       stopTimer();
       wordSync = true;
       const planned = plannedUntil(charIndex);
@@ -139,7 +151,7 @@ export function createLipSyncPlayer(onMouth: (mouth: Mouth) => void, clock: LipS
 }
 
 type SpeechEvent =
-  | { type: 'start'; text: string }
+  | { type: 'start'; text: string; charTimesMs?: number[] }
   | { type: 'word'; charIndex: number }
   | { type: 'end' };
 type Listener = (event: SpeechEvent) => void;
@@ -170,7 +182,7 @@ export function useLipSync(enabled: boolean): { talking: boolean; viseme: number
     }
     const player = createLipSyncPlayer(setMouth);
     const unsubscribe = speechActivity.subscribe((event) => {
-      if (event.type === 'start') player.start(event.text);
+      if (event.type === 'start') player.start(event.text, event.charTimesMs);
       else if (event.type === 'word') player.word(event.charIndex);
       else player.end();
     });

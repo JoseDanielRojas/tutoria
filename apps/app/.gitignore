@@ -41,3 +41,6 @@ example
 # generated native folders
 /ios
 /android
+
+# Spike: ElevenLabs sample clips (scripts/voice-demo.mjs)
+public/tutor/voice-demo/

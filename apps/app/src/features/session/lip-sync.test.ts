@@ -105,6 +105,24 @@ describe('X01-R18 createLipSyncPlayer', () => {
     expect(mouths.at(-1)).toEqual({ talking: true, viseme: 7 });
   });
 
+  it('follows exact letter timings from a cloud voice and ignores word guesses', () => {
+    const { clock, advance } = fakeClock();
+    const mouths: Mouth[] = [];
+    const player = createLipSyncPlayer((m) => mouths.push(m), clock);
+
+    // "ma": m at 0 ms, a at 200 ms, end at 500 ms.
+    player.start('ma', [0, 200, 500]);
+    expect(mouths.at(-1)).toEqual({ talking: true, viseme: 5 });
+
+    player.word(1); // no effect with exact timings
+    advance(199);
+    expect(mouths.at(-1)).toEqual({ talking: true, viseme: 5 });
+    advance(1);
+    expect(mouths.at(-1)).toEqual({ talking: true, viseme: 1 });
+    advance(300);
+    expect(mouths.at(-1)).toEqual({ talking: true, viseme: 0 });
+  });
+
   it('closes the mouth when the voice ends', () => {
     const { clock } = fakeClock();
     const mouths: Mouth[] = [];
