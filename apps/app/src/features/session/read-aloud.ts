@@ -8,6 +8,8 @@ interface SpeakOptions {
   language?: string;
   voice?: string;
   onStart?: () => void;
+  /** Native: `{ charIndex }`. Web: the browser's boundary event (also `charIndex`, plus `name`). */
+  onBoundary?: (event: { charIndex: number; name?: string }) => void;
   onDone?: () => void;
   onStopped?: () => void;
   onError?: (error: Error) => void;
@@ -75,6 +77,11 @@ export function createSpeaker(speech: SpeechApi = Speech): Speaker {
             ? { language: voice.language, voice: voice.voice }
             : { language: voice.language }),
           onStart: () => speechActivity.emit({ type: 'start', text: segment.text }),
+          // Word starts keep the mouth in step with the voice; sentence events are ignored.
+          onBoundary: (event) => {
+            if (event.name !== undefined && event.name !== 'word') return;
+            speechActivity.emit({ type: 'word', charIndex: event.charIndex });
+          },
           onDone: index === segments.length - 1 ? end : undefined,
           onStopped: end,
           onError: end,

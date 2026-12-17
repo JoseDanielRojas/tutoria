@@ -9,6 +9,8 @@ import { useEffect, useState } from 'react';
 export interface VisemeStep {
   viseme: number;
   ms: number;
+  /** Index in the text of the first letter this mouth stands for, so a word boundary can find it. */
+  at: number;
 }
 
 const LETTER_MS = 60;
@@ -18,13 +20,14 @@ const STOP_MS = 300;
 /** Spanish letters → the 10 mouths of the Rive file (design.md *Lip movement*). */
 export function textToVisemes(text: string): VisemeStep[] {
   const steps: VisemeStep[] = [];
+  let i = 0;
   const push = (viseme: number, ms: number) => {
     const last = steps[steps.length - 1];
     if (last && last.viseme === viseme) last.ms += ms;
-    else steps.push({ viseme, ms });
+    else steps.push({ viseme, ms, at: i });
   };
   const s = text.toLowerCase();
-  for (let i = 0; i < s.length; i++) {
+  for (; i < s.length; i++) {
     const c = s[i] ?? '';
     const next = s[i + 1] ?? '';
     if (/[.!?¡¿;:]/.test(c)) push(0, STOP_MS);
@@ -51,7 +54,94 @@ export function textToVisemes(text: string): VisemeStep[] {
   return steps;
 }
 
-type SpeechEvent = { type: 'start'; text: string } | { type: 'end' };
+export interface Mouth {
+  talking: boolean;
+  viseme: number;
+}
+
+export interface LipSyncClock {
+  now(): number;
+  after(ms: number, run: () => void): () => void;
+}
+
+const realClock: LipSyncClock = {
+  now: () => Date.now(),
+  after: (ms, run) => {
+    const timer = setTimeout(run, ms);
+    return () => clearTimeout(timer);
+  },
+};
+
+// How far the measured voice speed may stretch or squeeze the letter timings.
+const MIN_SCALE = 0.5;
+const MAX_SCALE = 2.5;
+const PAUSE_MARGIN_MS = 400;
+
+/**
+ * Plays the mouths of the text being read. The letter timings are a guess, so each time the voice
+ * reports the start of a word the player jumps to that word, and it rescales the remaining timings
+ * by how fast the voice has really gone so far. Between words, once a word's mouths are played,
+ * the mouth rests until the voice reaches the next word.
+ */
+export function createLipSyncPlayer(onMouth: (mouth: Mouth) => void, clock: LipSyncClock = realClock) {
+  let steps: VisemeStep[] = [];
+  let startedAt = 0;
+  let scale = 1;
+  let wordSync = false;
+  let cancel: (() => void) | null = null;
+
+  const stopTimer = () => {
+    cancel?.();
+    cancel = null;
+  };
+
+  const play = (index: number) => {
+    const step = steps[index];
+    if (!step) return;
+    const next = steps[index + 1];
+    onMouth({ talking: true, viseme: step.viseme });
+    // With word events, a pause (space, comma, stop) waits for the voice's next word; the extra
+    // margin only matters when a voice skips a word event, so the mouth never freezes.
+    const wait = wordSync && step.viseme === 0 && next ? PAUSE_MARGIN_MS : 0;
+    cancel = clock.after(step.ms * scale + wait, () => play(index + 1));
+  };
+
+  const plannedUntil = (charIndex: number) =>
+    steps.reduce((sum, step) => (step.at < charIndex ? sum + step.ms : sum), 0);
+
+  return {
+    start(text: string) {
+      stopTimer();
+      steps = textToVisemes(text);
+      startedAt = clock.now();
+      scale = 1;
+      wordSync = false;
+      play(0);
+    },
+    word(charIndex: number) {
+      if (steps.length === 0) return;
+      stopTimer();
+      wordSync = true;
+      const planned = plannedUntil(charIndex);
+      if (planned > 0) {
+        const real = clock.now() - startedAt;
+        scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, real / planned));
+      }
+      const index = steps.findIndex((step) => step.at >= charIndex && step.viseme !== 0);
+      if (index >= 0) play(index);
+    },
+    end() {
+      stopTimer();
+      steps = [];
+      onMouth({ talking: false, viseme: 0 });
+    },
+  };
+}
+
+type SpeechEvent =
+  | { type: 'start'; text: string }
+  | { type: 'word'; charIndex: number }
+  | { type: 'end' };
 type Listener = (event: SpeechEvent) => void;
 
 const listeners = new Set<Listener>();
@@ -78,25 +168,15 @@ export function useLipSync(enabled: boolean): { talking: boolean; viseme: number
       setMouth({ talking: false, viseme: 0 });
       return;
     }
-    let timer: ReturnType<typeof setTimeout> | null = null;
-    const clear = () => {
-      if (timer) clearTimeout(timer);
-      timer = null;
-    };
-    const play = (steps: VisemeStep[], index: number) => {
-      const step = steps[index];
-      if (!step) return;
-      setMouth({ talking: true, viseme: step.viseme });
-      timer = setTimeout(() => play(steps, index + 1), step.ms);
-    };
+    const player = createLipSyncPlayer(setMouth);
     const unsubscribe = speechActivity.subscribe((event) => {
-      clear();
-      if (event.type === 'start') play(textToVisemes(event.text), 0);
-      else setMouth({ talking: false, viseme: 0 });
+      if (event.type === 'start') player.start(event.text);
+      else if (event.type === 'word') player.word(event.charIndex);
+      else player.end();
     });
     return () => {
-      clear();
       unsubscribe();
+      player.end();
     };
   }, [enabled]);
 
