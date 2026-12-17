@@ -13,6 +13,7 @@ import { Conversation, type CardActions } from '@/components/session/Conversatio
 import { HelpBar } from '@/components/session/HelpBar';
 import { PillarRow } from '@/components/session/PillarRow';
 import { SessionTopBar } from '@/components/session/SessionTopBar';
+import { TutorAvatar } from '@/components/tutor/TutorAvatar';
 import { Button } from '@/components/ui/Button';
 import { Notice } from '@/components/ui/Notice';
 import { useStudentSubjects, useTopic } from '@/features/materials/materials-api';
@@ -26,6 +27,7 @@ import {
   type SessionAction,
   type SessionView,
 } from './session-reducer';
+import { useAvatarPlacement } from './spike-placement';
 import type { TurnRunner } from './turn-runner';
 import { useReadAloud } from './use-read-aloud';
 import { useTutoringSession, type SessionApiOptions } from './use-session';
@@ -149,6 +151,7 @@ function SessionLayout({
   const { t } = useTranslation();
   const { width } = useWindowDimensions();
   const wide = width >= breakpoints.tablet;
+  const placement = useAvatarPlacement();
   const topic = useTopic(view.session.topicId, { auth: 'student', api: topicApi });
   const subjects = useStudentSubjects('student', view.session.studentId, { api: topicApi });
   const subject = subjects.data?.find((s) => s.id === topic.data?.subjectId) ?? null;
@@ -195,8 +198,23 @@ function SessionLayout({
       onToggle={(open) => dispatch({ type: 'set_board_open', open })}
     />
   );
+  const frankie = selectAvatar(view);
   const conversation = (
-    <Conversation view={view} onRetry={() => void runner.retry()} actions={actions} />
+    <>
+      {placement === 'chat' && frankie ? (
+        <View className="flex-row items-center gap-s3">
+          <TutorAvatar state={frankie} size={wide ? 64 : 48} />
+          <Text
+            importantForAccessibility="no"
+            accessibilityElementsHidden
+            className="font-sans text-caption text-text-2"
+          >
+            {t('tutor.avatar.caption', { state: t(`tutor.avatar.states.${frankie}`) })}
+          </Text>
+        </View>
+      ) : null}
+      <Conversation view={view} onRetry={() => void runner.retry()} actions={actions} />
+    </>
   );
 
   return (

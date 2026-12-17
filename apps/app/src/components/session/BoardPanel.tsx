@@ -4,6 +4,7 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import { TutorAvatar } from '@/components/tutor/TutorAvatar';
 import type { AvatarState } from '@/features/session/session-reducer';
+import { useAvatarPlacement } from '@/features/session/spike-placement';
 
 import Whiteboard from './Whiteboard';
 
@@ -36,8 +37,12 @@ const BOARD_DOM = { matchContents: true, scrollEnabled: false } as const;
 const TEACHER_WIDE = 200;
 const TEACHER_PHONE = 120;
 
-export function BoardPanel({ blocks, avatar, open, wide, onToggle }: BoardPanelProps) {
+export function BoardPanel({ blocks, avatar: frankie, open, wide, onToggle }: BoardPanelProps) {
   const { t } = useTranslation();
+  const placement = useAvatarPlacement();
+  // In the `chat` placement Frankie lives in the conversation zone, not here.
+  const avatar = placement === 'chat' ? null : frankie;
+  const teacher = placement === 'teacher';
   const shown = wide || open;
   const board = shown ? (
     blocks.length === 0 ? (
@@ -49,7 +54,7 @@ export function BoardPanel({ blocks, avatar, open, wide, onToggle }: BoardPanelP
     )
   ) : null;
 
-  if (wide) {
+  if (wide && teacher) {
     return (
       <View className="flex-1 gap-s2 rounded-card bg-surface-1 p-s3">
         <View className="gap-s1">
@@ -82,9 +87,11 @@ export function BoardPanel({ blocks, avatar, open, wide, onToggle }: BoardPanelP
   }
 
   return (
-    <View className="gap-s2 rounded-card bg-surface-1 p-s3">
+    <View className={`gap-s2 rounded-card bg-surface-1 p-s3 ${wide ? 'flex-1' : ''}`}>
       <View className="flex-row items-center gap-s3">
-        {avatar ? <TutorAvatar state={avatar} size={TEACHER_PHONE} /> : null}
+        {avatar ? (
+          <TutorAvatar state={avatar} size={teacher ? TEACHER_PHONE : wide ? 72 : 48} />
+        ) : null}
         <View className="flex-1 gap-s1">
           <Text
             accessibilityRole="header"
@@ -103,20 +110,22 @@ export function BoardPanel({ blocks, avatar, open, wide, onToggle }: BoardPanelP
             </Text>
           ) : null}
         </View>
-        <Pressable
-          onPress={() => onToggle(!open)}
-          accessibilityRole="button"
-          accessibilityState={{ expanded: open }}
-          accessibilityLabel={`${t('session.board.title')}: ${
-            open ? t('session.board.hide') : t('session.board.show')
-          }`}
-          hitSlop={8}
-          className="min-h-tap min-w-tap items-end justify-center"
-        >
-          <Text className="font-sans text-secondary text-text-2">
-            {open ? `▲ ${t('session.board.hide')}` : `▼ ${t('session.board.show')}`}
-          </Text>
-        </Pressable>
+        {wide ? null : (
+          <Pressable
+            onPress={() => onToggle(!open)}
+            accessibilityRole="button"
+            accessibilityState={{ expanded: open }}
+            accessibilityLabel={`${t('session.board.title')}: ${
+              open ? t('session.board.hide') : t('session.board.show')
+            }`}
+            hitSlop={8}
+            className="min-h-tap min-w-tap items-end justify-center"
+          >
+            <Text className="font-sans text-secondary text-text-2">
+              {open ? `▲ ${t('session.board.hide')}` : `▼ ${t('session.board.show')}`}
+            </Text>
+          </Pressable>
+        )}
       </View>
       {board}
     </View>

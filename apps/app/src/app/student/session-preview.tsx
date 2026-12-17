@@ -1,5 +1,5 @@
 import type { SessionState } from '@tutoria/contracts';
-import { Redirect, useRouter } from 'expo-router';
+import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo } from 'react';
 
 import type { ApiClient, ApiResult } from '@/api/client';
@@ -16,6 +16,7 @@ import {
   toSseText,
 } from '@/api/mocks/m5';
 import { SessionScreen } from '@/features/session/SessionScreen';
+import { AvatarPlacementContext, isAvatarPlacement } from '@/features/session/spike-placement';
 
 /**
  * SPIKE, development builds only (spec PR #74): the real session screen fed by the test mocks, so
@@ -67,18 +68,23 @@ export default function SessionPreview() {
     return { state, client, api, topicApi };
   }, []);
 
+  const params = useLocalSearchParams<{ placement?: string }>();
+  const placement = isAvatarPlacement(params.placement) ? params.placement : 'teacher';
+
   if (!__DEV__) return <Redirect href="/" />;
 
   const back = () => router.replace('/student/frankie-lab');
   return (
-    <SessionScreen
-      sessionId={deps.state.session.id}
-      api={deps.api}
-      client={deps.client}
-      topicApi={deps.topicApi}
-      onPause={back}
-      onBackToToday={back}
-      onStartAssessment={back}
-    />
+    <AvatarPlacementContext.Provider value={placement}>
+      <SessionScreen
+        sessionId={deps.state.session.id}
+        api={deps.api}
+        client={deps.client}
+        topicApi={deps.topicApi}
+        onPause={back}
+        onBackToToday={back}
+        onStartAssessment={back}
+      />
+    </AvatarPlacementContext.Provider>
   );
 }
