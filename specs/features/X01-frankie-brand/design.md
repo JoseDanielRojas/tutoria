@@ -18,21 +18,37 @@ The first brand values below come from the brand spec. **(derived)** marks value
 
 | Role | Value | Use |
 |---|---|---|
-| `ground` | `#05051D` | App background: the deep space blue of the brand art (2026-12-03) |
-| `surface-1` | `#16163E` (derived, same indigo hue) | Panels, nav, dock |
-| `surface-2` | `#1F1F4C` (derived, same indigo hue) | Lifted/focused tile, options, chips |
-| `surface-3` | `#343A5E` (derived) | Tracks, selected option, disabled fills |
-| `line` | `#3A4066` (derived) | 2 px outlines on pending tiles and inputs |
-| `text` / `text-2` / `text-3` | `#F6F7FC` / `#B9C1D9` / derived (AA on `surface-1`) | Primary text, secondary text, and placeholder/inactive text |
+| `ground` | `#040714` | App background: night blue, under the night sky glow (night theme, 2026-12-15; was `#05051D`) |
+| `surface-1` | `#1A1D2B` (derived, graphite navy) | Panels, nav, dock, cards |
+| `surface-2` | `#242838` (derived) | Lifted/focused tile, options, chips |
+| `surface-3` | `#30354A` (derived) | Tracks, selected option, disabled fills |
+| `line` | `#3B4157` (derived) | 2 px outlines on pending tiles and inputs |
+| `text` / `text-2` / `text-3` | `#F9F9F9` / `#C4C8D6` / `#9AA1B5` (derived, AA on `surface-2`) | Primary text, secondary text, and placeholder/inactive text |
 | `primary` / `on-primary` | `#6254E8` / `#FFFFFF` (5.3:1) | The single primary action per view |
 | `primary-press` | derived | Pressed or hover state of the primary fill |
-| `focus`, `progress` / `on-progress` | `#38D9B5` / `#0B2A23` (derived) | Focus ring, the current item's ring, progress fills, mastered (always with a check) |
+| `focus` / `on-focus` | `#4CC9F0` / `#04202B` (derived) | Night cyan: focus ring, the selected or current item's ring, checked boxes (night theme, 2026-12-15; was mint) |
+| `progress` / `on-progress` | `#38D9B5` / `#0B2A23` (derived) | Progress fills and mastered, always with a check and a word |
 | `reward` / `on-reward` | `#FFCA68` / dark ink (derived) | Celebrations only |
 | `reinforce` / `on-reinforce` | `#FF8A5C` / `#2A0F04` (kept) | «A reforzar», always with the word |
 | `danger` | `#FF8291` | Guardian-side destructive confirmations and form errors only |
 | `brand-gradient` | `#6254E8` 0-55 % → `#338BCB` 80 % → `#38D9B5` 100 %, at 100° | The hero accent stroke only; the logo uses flat colors (X01-R01) |
 | `subjectArt` | unchanged (art only) | Cover art and fallbacks |
-| radius | `card` 16, `control` 12, `pill` 999 | Cards and covers, controls, chips |
+| radius | `card` 12, `control` 10, `pill` 999 | Cards and covers, controls, chips (night theme, 2026-12-15; was 16 / 12) |
+
+### Night theme (2026-12-15)
+
+The look takes the mood of a streaming catalog at night: a near-black blue ground lit from above, graphite cards with depth, and a white ring that lifts what you point at. Violet stays the brand and the one primary action; cyan is the cool accent; mint keeps its single meaning, progress. Nothing of another product's identity (logos, type, art) is used. Effects live in `apps/app/src/theme/effects.ts` and use React Native's own `boxShadow` and background gradients, with no new dependency.
+
+| Effect | Value | Use |
+|---|---|---|
+| Night sky | Radial glow at the top center: violet `#6254E8` at 30 % fading through cyan `#4CC9F0` at 10 % to clear by 70 % of the height, over `ground` | The background of every full screen |
+| Card | Vertical gradient `#252938` → `surface-1`, 1 px hairline `#F9F9F9` at 8 %, shadow `0 12px 20px -12px` black 75 % | Rows, tray pages, panels |
+| Lift | 2 px ring `#F9F9F9` at 85 % and a deep shadow (`0 26px 30px -10px` black 69 %), scale 1.02 (covers 1.04, within the motion cap) | A card or cover on hover, focus or press |
+| Primary glow | Violet gradient `#7466FF` → `#5A4BE0`, inner top highlight, a thin cyan lower edge and a violet glow below | The one primary button |
+| Glass bar | `ground` at 72 % with a 14 px blur and a top hairline | The web tab bar and other edge-docked chrome |
+| Cover fade | Bottom-up fade from `ground` at 85 % to clear at 55 % | Cover titles over art |
+
+The lift ring is white, not cyan, so it reads on any cover art; keyboard focus uses the cyan `focus` ring.
 
 ### Type ramp, primary level
 
@@ -100,11 +116,66 @@ Once B3 lands, the server's `reasonCode` replaces this mapping. The wording stay
 
 ### Session placement (X01-R11)
 
-FE-SES-01 is unchanged. `TutorAvatar` sits in the conversation zone header:
-- 48 px on phone, 64 px on tablet and desktop;
+FE-SES-01 is unchanged. `TutorAvatar` is the teacher at the board, in the whiteboard zone (M05-R08); open question 11 waits on Jose:
+- tablet and desktop: Frankie stands to the left of the whiteboard blocks at 200 px, aligned to the bottom of the zone, with the board title and caption above both;
+- phone: Frankie leads the whiteboard header at 120 px, next to the title, the caption and «Ocultar», so he stays on screen when the board is hidden;
 - its state follows the stream: `message.delta` → explaining; waiting for the student → listening; a `help` hint → hint; `pillar.updated` understood → celebrating; `suggest_break` → resting; a stream error → recoverable error.
 
 The explanation player keeps its avatar slot (DESIGN.md) and uses the chosen style. Neither slot renders on assessment or verification screens.
+
+### Rive avatar (X01-R17, X01-R19)
+
+Rive is the animation format for the avatar. This settles DESIGN.md open item (2) for the avatar; the animation bank stays open, and task 9 updates DESIGN.md.
+
+**The file contract.** Every style file has the same shape, so `TutorAvatar` does not know which style it draws:
+
+| Part | Value |
+|---|---|
+| File | `apps/app/assets/tutor/frankie_<style>.riv` (`friendly`, `dynamic`), images embedded, ≤ 1.5 MB |
+| Artboard | `Frankie`, 512 × 512, transparent |
+| State machine | `Tutor` |
+| `state` (number) | 0 greeting · 1 listening · 2 explaining · 3 thinking · 4 hint · 5 celebrating · 6 resting · 7 error. Same order as the session's `AvatarState`, mapped by a table, never by array position |
+| `talking` (bool) | the mouth follows `viseme` while true, and rests otherwise |
+| `viseme` (number) | 0-9, see *Lip movement* |
+| `still` (bool) | one still pose: no loops, blink or mouth |
+
+The file owns the motion per state (idle bob, blink, the arm), so changing the art never changes app code. The working source is `art/frankie/` (`README.md` documents the rig).
+
+**Component.**
+- `TutorAvatar` keeps its props (`state`, `tutorStyle`, `size`) and its accessible label.
+- Inside, a `RiveTutor` view sets the inputs on each change. When Reduce Motion is on, it sets `still` and never sets `talking`.
+- Until the file reports it loaded, and on any load error, the component shows the still image instead (X01-R19): `apps/app/assets/tutor/<style>/<n>_<state>.webp`, the same eight stills that `art/frankie/<style>/states/` holds.
+- On web, the stills, until open question 8 is answered.
+
+**New dependency.** `@rive-app/react-native` (MIT). It has native code, so it needs a development build instead of Expo Go (open question 7). It is added in task 6b, only after the human approves it.
+
+### Lip movement (X01-R18)
+
+Device voices (`expo-speech`) say when speech starts and ends, but not which sound is playing. The mouth is therefore approximate: a schedule built from the text, started and stopped by the speech events.
+
+- `textToVisemes(text)` (pure, in `features/session/`) turns the text being read into a list of `{ viseme, ms }`.
+- `useLipSync` plays that list while the `Speaker` reports the segment is speaking. On end, stop or error, it sets `talking` false and `viseme` 0.
+- Where the platform reports word boundaries, the schedule jumps to that word to stay in step.
+- The `Speaker` interface (app-internal, not `packages/contracts`) gains start and end callbacks per segment. Nothing is logged (M05-R22).
+
+**Map for Spanish** (English segments use the same map on their letters):
+
+| Viseme | Mouth | Letters |
+|---|---|---|
+| 0 | rest | spaces, punctuation, digits read as pauses |
+| 1 | A | a, á |
+| 2 | E | e, é, i, í, y as a vowel |
+| 3 | O | o, ó |
+| 4 | U | u, ú, ü |
+| 5 | M/B/P | m, b, p, v (in Spanish v sounds like b) |
+| 6 | F/V | f |
+| 7 | L | l, t, d, n, ñ |
+| 8 | S | s, z, x, c before e/i, ch, ll, y before a vowel |
+| 9 | R | r, rr, j, g, k, q, c otherwise |
+
+h adds nothing, and a repeated viseme is merged.
+
+**Timing (start values, tuned by eye in task 6b):** about 60 ms per letter, 120 ms for a space or comma, and 300 ms for a full stop or question mark, all scaled by the speech rate.
 
 ## Dependencies (Developer B)
 
@@ -131,7 +202,9 @@ Other dependencies:
 ## Assets (design, not code)
 
 - **Logotype and isotype:** SVG, monochrome variant, readable at 24 px.
-- **The two Frankie styles:** 8 states each, transparent background, as stills (WebP or PNG) plus an optional Rive/Lottie loop per state. The animation format is still undecided (DESIGN.md open item).
+- **The two Frankie styles:** per style, one Rive file with the contract in *Rive avatar*, plus 8 stills (WebP, transparent) for the fallback.
+  - Frankie Amigable is assembled: `art/frankie/frankie_friendly.riv` (1.1 MB), waiting for Jose's approval (open question 9).
+  - Frankie Dinámico: the pieces are cut (`art/frankie/dynamic/`); the rig is still to do.
 - **The cover library:** 2:3 art without text per `subjectCode × interestId` (5 × 12 = 60), plus 16:9 hero crops.
   - A pilot subset is enough to start (open question 5).
   - Never per child, never with identifiable data.
@@ -148,3 +221,7 @@ Until the art arrives, `assets/covers/_placeholder/` and `assets/tutor/_placehol
 - **Mint for both focus and mastered** could blur states. Mastered always carries a check and a word, and focus is a ring, never a fill.
 - **Two tutor styles could drift pedagogically** through prompt wording. B2 keeps the style to tone, and the evals check that both styles keep the same Socratic rules.
 - **Art bottleneck.** Placeholders keep the work moving, but children will not "fall in love" with placeholders. The pilot needs at least the final Frankie stills and the covers of the pilot subjects.
+- **Rive splash on free exports.** A file exported from a free Rive account plays a Rive splash before the first frame. The app does not hide it; removing it needs a paid workspace (open question 10).
+- **Rive's native code** removes Expo Go from the workflow and adds app size. The stills (X01-R19) keep every screen working if the runtime is missing, fails, or is turned off for a platform.
+- **Approximate lip movement can look off** when the voice runs faster or slower than the estimate. The mouth only moves while the voice is audible, and it rests at every pause and at the end. Exact sync is out of scope.
+- **WebP inside the `.riv`.** The file stores its large images as WebP. Task 6b checks that they render on iOS, Android and web; if one platform fails, the file is exported again with PNG images, within the 1.5 MB budget.

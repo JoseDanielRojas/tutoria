@@ -31,6 +31,14 @@ One task per PR (`feat/<req-id>-<slug>`), in order. Owner: Developer A unless ma
   - persisted through a `StudentsApi.setTutorStyle()` interface; local until B1.
 
   Covers X01-R10, X01-R11 (avatar part). Test: component (X01-AC07).
+- [ ] 6b. **Rive avatar and lip movement:**
+  - add `@rive-app/react-native` (only after the human approves the dependency and open question 7) and move the app to development builds;
+  - `RiveTutor` inside `TutorAvatar`, with the still-image fallback and `still` for Reduce Motion;
+  - `textToVisemes` and `useLipSync`, and start/end callbacks on the `Speaker`;
+  - `assets/tutor/frankie_friendly.riv` and the friendly stills, once Jose approves the art (open question 9);
+  - check the WebP images render on iOS, Android and web (open question 8).
+
+  Covers X01-R17, X01-R18, X01-R19. Test: `textToVisemes.test.ts` (X01-AC16), component with a mocked Rive view and a fake speaker (X01-AC12 to X01-AC15), plus a manual check on one iOS and one Android device.
 - [ ] 7. **Materias and mission detail (FE-STU-02).** Covers X01-R09. Test: component plus Playwright at 3 widths.
 - [ ] 8. **`GuardianProgressCard` and the Reportes restyle (FE-RPT-01).** Covers X01-R12. Test: component (X01-AC09).
 - [ ] 9. **Finish:**
@@ -52,6 +60,6 @@ The session placement of `TutorAvatar` (X01-R11, X01-AC08) ships with the M05 tu
 
 ## Design deliverables [D]
 - [ ] D1. Final logotype and isotype (SVG).
-- [ ] D2. Frankie Amigable and Frankie Dinámico, 8 states each.
+- [ ] D2. Frankie Amigable and Frankie Dinámico, 8 states each: one `.riv` per style with the contract in design *Rive avatar*, plus 8 stills. Friendly is assembled (`art/frankie/frankie_friendly.riv`); Dynamic is still to rig.
 - [ ] D3. The cover library, pilot subjects first, plus hero crops.
 - [ ] D4. App icon and splash.

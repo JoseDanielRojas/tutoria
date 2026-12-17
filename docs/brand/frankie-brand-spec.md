@@ -45,7 +45,7 @@ FRANKIE TUTORIA is a personal study companion for school-age children. It knows 
 
 ```css
 :root {
-  --bg: #05051D; /* deep space blue, 2026-12-03 (v1.0: #101329) */
+  --bg: #040714; /* night blue, night theme 2026-12-15 (was #05051D; v1.0: #101329) */
   --surface: #16163E;
   --surface-raised: #1F1F4C;
   --primary: #6254E8;

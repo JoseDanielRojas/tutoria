@@ -13,7 +13,7 @@ FRANKIE TUTORIA es el compañero de estudio personalizado de niños en edad esco
 ## 3. Tokens de diseño (propuesta)
 ```css
 :root {
-  --bg: #05051D; /* azul espacial, 2026-12-03 (v1.0: #101329) */
+  --bg: #040714; /* azul noche, tema noche 2026-12-15 (antes #05051D; v1.0: #101329) */
   --surface: #16163E;
   --surface-raised: #1F1F4C;
   --primary: #6254E8;
