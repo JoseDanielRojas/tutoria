@@ -116,8 +116,9 @@ Once B3 lands, the server's `reasonCode` replaces this mapping. The wording stay
 
 ### Session placement (X01-R11)
 
-FE-SES-01 is unchanged. `TutorAvatar` sits in the conversation zone header:
-- 48 px on phone, 64 px on tablet and desktop (proposed in open question 11: 120 px on phone, and 200 px standing to the left of the whiteboard on tablet and desktop);
+FE-SES-01 is unchanged. `TutorAvatar` is the teacher at the board, in the whiteboard zone (M05-R08); open question 11 waits on Jose:
+- tablet and desktop: Frankie stands to the left of the whiteboard blocks at 200 px, aligned to the bottom of the zone, with the board title and caption above both;
+- phone: Frankie leads the whiteboard header at 120 px, next to the title, the caption and «Ocultar», so he stays on screen when the board is hidden;
 - its state follows the stream: `message.delta` → explaining; waiting for the student → listening; a `help` hint → hint; `pillar.updated` understood → celebrating; `suggest_break` → resting; a stream error → recoverable error.
 
 The explanation player keeps its avatar slot (DESIGN.md) and uses the chosen style. Neither slot renders on assessment or verification screens.
