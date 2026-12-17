@@ -28,13 +28,63 @@ const BOARD_DOM = { matchContents: true, scrollEnabled: false } as const;
  * Frankie sits at the top of the board (M05-R08), in the header row so the phone shows them even
  * with the board hidden, and leaves while a verification question waits for an answer.
  */
+/**
+ * SPIKE (spec PR #74): Frankie larger, as a teacher at the board. On wide screens he stands to the
+ * left of the board; on the phone he leads the header row. The spec sizes (72/48) are unchanged
+ * until Jose agrees.
+ */
+const TEACHER_WIDE = 200;
+const TEACHER_PHONE = 120;
+
 export function BoardPanel({ blocks, avatar, open, wide, onToggle }: BoardPanelProps) {
   const { t } = useTranslation();
   const shown = wide || open;
+  const board = shown ? (
+    blocks.length === 0 ? (
+      <Text className="font-sans text-secondary text-text-3">{t('session.board.empty')}</Text>
+    ) : (
+      <ScrollView className={wide ? 'flex-1' : 'max-h-[240px]'} contentContainerClassName="gap-s3">
+        <Whiteboard blocks={blocks} labels={{ page: t('session.board.page') }} dom={BOARD_DOM} />
+      </ScrollView>
+    )
+  ) : null;
+
+  if (wide) {
+    return (
+      <View className="flex-1 gap-s2 rounded-card bg-surface-1 p-s3">
+        <View className="gap-s1">
+          <Text
+            accessibilityRole="header"
+            className="font-sans text-caption font-bold uppercase tracking-wider text-text-3"
+          >
+            {t('session.board.title')}
+          </Text>
+          {avatar ? (
+            <Text
+              importantForAccessibility="no"
+              accessibilityElementsHidden
+              className="font-sans text-caption text-text-2"
+            >
+              {t('tutor.avatar.caption', { state: t(`tutor.avatar.states.${avatar}`) })}
+            </Text>
+          ) : null}
+        </View>
+        <View className="flex-1 flex-row gap-s3">
+          {avatar ? (
+            <View style={{ width: TEACHER_WIDE, justifyContent: 'flex-end' }}>
+              <TutorAvatar state={avatar} size={TEACHER_WIDE} />
+            </View>
+          ) : null}
+          <View className="flex-1">{board}</View>
+        </View>
+      </View>
+    );
+  }
+
   return (
-    <View className={`gap-s2 rounded-card bg-surface-1 p-s3 ${wide ? 'flex-1' : ''}`}>
+    <View className="gap-s2 rounded-card bg-surface-1 p-s3">
       <View className="flex-row items-center gap-s3">
-        {avatar ? <TutorAvatar state={avatar} size={wide ? 72 : 48} /> : null}
+        {avatar ? <TutorAvatar state={avatar} size={TEACHER_PHONE} /> : null}
         <View className="flex-1 gap-s1">
           <Text
             accessibilityRole="header"
@@ -53,39 +103,22 @@ export function BoardPanel({ blocks, avatar, open, wide, onToggle }: BoardPanelP
             </Text>
           ) : null}
         </View>
-        {wide ? null : (
-          <Pressable
-            onPress={() => onToggle(!open)}
-            accessibilityRole="button"
-            accessibilityState={{ expanded: open }}
-            accessibilityLabel={`${t('session.board.title')}: ${
-              open ? t('session.board.hide') : t('session.board.show')
-            }`}
-            hitSlop={8}
-            className="min-h-tap min-w-tap items-end justify-center"
-          >
-            <Text className="font-sans text-secondary text-text-2">
-              {open ? `▲ ${t('session.board.hide')}` : `▼ ${t('session.board.show')}`}
-            </Text>
-          </Pressable>
-        )}
+        <Pressable
+          onPress={() => onToggle(!open)}
+          accessibilityRole="button"
+          accessibilityState={{ expanded: open }}
+          accessibilityLabel={`${t('session.board.title')}: ${
+            open ? t('session.board.hide') : t('session.board.show')
+          }`}
+          hitSlop={8}
+          className="min-h-tap min-w-tap items-end justify-center"
+        >
+          <Text className="font-sans text-secondary text-text-2">
+            {open ? `▲ ${t('session.board.hide')}` : `▼ ${t('session.board.show')}`}
+          </Text>
+        </Pressable>
       </View>
-      {shown ? (
-        blocks.length === 0 ? (
-          <Text className="font-sans text-secondary text-text-3">{t('session.board.empty')}</Text>
-        ) : (
-          <ScrollView
-            className={wide ? 'flex-1' : 'max-h-[240px]'}
-            contentContainerClassName="gap-s3"
-          >
-            <Whiteboard
-              blocks={blocks}
-              labels={{ page: t('session.board.page') }}
-              dom={BOARD_DOM}
-            />
-          </ScrollView>
-        )
-      ) : null}
+      {board}
     </View>
   );
 }

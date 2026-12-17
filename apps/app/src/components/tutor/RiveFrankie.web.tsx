@@ -1,5 +1,5 @@
 import { Fit, Layout, useRive, useStateMachineInput } from '@rive-app/react-webgl2';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
 import type { AvatarState } from '@/features/session/session-reducer';
 
@@ -25,7 +25,10 @@ const STATE_NUMBER: Record<AvatarState, number> = {
 const MACHINE = 'Tutor';
 
 export function RiveFrankie({ state, still, talking, viseme, size, onFailed }: RiveFrankieProps) {
+  // The WebGL canvas is black until the file draws its first frame: keep it invisible until then.
+  const [ready, setReady] = useState(false);
   const { rive, RiveComponent } = useRive({
+    onLoad: () => setReady(true),
     src: '/tutor/frankie_friendly.riv',
     artboard: 'Frankie',
     stateMachines: MACHINE,
@@ -52,5 +55,15 @@ export function RiveFrankie({ state, still, talking, viseme, size, onFailed }: R
     if (visemeInput) visemeInput.value = still ? 0 : viseme;
   }, [visemeInput, viseme, still]);
 
-  return <RiveComponent style={{ width: size, height: size }} aria-hidden />;
+  return (
+    <RiveComponent
+      style={{
+        width: size,
+        height: size,
+        opacity: ready ? 1 : 0,
+        transition: still ? undefined : 'opacity 200ms ease-out',
+      }}
+      aria-hidden
+    />
+  );
 }
