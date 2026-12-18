@@ -9,6 +9,7 @@
 // Output: public/tutor/voice-demo/ (git-ignored): one mp3 per line and index.json.
 
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { createInterface } from 'node:readline/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -89,7 +90,19 @@ function charTimes(text, alignment) {
   return [...starts, Math.round((ends[ends.length - 1] ?? 0) * 1000)];
 }
 
-async function make(voiceId, name) {
+/** With no voice id on the command line, ask for it (paste from ElevenLabs' "Copy voice ID"). */
+async function voiceIdFrom(arg) {
+  if (arg) return arg;
+  const rl = createInterface({ input: process.stdin, output: process.stdout });
+  const answer = await rl.question(
+    'Pega el ID de la voz (ElevenLabs: Voces > Mi voz > ⋮ > Copiar ID de voz) y pulsa Enter: ',
+  );
+  rl.close();
+  return answer.trim();
+}
+
+async function make(arg, name) {
+  const voiceId = await voiceIdFrom(arg);
   if (!/^[A-Za-z0-9]+$/.test(voiceId ?? '')) {
     console.error('Usage: node scripts/voice-demo.mjs make <voiceId> [name]');
     process.exit(1);
@@ -118,7 +131,11 @@ async function make(voiceId, name) {
 
 const [command, ...args] = process.argv.slice(2);
 if (command === 'voices') await listVoices();
-else if (command === 'make') await make(args[0], args.slice(1).join(' '));
+else if (command === 'make') {
+  // `make "Frankie Amigable"` (a name with a space, no id) asks for the id.
+  const hasId = args[0] && /^[A-Za-z0-9]+$/.test(args[0]);
+  await make(hasId ? args[0] : '', (hasId ? args.slice(1) : args).join(' '));
+}
 else {
   console.log('node scripts/voice-demo.mjs voices | make <voiceId> [name]');
 }
