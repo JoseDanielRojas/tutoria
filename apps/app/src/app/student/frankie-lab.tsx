@@ -60,6 +60,15 @@ export default function FrankieLab() {
   const speaker = useMemo(() => createSpeaker(), []);
   const voices = useDemoVoices();
   const audio = useRef<HTMLAudioElement | null>(null);
+  // Each style speaks with its own voice: "Frankie Dinámico" for dynamic, any other for friendly.
+  const style =
+    Platform.OS === 'web'
+      ? (new URLSearchParams(window.location.search).get('frankie') ?? 'friendly')
+      : 'friendly';
+  const styleVoices = voices.filter(
+    (v) => (/din[aá]mico/i.test(v.name) ? 'dynamic' : 'friendly') === style,
+  );
+  const shownVoices = styleVoices.length > 0 ? styleVoices : voices;
 
   const stopClip = () => {
     audio.current?.pause();
@@ -100,22 +109,20 @@ export default function FrankieLab() {
           {[
             { key: 'friendly', label: 'Amigable', search: '' },
             { key: 'dynamic', label: 'Dinámico', search: '?frankie=dynamic' },
-          ].map((style) => {
-            const selected =
-              (new URLSearchParams(window.location.search).get('frankie') ?? 'friendly') ===
-              style.key;
+          ].map((option) => {
+            const selected = style === option.key;
             return (
               <Pressable
-                key={style.key}
+                key={option.key}
                 onPress={() => {
-                  window.location.search = style.search;
+                  window.location.search = option.search;
                 }}
                 accessibilityRole="button"
                 accessibilityState={{ selected }}
                 className={selected ? 'bg-progress' : 'bg-surface-2'}
                 style={{ paddingHorizontal: 16, minHeight: 44, justifyContent: 'center', borderRadius: 12 }}
               >
-                <Text className={selected ? 'text-on-progress' : 'text-text'}>{style.label}</Text>
+                <Text className={selected ? 'text-on-progress' : 'text-text'}>{option.label}</Text>
               </Pressable>
             );
           })}
@@ -169,7 +176,7 @@ export default function FrankieLab() {
           <Text className="text-text">Callar</Text>
         </Pressable>
       </View>
-      {voices.map((voice) => (
+      {shownVoices.map((voice) => (
         <View key={voice.voiceId} style={{ gap: 8, alignItems: 'center' }}>
           <Text className="text-text" style={{ fontWeight: '700' }}>
             Voz en la nube: {voice.name} ({voice.model})

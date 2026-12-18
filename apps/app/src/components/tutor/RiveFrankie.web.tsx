@@ -1,5 +1,5 @@
 import { Fit, Layout, useRive, useStateMachineInput } from '@rive-app/react-webgl2';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import type { AvatarState } from '@/features/session/session-reducer';
 
@@ -53,6 +53,27 @@ export function RiveFrankie({ state, still, talking, viseme, size, onFailed }: R
   useEffect(() => {
     if (stateInput) stateInput.value = STATE_NUMBER[state];
   }, [stateInput, state]);
+
+  // SPIKE: a short hop (squash, then stretch) hides the instant pose swap. Skipped on the first
+  // state, in still mode and when the student asked the system for reduced motion.
+  const hopTarget = useRef<HTMLDivElement | null>(null);
+  const previousState = useRef(state);
+  useEffect(() => {
+    if (previousState.current === state) return;
+    previousState.current = state;
+    const element = hopTarget.current;
+    if (!element || still || !ready) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    element.animate(
+      [
+        { transform: 'scale(1, 1)' },
+        { transform: 'scale(1.04, 0.95)', offset: 0.35 },
+        { transform: 'translateY(-2%) scale(0.98, 1.03)', offset: 0.7 },
+        { transform: 'scale(1, 1)' },
+      ],
+      { duration: 240, easing: 'ease-out' },
+    );
+  }, [state, still, ready]);
   useEffect(() => {
     if (stillInput) stillInput.value = still;
   }, [stillInput, still]);
@@ -64,14 +85,16 @@ export function RiveFrankie({ state, still, talking, viseme, size, onFailed }: R
   }, [visemeInput, viseme, still]);
 
   return (
-    <RiveComponent
-      style={{
-        width: size,
-        height: size,
-        opacity: ready ? 1 : 0,
-        transition: still ? undefined : 'opacity 200ms ease-out',
-      }}
-      aria-hidden
-    />
+    <div ref={hopTarget} style={{ width: size, height: size, transformOrigin: '50% 100%' }}>
+      <RiveComponent
+        style={{
+          width: size,
+          height: size,
+          opacity: ready ? 1 : 0,
+          transition: still ? undefined : 'opacity 200ms ease-out',
+        }}
+        aria-hidden
+      />
+    </div>
   );
 }
