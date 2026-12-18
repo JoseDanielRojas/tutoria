@@ -24,12 +24,20 @@ const STATE_NUMBER: Record<AvatarState, number> = {
 
 const MACHINE = 'Tutor';
 
+// SPIKE: `?frankie=dynamic` loads Frankie Dinámico (same artboard, inputs and state machine).
+function riveSource(): string {
+  const dynamic =
+    typeof window !== 'undefined' &&
+    new URLSearchParams(window.location.search).get('frankie') === 'dynamic';
+  return dynamic ? '/tutor/frankie_dynamic.riv' : '/tutor/frankie_friendly.riv';
+}
+
 export function RiveFrankie({ state, still, talking, viseme, size, onFailed }: RiveFrankieProps) {
   // The WebGL canvas is black until the file draws its first frame: keep it invisible until then.
   const [ready, setReady] = useState(false);
   const { rive, RiveComponent } = useRive({
     onLoad: () => setReady(true),
-    src: '/tutor/frankie_friendly.riv',
+    src: riveSource(),
     artboard: 'Frankie',
     stateMachines: MACHINE,
     autoplay: true,

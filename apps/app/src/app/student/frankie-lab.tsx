@@ -95,7 +95,40 @@ export default function FrankieLab() {
       <Text className="text-text" style={{ fontSize: 20, fontWeight: '700' }}>
         Frankie (prueba Rive)
       </Text>
-      <TutorAvatar state={state} size={320} />
+      {Platform.OS === 'web' ? (
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          {[
+            { key: 'friendly', label: 'Amigable', search: '' },
+            { key: 'dynamic', label: 'Dinámico', search: '?frankie=dynamic' },
+          ].map((style) => {
+            const selected =
+              (new URLSearchParams(window.location.search).get('frankie') ?? 'friendly') ===
+              style.key;
+            return (
+              <Pressable
+                key={style.key}
+                onPress={() => {
+                  window.location.search = style.search;
+                }}
+                accessibilityRole="button"
+                accessibilityState={{ selected }}
+                className={selected ? 'bg-progress' : 'bg-surface-2'}
+                style={{ paddingHorizontal: 16, minHeight: 44, justifyContent: 'center', borderRadius: 12 }}
+              >
+                <Text className={selected ? 'text-on-progress' : 'text-text'}>{style.label}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      ) : null}
+      <TutorAvatar
+        state={state}
+        size={
+          Platform.OS === 'web'
+            ? Number(new URLSearchParams(window.location.search).get('size')) || 320
+            : 320
+        }
+      />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' }}>
         {STATES.map((s) => (
           <Pressable
