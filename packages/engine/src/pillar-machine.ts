@@ -41,6 +41,12 @@ export interface PillarState {
   accelerated: boolean;
   /** Consecutive wrong answers in guided practice. */
   practiceMisses: number;
+  /**
+   * Wrong answers in independent practice since the last approach change. Reaching
+   * `maxPracticeMisses` counts as a failed verification, so alternating right and wrong
+   * between guided and independent practice cannot keep a pillar open forever (BE-ENG-12).
+   */
+  independentMisses: number;
   /** ISO-8601 UTC. */
   understoodAt: string | null;
 }
@@ -172,7 +178,7 @@ export interface EngineConfig {
   frustrationWrongStreak: number;
   /** Short-message rule: messages must be shorter than this (characters). */
   frustrationShortMessageChars: number;
-  /** Consecutive wrong guided-practice answers that count as a failed verification. */
+  /** Wrong guided-practice answers in a row, or independent-practice misses per approach, that count as a failed verification. */
   maxPracticeMisses: number;
   approachOrder: readonly Approach[];
 }
@@ -248,6 +254,7 @@ export const createSessionState = (input: CreateSessionStateInput): SessionEngin
     failures: 0,
     accelerated: false,
     practiceMisses: 0,
+    independentMisses: 0,
     understoodAt: null,
   })),
   currentObjectiveId: null,
@@ -403,6 +410,7 @@ class Turn {
   failVerification(p: PillarState): StepResult {
     p.failures += 1;
     p.practiceMisses = 0;
+    p.independentMisses = 0;
     const unused = this.config.approachOrder.find((a) => !p.approachesTried.includes(a));
     if (p.failures >= this.config.maxApproachesPerPillar || unused === undefined) {
       p.status = 'needs_reinforcement';
@@ -449,6 +457,16 @@ class Turn {
     this.s.recentMessageLengths = [...this.s.recentMessageLengths, length].slice(-3);
   }
 
+  /**
+   * BE-ENG-10: a failed accelerated verification means the shortcut did not hold. Go back to
+   * the base explanation at normal difficulty; it is not a failure, since nothing was explained yet.
+   */
+  dropAcceleration(p: PillarState): StepResult {
+    p.accelerated = false;
+    this.moveTo(p, 'explain');
+    return this.pillarDirective(p, 'explain', true);
+  }
+
   onStart(): StepResult {
     const p = this.current();
     if (p) return this.pillarDirective(p, 'resume', true);
@@ -480,6 +498,7 @@ class Turn {
           this.moveTo(p, 'guided_practice');
           return this.pillarDirective(p, 'guided_practice', true);
         }
+        if (p.step === 'verify' && p.accelerated) return this.dropAcceleration(p);
         return this.failVerification(p);
       case 'guided_practice':
         if (event.correct) {
@@ -506,6 +525,8 @@ class Turn {
           });
           return this.advance();
         }
+        p.independentMisses += 1;
+        if (p.independentMisses >= this.config.maxPracticeMisses) return this.failVerification(p);
         this.moveTo(p, 'guided_practice');
         return this.pillarDirective(p, 'guided_practice', true);
       /* v8 ignore next 2 -- 'done' pillars are terminal and never current */
@@ -532,6 +553,7 @@ class Turn {
           this.moveTo(p, 'explain');
           return this.pillarDirective(p, 'explain', true);
         }
+        if (p.step === 'verify' && p.accelerated) return this.dropAcceleration(p);
         return this.failVerification(p);
       case 'hint':
         p.hintLevel = Math.min(this.config.maxHintLevel, p.hintLevel + 1);
