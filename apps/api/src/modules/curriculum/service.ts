@@ -1,4 +1,5 @@
 import type {
+  CatalogSubject,
   LearningObjective,
   StudentSubject,
   Topic,
@@ -32,6 +33,24 @@ async function currentSchoolYear(tx: Tx, now: Date): Promise<number> {
   const family = await tx.selectFrom('families').select('timezone').executeTakeFirst();
   const timeZone = family?.timezone ?? 'UTC';
   return Number(new Intl.DateTimeFormat('en-US', { timeZone, year: 'numeric' }).format(now));
+}
+
+/**
+ * `GET /v1/subjects` [BE-AUTH-14]: the global subject catalog (readable by every signed-in user
+ * under RLS), ordered by Spanish name. Used by the add-student form and the material review.
+ */
+export async function listSubjectCatalog(
+  api: ApiDeps,
+  auth: MemberAuth,
+): Promise<CatalogSubject[]> {
+  return withUserContext(api.db, auth.claims, (tx) =>
+    tx
+      .selectFrom('subjects')
+      .select(['id', 'code', 'name_es as nameEs', 'name_en as nameEn', 'is_language as isLanguage'])
+      .orderBy('name_es')
+      .orderBy('id')
+      .execute(),
+  );
 }
 
 /**

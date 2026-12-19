@@ -1,6 +1,7 @@
 import {
   LearningObjective,
   StudentSubjectList,
+  SubjectCatalogResponse,
   TopicDetail,
   TopicList,
   TopicListQuery,
@@ -19,6 +20,7 @@ import { rateLimit } from '../../lib/rate-limit.ts';
 import { parseId, parseJson } from '../../lib/validate.ts';
 import {
   getTopic,
+  listSubjectCatalog,
   listStudentSubjects,
   listStudentTopics,
   updateObjective,
@@ -29,6 +31,12 @@ import {
 export function curriculumRoutes(api: ApiDeps): Hono<AppEnv> {
   const r = new Hono<AppEnv>();
   const guard = [authenticate(api.auth), rateLimit(api.rateLimiter)] as const;
+
+  // BE-AUTH-14: global subject catalog (add-student form, material review).
+  r.get('/subjects', ...guard, async (c) => {
+    const auth = requireGuardianOrStudent(c);
+    return c.json(SubjectCatalogResponse.parse({ subjects: await listSubjectCatalog(api, auth) }));
+  });
 
   r.get('/students/:id/subjects', ...guard, async (c) => {
     const auth = requireGuardianOrStudent(c);

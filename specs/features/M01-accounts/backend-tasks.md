@@ -1,6 +1,6 @@
 # M01 Accounts, profiles and consent: backend tasks
 
-Developer B slice of M01. Frontend spec, design and tasks: `spec.md`, `design.md`, `tasks.md` in this folder (Developer A). Backend behavior: `specs/backend.md` §3 (BE-AUTH-01..12), `specs/database.md` DB-10, DB-11, DB-13. One task per PR, in order.
+Developer B slice of M01. Frontend spec, design and tasks: `spec.md`, `design.md`, `tasks.md` in this folder (Developer A). Backend behavior: `specs/backend.md` §3 (BE-AUTH-01..14), `specs/database.md` DB-10, DB-11, DB-13. One task per PR, in order.
 
 - [x] B0. Monorepo scaffold, CI, local Supabase on Postgres 17 (FE task 0c) — BE-X-03/04/06/10, DB-05. PR #5.
 - [x] B1. Contracts for M1: `MeResponse`, `OnboardingRequest`, `CreateStudentRequest`, `StudentPinRequest`, `GuardianPinRequest`, `GuardianPinVerify`, `PairDeviceRequest/Response`, `DeviceList`, `StudentSessionRequest/Response`, `ConsentList`, `ConsentRequest`, `LegalVersions`, `AVATAR_IDS`; error codes `PIN_LOCKED`, `DEVICE_REVOKED`, `RECENT_AUTH_REQUIRED` (FE task 0a) — test: schema tests.
@@ -14,5 +14,6 @@ Developer B slice of M01. Frontend spec, design and tasks: `spec.md`, `design.md
 - [x] B9. Review follow-ups (PR #8): `PIN_INCORRECT` (422, `attemptsRemaining`) for wrong PINs, unknown device / wrong secret → `DEVICE_REVOKED`, optional `pin` in `POST /v1/students`, `RateLimitedDetails`, `PinIncorrectDetails`, `Locale` enum — BE-X-04, BE-AUTH-02, 05, 07, 09, 10, test: schema + integration.
 - [x] B10. School: `GET /v1/schools?q=` and free-text `schoolName` (`students.school_name`) — BE-AUTH-13, BE-AUTH-02, DB-17, test: schema + integration.
 - [x] B11. Review follow-ups (PR #8 approval notes): rate limits and `Idempotency-Key` entries in Postgres, shared by every API machine and kept across restarts; escalating PIN lockouts (15 min, 1 h, 24 h); `X-Forwarded-For` only with `TRUST_X_FORWARDED_FOR` — BE-X-07, BE-X-08, BE-AUTH-05, BE-AUTH-10, DB-13, DB-23, test: unit + integration + `pnpm db:test`.
+- [x] B12. Subject catalog: `GET /v1/subjects` for the add-student subject picker (E2E run 2026-12-19: a new student had no subjects, so the material review could not be confirmed) — BE-AUTH-14, test: schema + integration.
 
 Open (needs a decision before B8 ships on web): device secret storage on web (httpOnly cookie for `/v1/student-sessions/refresh`?), see `design.md` Risks.
