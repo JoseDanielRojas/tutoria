@@ -109,7 +109,8 @@ Note: RLS protects **between families and between siblings**. A student's write 
 
 - `supabase migration new <name>` → write SQL → `pnpm db:reset` → `pnpm db:types` → `pnpm db:test`.
 - Never edit an applied migration. Destructive changes go in two steps (add + backfill, then drop).
-- Seed (`supabase/seed.sql`): subjects (Español, Matemáticas, Estudios Sociales, Ciencias, Inglés, Francés), demo family with two students, sample template curriculum for the pilot grades.
+- Subject catalog (Español, Matemáticas, Estudios Sociales, Ciencias, Inglés, Francés): a data migration (`20261204000100_subjects_catalog.sql`), so it exists in every environment, not only after a local `db reset`.
+- Seed (`supabase/seed.sql`, local only): demo family with two students, sample template curriculum for the pilot grades.
 
 ## 7. Open points
 
