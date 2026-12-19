@@ -71,11 +71,49 @@ const isSafe = (node: MathNode): boolean => {
   return safe;
 };
 
+/** Longest input accepted. School answers and steps are far shorter. */
+export const MAX_MATH_INPUT_LENGTH = 200;
+/** Largest exponent accepted in a power whose exponent is a constant expression. */
+export const MAX_EXPONENT = 1000;
+
+const isPower = (n: MathNode): MathNode[] | null => {
+  if (math.isOperatorNode(n) && n.op === '^') return n.args;
+  if (math.isFunctionNode(n) && n.fn.name === 'pow') return n.args;
+  return null;
+};
+
+const hasFreeSymbol = (node: MathNode): boolean =>
+  node.filter((n, _path, parent) => {
+    if (!math.isSymbolNode(n) || CONSTANTS.has(n.name)) return false;
+    return !(parent !== null && math.isFunctionNode(parent) && parent.fn === n);
+  }).length > 0;
+
+/**
+ * Exact evaluation uses BigInt fractions, so a power like 9^9^9 would block the process
+ * for seconds. Reject any constant power whose exponent is above MAX_EXPONENT or whose
+ * value overflows a float. Powers with variables are only ever evaluated with floats.
+ */
+const hasHugePower = (node: MathNode): boolean =>
+  node
+    .filter((n) => isPower(n) !== null)
+    .some((n) => {
+      const [base, exponent] = isPower(n) ?? [];
+      if (!base || !exponent || hasFreeSymbol(n)) return false;
+      try {
+        const e: unknown = math.evaluate(exponent.toString());
+        const v: unknown = math.evaluate(n.toString());
+        if (typeof e !== 'number' || typeof v !== 'number') return true;
+        return Math.abs(e) > MAX_EXPONENT || !Number.isFinite(v);
+      } catch {
+        return true;
+      }
+    });
+
 const parseExpr = (s: string): MathNode | null => {
-  if (s.trim() === '') return null;
+  if (s.trim() === '' || s.length > MAX_MATH_INPUT_LENGTH) return null;
   try {
     const node = math.parse(s);
-    return isSafe(node) ? node : null;
+    return isSafe(node) && !hasHugePower(node) ? node : null;
   } catch {
     return null;
   }
