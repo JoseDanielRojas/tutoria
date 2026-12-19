@@ -99,6 +99,20 @@ describe('BE-GRD-02 parsing and safety', () => {
     }
   });
 
+  it('BE-GRD-02 rejects huge powers and overlong input before exact evaluation', () => {
+    const huge = ['9^9^9', '2^99999999', 'pow(10, 10^6)', '((((9^9)^9)^9)^9)^9', '1/2^5000'];
+    for (const bad of [...huge, `1+${'1+'.repeat(150)}1`]) {
+      const started = Date.now();
+      expect(parseMath(bad), bad).toBeNull();
+      expect(mathEquivalent(bad, bad).reason).toBe('parse_error');
+      expect(Date.now() - started, bad).toBeLessThan(500);
+    }
+    // Ordinary powers, and powers with variables, still work.
+    expect(mathEquivalent('1024', '2^10').equivalent).toBe(true);
+    expect(mathEquivalent('2^100 / 2^99', '2').equivalent).toBe(true);
+    expect(mathEquivalent('x^2 * x^3', 'x^5').equivalent).toBe(true);
+  });
+
   it('BE-GRD-02 normalizes Spanish and unicode notation', () => {
     expect(normalizeMathInput(' 3,5 × 2 ')).toBe('3.5 * 2');
     expect(normalizeMathInput('1 3/4')).toBe('(1+3/4)');
