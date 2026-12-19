@@ -6,6 +6,23 @@ import { z } from 'zod';
 const optionalString = z.string().min(1).optional();
 const optionalUrl = z.url().optional();
 
+/** An origin as browsers send it: scheme + host (+ port), no path or trailing slash. */
+const Origin = z.url({ protocol: /^https?$/ }).refine((v) => new URL(v).origin === v, {
+  message: 'expected an origin like https://app.example.com',
+});
+
+// BE-X-11: comma-separated origins; empty or unset = no cross-origin access.
+const CorsOrigins = z
+  .string()
+  .default('')
+  .transform((v) =>
+    v
+      .split(',')
+      .map((o) => o.trim())
+      .filter((o) => o !== ''),
+  )
+  .pipe(z.array(Origin));
+
 const EnvSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
@@ -28,6 +45,7 @@ const EnvSchema = z.object({
     .enum(['true', 'false'])
     .default('false')
     .transform((v) => v === 'true'),
+  CORS_ALLOWED_ORIGINS: CorsOrigins,
 });
 
 const PRODUCTION_REQUIRED = [

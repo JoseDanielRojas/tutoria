@@ -83,6 +83,7 @@ const app = createApp({
   logger,
   api,
   trustForwardedFor: env.TRUST_X_FORWARDED_FOR,
+  corsAllowedOrigins: env.CORS_ALLOWED_ORIGINS,
   readinessChecks: {
     db: () => pingDb(db),
     // BE-X-10: the queues the API sends to exist (ensureQueues above).
