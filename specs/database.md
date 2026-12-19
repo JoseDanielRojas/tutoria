@@ -21,6 +21,7 @@ Verified: the migrations apply cleanly on Postgres 16 and on the Supabase local 
 | DB-12 | Answer keys, rubrics and explanations are in `question_keys` (service-only). `questions.body` must be safe to send to the client. |
 | DB-15 | Server-only columns, enforced with column privileges on role `authenticated` (`20261201202355_server_only_columns.sql`): `session_messages.llm_content` and `session_messages.turn_events` (stored SSE result of a tutor turn for BE-TUT-02 replay, `20261202020000_session_turn_events.sql`) cannot be selected, inserted or updated (so `select *` on `session_messages` is rejected: list columns); `answers` grading fields (`score`, `is_correct`, `feedback`, `grading`, `graded_by`, `graded_at`) cannot be inserted or updated, only read. The tutor pipeline and the graders write them through a service-role path filtered by `family_id`. A column added later to these tables needs an explicit grant. |
 | DB-16 | PIN hashes are server-only (`20261202050000_pin_hash_server_only.sql`): role `authenticated` cannot select, insert or update `profiles.pin_hash` or `students.pin_hash` (a 4-6 digit PIN hash read by a guardian or student could be brute-forced offline, skipping the lockout). Both tables expose a generated `has_pin` boolean instead. The API reads and writes the hashes only with the service role in `apps/api/src/modules/auth/privileged`, filtered by `family_id`. Column privileges: a column added later to `profiles` or `students` needs an explicit grant. |
+| DB-19 | Tutor history is append-only for clients (`20261219000000_session_messages_append_only.sql`): role `authenticated` has no `UPDATE` on `session_messages`. A student may insert only `role = 'student'` messages in her own sessions and delete only those (the API removes the student message of a turn that failed before commit, BE-TUT-02). A guardian only reads. Tutor rows and turn results are written only by the service role in `apps/api/src/modules/tutoring/privileged`, filtered by `family_id`. |
 | DB-20 | Curriculum is two-level: global `template_topics/template_objectives` (admin), and per-student `topics/learning_objectives`. **A learning objective is a "pilar".** |
 | DB-21 | `school_events` belong to the family; `school_event_students` targets students; `school_event_topics` lists evaluated topics. |
 | DB-22 | Coverage = per subject: objectives total / seen (`mastery.seen_in_session`) / assessed / mastered / to reinforce (`subject_coverage` view). |
@@ -91,7 +92,8 @@ schools, subjects, template_*, app_settings: global
 | consents, devices, calendar/email connections, processed_emails, safety_alerts | read/write | none | all |
 | safety_alerts with `category = 'abuse'` (interim, BE-SAF-02, pending professional review) | none | none | all |
 | topics, objectives, mastery*, misconceptions, achievements, plans, questions, availability | read/write | read own | all |
-| materials, chunks, uploads, sessions, messages, pillars, assessments, items, answers, study_tasks | read/write | read/write own | all |
+| materials, chunks, uploads, sessions, pillars, assessments, items, answers, study_tasks | read/write | read/write own | all |
+| session_messages (DB-19) | read | read own; insert/delete own `student` messages | all |
 | notifications | read/write | read own | all |
 | audit_log, data_requests | read (audit_log: not rows on a `safety_alert` the guardian cannot read, BE-SAF-02 interim) | none | all |
 | question_keys, integration_secrets, ai_usage, pin_attempts, student_refresh_tokens | none | none | all |
