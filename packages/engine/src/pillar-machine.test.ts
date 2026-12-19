@@ -158,6 +158,28 @@ describe('BE-ENG-10 diagnose', () => {
     expect(r.state.pillars[0]?.accelerated).toBe(true);
   });
 
+  it('BE-ENG-10 failed accelerated verification goes back to the base explanation, not a failure', () => {
+    const r = last(run(started(), [right(), wrong(2)]));
+    const d = pillarDirective(r.directive);
+    expect(d).toMatchObject({ step: 'explain', action: 'explain', approach: null });
+    expect(d.question).toMatchObject({ purpose: 'verify', difficulty: 1 });
+    expect(r.state.pillars[0]).toMatchObject({ accelerated: false, failures: 0 });
+    expect(r.state.pillars[0]?.approachesTried).toEqual([]);
+  });
+
+  it('BE-ENG-10 didnt_understand on an accelerated verification also goes to the base explanation', () => {
+    const s = last(run(started(), [right()])).state;
+    const r = step(s, { type: 'help', at: at(2), action: 'didnt_understand' });
+    expect(pillarDirective(r.directive)).toMatchObject({ step: 'explain', approach: null });
+    expect(r.state.pillars[0]).toMatchObject({ accelerated: false, failures: 0 });
+  });
+
+  it('BE-ENG-10 after dropping acceleration, a wrong answer counts as a normal failed verification', () => {
+    const r = last(run(started(), [right(), wrong(2), wrong(3)]));
+    expect(pillarDirective(r.directive)).toMatchObject({ step: 'reexplain', approach: 'analogy' });
+    expect(r.state.pillars[0]).toMatchObject({ accelerated: false, failures: 1 });
+  });
+
   it('BE-ENG-10 wrong diagnose goes to explain and asks a verification question', () => {
     const r = step(started(), wrong());
     const d = pillarDirective(r.directive);
@@ -336,6 +358,30 @@ describe('BE-ENG-14 practice and understood', () => {
       step: 'guided_practice',
       action: 'guided_practice',
     });
+  });
+
+  it('BE-ENG-14 BE-ENG-12 repeated independent practice misses count as a failed verification', () => {
+    // guided right -> independent wrong -> guided right -> independent wrong
+    const rs = run(toGuided(), [right(), wrong(), right(), wrong()]);
+    expect(rs[1]?.state.pillars[0]?.independentMisses).toBe(1);
+    expect(pillarDirective(last(rs).directive)).toMatchObject({
+      step: 'reexplain',
+      approach: 'analogy',
+    });
+    expect(last(rs).state.pillars[0]).toMatchObject({ failures: 1, independentMisses: 0 });
+  });
+
+  it('BE-ENG-12 BE-ENG-17 alternating right and wrong in practice always ends the pillar and the session', () => {
+    let s = started(['o1'], 25);
+    let minute = 0;
+    for (let i = 0; i < 200 && s.closeReason === null; i++) {
+      minute += 1;
+      const p = s.pillars.find((x) => x.objectiveId === s.currentObjectiveId);
+      // Correct everywhere except independent practice, which is always wrong.
+      s = step(s, p?.step === 'independent_practice' ? wrong(minute) : right(minute)).state;
+    }
+    expect(s.closeReason).not.toBeNull();
+    expect(s.pillars[0]?.status).toBe('needs_reinforcement');
   });
 
   it('BE-ENG-14 independent practice correct marks the pillar understood and records session_check evidence', () => {
