@@ -13,5 +13,6 @@ Developer B slice of M01. Frontend spec, design and tasks: `spec.md`, `design.md
 - [x] B8. Devices and student sessions: pair, list, revoke, PIN login with lockout, refresh rotation, `DEVICE_REVOKED` — BE-AUTH-04, 05, 06, test: integration.
 - [x] B9. Review follow-ups (PR #8): `PIN_INCORRECT` (422, `attemptsRemaining`) for wrong PINs, unknown device / wrong secret → `DEVICE_REVOKED`, optional `pin` in `POST /v1/students`, `RateLimitedDetails`, `PinIncorrectDetails`, `Locale` enum — BE-X-04, BE-AUTH-02, 05, 07, 09, 10, test: schema + integration.
 - [x] B10. School: `GET /v1/schools?q=` and free-text `schoolName` (`students.school_name`) — BE-AUTH-13, BE-AUTH-02, DB-17, test: schema + integration.
+- [x] B11. Review follow-ups (PR #8 approval notes): rate limits and `Idempotency-Key` entries in Postgres, shared by every API machine and kept across restarts; escalating PIN lockouts (15 min, 1 h, 24 h); `X-Forwarded-For` only with `TRUST_X_FORWARDED_FOR` — BE-X-07, BE-X-08, BE-AUTH-05, BE-AUTH-10, DB-13, DB-23, test: unit + integration + `pnpm db:test`.
 
 Open (needs a decision before B8 ships on web): device secret storage on web (httpOnly cookie for `/v1/student-sessions/refresh`?), see `design.md` Risks.

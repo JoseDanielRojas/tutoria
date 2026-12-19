@@ -3,9 +3,9 @@ import { AppError } from './errors.ts';
 import type { AppEnv } from './hono-env.ts';
 
 /**
- * Per-key rate limiting [BE-X-07]. The interface is storage-agnostic so the in-memory
- * implementation can be swapped for Redis/Postgres when the API runs on more than one machine
- * (today each machine enforces its own window, so the effective limit is limit × machines).
+ * Per-key rate limiting [BE-X-07]. Storage-agnostic: the API uses the Postgres limiter shared by
+ * every machine (`modules/limits/privileged/pg-limits.ts`, DB-23), so a limit holds across
+ * machines and restarts; the in-memory limiter is for unit tests and local tools.
  */
 export interface RateLimiter {
   consume(key: string, limit: number, windowMs: number): Promise<RateLimitResult>;
@@ -67,12 +67,28 @@ export const RATE_LIMITS = {
   uploads: { limit: 30, windowMs: 3_600_000 },
 } as const;
 
-/** Client IP for unauthenticated limits (Fly sets `Fly-Client-IP`). Used as a key only, never logged. */
+/**
+ * Client IP for unauthenticated limits and consent evidence. Used as a key only, never logged.
+ * Fly sets `Fly-Client-IP` and strips any client-sent copy. `X-Forwarded-For` can be forged by
+ * the client, so it is read only when the app trusts it (`TRUST_X_FORWARDED_FOR`, behind a
+ * proxy that overwrites it); `trustForwardedFor` middleware stores that choice per request.
+ */
 export function clientIp(c: Context<AppEnv>): string {
   const fly = c.req.header('fly-client-ip');
   if (fly) return fly;
-  const xff = c.req.header('x-forwarded-for')?.split(',')[0]?.trim();
-  return xff && xff !== '' ? xff : 'unknown';
+  if (c.get('trustForwardedFor') === true) {
+    const xff = c.req.header('x-forwarded-for')?.split(',')[0]?.trim();
+    if (xff && xff !== '') return xff;
+  }
+  return 'unknown';
+}
+
+/** Marks whether `clientIp` may read `X-Forwarded-For` (from `TRUST_X_FORWARDED_FOR`). */
+export function trustForwardedFor(trust: boolean): MiddlewareHandler<AppEnv> {
+  return async (c, next) => {
+    c.set('trustForwardedFor', trust);
+    await next();
+  };
 }
 
 /**

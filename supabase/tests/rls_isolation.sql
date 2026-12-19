@@ -125,6 +125,11 @@ begin
     -- DB-13 guardian PIN lockout on the family's device
     insert into pin_attempts (id, family_id, device_id, subject_kind, subject_id, failed_count)
       values (pg_temp.id('85', f.c), f.fam, pg_temp.id('81', f.c), 'guardian', f.guardian, 1);
+    -- DB-23 rate-limit window (hashed key, no family data) and a guardian idempotency entry
+    insert into api_rate_limits (key_hash, count, reset_at)
+      values (encode(sha256(convert_to('general:user:' || f.c, 'utf8')), 'hex'), 3, now() + interval '1 minute');
+    insert into api_idempotency_keys (key_hash, family_id, fingerprint, expires_at)
+      values (encode(sha256(convert_to('idem-' || f.c, 'utf8')), 'hex'), f.fam, 'fp', now() + interval '5 minutes');
   end loop;
 end $$;
 
@@ -206,6 +211,10 @@ begin
       values (pg_temp.id('85', s.c), s.fam, pg_temp.id('81', s.fc), 'student', s.stu, 2);
     insert into student_refresh_tokens (id, family_id, device_id, student_id, token_hash, expires_at)
       values (pg_temp.id('86', s.c), s.fam, pg_temp.id('81', s.fc), s.stu, 'hash-' || s.c, now() + interval '30 days');
+    -- DB-23 stored Idempotency-Key response of a student request
+    insert into api_idempotency_keys (key_hash, family_id, student_id, fingerprint, status, body, content_type, expires_at)
+      values (encode(sha256(convert_to('idem-' || s.c, 'utf8')), 'hex'), s.fam, s.stu, 'fp', 201, '{}',
+              'application/json', now() + interval '1 day');
   end loop;
 end $$;
 
@@ -235,6 +244,8 @@ insert into expect (tbl, fam_expr, guardian_mode, student_mode, owner_expr, stud
   ('devices',                  'family_id', 'family', 'none',   null, false),
   ('pin_attempts',             'family_id', 'denied', 'denied', null, false),  -- DB-13 service-only
   ('student_refresh_tokens',   'family_id', 'denied', 'denied', null, false),  -- DB-14 service-only
+  ('api_rate_limits',          null,        'denied', 'denied', null, false),  -- DB-23 service-only, no family data
+  ('api_idempotency_keys',     'family_id', 'denied', 'denied', null, false),  -- DB-23 service-only
   ('push_tokens',              'family_id', 'family', 'own',    'student_id', true),
   ('subjects',                 null,        'global', 'global', null, false),
   ('schools',                  null,        'global', 'global', null, false),
@@ -856,6 +867,8 @@ select pg_temp.assert((select count(*) from pin_attempts where subject_id = '5a1
                       'student delete cascades to pin_attempts');
 select pg_temp.assert((select count(*) from student_refresh_tokens where student_id = '5a100000-0000-0000-0000-000000000000') = 0,
                       'student delete cascades to student_refresh_tokens');
+select pg_temp.assert((select count(*) from api_idempotency_keys where student_id = '5a100000-0000-0000-0000-000000000000') = 0,
+                      'student delete cascades to api_idempotency_keys [DB-23]');
 select pg_temp.assert((select count(*) from pin_attempts where family_id = '0000000a-0000-0000-0000-000000000000') > 0,
                       'sibling and guardian lockout rows survive the student delete');
 delete from devices where id = pg_temp.id('81', 'a0');
@@ -873,8 +886,9 @@ select pg_temp.assert(
   (select count(*) from profiles where family_id = '0000000b-0000-0000-0000-000000000000')
   + (select count(*) from students where family_id = '0000000b-0000-0000-0000-000000000000')
   + (select count(*) from safety_alerts where family_id = '0000000b-0000-0000-0000-000000000000')
-  + (select count(*) from data_requests where family_id = '0000000b-0000-0000-0000-000000000000') = 0,
-  'family delete cascades to profiles, students, safety_alerts and data_requests [DB-30]');
+  + (select count(*) from data_requests where family_id = '0000000b-0000-0000-0000-000000000000')
+  + (select count(*) from api_idempotency_keys where family_id = '0000000b-0000-0000-0000-000000000000') = 0,
+  'family delete cascades to profiles, students, safety_alerts, data_requests and api_idempotency_keys [DB-30] [DB-23]');
 
 select 'RLS isolation: all assertions passed' as result;
 rollback;

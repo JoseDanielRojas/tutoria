@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { AppError } from './errors.ts';
 import type { AppEnv } from './hono-env.ts';
 import { InMemoryIdempotencyStore, idempotency, type IdempotencyStore } from './idempotency.ts';
-import { InMemoryRateLimiter, rateLimit } from './rate-limit.ts';
+import { clientIp, InMemoryRateLimiter, rateLimit, trustForwardedFor } from './rate-limit.ts';
 
 function appWith(...mw: MiddlewareHandler<AppEnv>[]) {
   const app = new Hono<AppEnv>();
@@ -75,5 +75,27 @@ describe('BE-X-08 Idempotency-Key', () => {
     await app.request('/things', post(undefined));
     expect(calls()).toBe(4);
     expect((await app.request('/things', post('bad key!'))).status).toBe(400);
+  });
+});
+
+describe('BE-X-07 client IP for unauthenticated limits', () => {
+  function ipApp(trust: boolean) {
+    const app = new Hono<AppEnv>();
+    app.use(trustForwardedFor(trust));
+    app.get('/ip', (c) => c.json({ ip: clientIp(c) }));
+    return app;
+  }
+  const ipOf = async (app: Hono<AppEnv>, headers: Record<string, string>) =>
+    ((await (await app.request('/ip', { headers })).json()) as { ip: string }).ip;
+
+  it('BE-X-07 prefers Fly-Client-IP', async () => {
+    const headers = { 'fly-client-ip': '203.0.113.7', 'x-forwarded-for': '198.51.100.1' };
+    expect(await ipOf(ipApp(false), headers)).toBe('203.0.113.7');
+  });
+
+  it('BE-X-07 ignores a client-forgeable X-Forwarded-For unless TRUST_X_FORWARDED_FOR is set', async () => {
+    const headers = { 'x-forwarded-for': '198.51.100.1, 10.0.0.1' };
+    expect(await ipOf(ipApp(false), headers)).toBe('unknown');
+    expect(await ipOf(ipApp(true), headers)).toBe('198.51.100.1');
   });
 });
