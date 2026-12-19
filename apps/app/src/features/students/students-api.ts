@@ -35,10 +35,10 @@ export interface SchoolSummary {
   name: string;
 }
 
-/** A global subject (`subjects`). Shape proposed for `GET /v1/subjects`, not in the contract yet. */
+/** A global subject from `GET /v1/subjects` (BE-AUTH-14), as the subject chips show it. */
 export interface SubjectSummary {
   id: string;
-  /** Name in the guardian's locale. */
+  /** Spanish name (es-CR first, like the material screens). */
   name: string;
 }
 
@@ -95,19 +95,22 @@ export interface StudentsApi extends SchoolsApi {
   createStudent(request: CreateStudentRequest): Promise<CreateStudentResult>;
 }
 
-/** `GET /v1/subjects` is proposed, not in the contract: the subject section hides. */
-const noSubjectCatalog = () =>
-  Promise.reject(new Error('GET /v1/subjects is not in the contract yet'));
+/** `GET /v1/subjects` (BE-AUTH-14). Rejects when it cannot load: the subject section hides. */
+const subjectCatalog = (m1: M1Api) => async (): Promise<SubjectSummary[]> =>
+  (await dataOf(m1.listSubjects())).subjects.map(({ id, nameEs }) => ({ id, name: nameEs }));
 
 const saveError = (error: ApiError): StudentSettingsError =>
   error.kind === 'validation' ? 'validation' : offlineOrUnknown(error);
 
-/** The add-student flow (M01-R05, M01-R19): schools, legal versions, `POST /v1/students`. */
+/**
+ * The add-student flow (M01-R05, M01-R19): schools, legal versions, the subject catalog and
+ * `POST /v1/students`.
+ */
 export function createStudentsApi(m1: M1Api): StudentsApi {
   return {
     search: async (q) => (await dataOf(m1.searchSchools(q))).schools,
     getLegalDocuments: async () => (await dataOf(m1.legalVersions())).documents,
-    listSubjects: noSubjectCatalog,
+    listSubjects: subjectCatalog(m1),
     async createStudent(request) {
       const result = await m1.createStudent(request);
       return result.ok
@@ -200,7 +203,7 @@ export function createStudentSettingsApi(m1: M1Api): StudentSettingsApi {
       if (result.error.kind === 'notFound') return null;
       throw new ApiFailure(result.error);
     },
-    listSubjects: noSubjectCatalog,
+    listSubjects: subjectCatalog(m1),
     async updateStudent(id, request) {
       const result = await m1.updateStudent(id, request);
       return result.ok ? { ok: true } : { ok: false, error: saveError(result.error) };

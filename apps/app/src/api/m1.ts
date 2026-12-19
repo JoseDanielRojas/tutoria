@@ -12,6 +12,7 @@ import {
   Student,
   StudentList,
   StudentSessionResponse,
+  SubjectCatalogResponse,
   type ConsentRequest,
   type CreateStudentRequest,
   type GuardianPinRequest,
@@ -140,6 +141,10 @@ export function createM1Api(client: ApiClient, log: Logger = logger) {
         { method: 'GET', path: '/v1/schools', auth: 'guardian', query: { q } },
         SchoolSearchResponse,
       ),
+
+    /** `GET /v1/subjects` (BE-AUTH-14): the global subject catalog for the subject chips. */
+    listSubjects: () =>
+      call({ method: 'GET', path: '/v1/subjects', auth: 'guardian' }, SubjectCatalogResponse),
 
     // Guardian PIN (BE-AUTH-09, BE-AUTH-10) ----------------------------------------------------
     setGuardianPin: (body: GuardianPinRequest) =>
