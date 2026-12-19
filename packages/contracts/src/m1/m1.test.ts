@@ -22,6 +22,7 @@ import {
   PendingConsent,
   SchoolSearchQuery,
   SchoolSearchResponse,
+  SubjectCatalogResponse,
   Student,
   StudentFamily,
   StudentList,
@@ -237,6 +238,13 @@ describe('M1 contracts (FE task 0a, BE-AUTH-01..12)', () => {
     expect(SchoolSearchQuery.safeParse({}).success).toBe(false);
     const res = { schools: [{ id: student.id, name: 'Liceo de Heredia' }] };
     expect(SchoolSearchResponse.parse(res)).toEqual(res);
+  });
+
+  it('BE-AUTH-14 subject catalog response', () => {
+    const subject = { id: student.id, code: 'math', nameEs: 'Matemáticas', nameEn: 'Math' };
+    const res = { subjects: [{ ...subject, isLanguage: false }] };
+    expect(SubjectCatalogResponse.parse(res)).toEqual(res);
+    expect(SubjectCatalogResponse.safeParse({ subjects: [subject] }).success).toBe(false);
   });
 
   it('BE-AUTH-07 locale is an enum matching packages/i18n and the DB default', () => {

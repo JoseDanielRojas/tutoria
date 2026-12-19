@@ -48,6 +48,7 @@ const ok =
   (): ApiResult => ({ ok: true, status, data });
 const fail = (error: ApiError) => (): ApiResult => ({ ok: false, error });
 const offline = fail({ kind: 'offline' });
+const MATH_ID = '6b2f0a4e-9c7d-4e8f-9a3b-1c2d3e4f5a07';
 const PAIRING = { deviceId: MOCK_IDS.device, deviceSecret: mockPairDevice.deviceSecret };
 
 describe('M01-R03 guard me', () => {
@@ -314,6 +315,23 @@ describe('M01-R05 M01-R15 students', () => {
       }),
     ).resolves.toEqual({ ok: true, studentId: MOCK_IDS.student });
     expect(requests[0]?.query).toEqual({ q: 'Esc' });
+  });
+
+  it('M01-R05 BE-AUTH-14 lists the subject catalog for the chips, in both student forms', async () => {
+    const catalog = {
+      subjects: [
+        { id: MATH_ID, code: 'math', nameEs: 'Matemáticas', nameEn: 'Math', isLanguage: false },
+      ],
+    };
+    const { m1, requests } = m1With(ok(catalog));
+    const expected = [{ id: MATH_ID, name: 'Matemáticas' }];
+    await expect(createStudentsApi(m1).listSubjects()).resolves.toEqual(expected);
+    await expect(createStudentSettingsApi(m1).listSubjects()).resolves.toEqual(expected);
+    expect(requests[0]).toMatchObject({ method: 'GET', path: '/v1/subjects', auth: 'guardian' });
+    // Unavailable catalog rejects, so the form hides the section instead of showing it empty.
+    await expect(createStudentsApi(m1With(offline).m1).listSubjects()).rejects.toBeInstanceOf(
+      ApiFailure,
+    );
   });
 
   it('fills missing preferences, returns null on NOT_FOUND and rejects other reads', async () => {

@@ -46,7 +46,7 @@ apps/app/
 | ID | Screen / flow | Requirements |
 |---|---|---|
 | FE-ONB-01 | Sign up + onboarding wizard | Account → family (name, timezone default America/Costa_Rica) → consents (separate checkboxes: terms, privacy, per-student profile, AI processing; each shows version and plain-language summary) → add first student → choose subjects → availability → pair device (optional) → push permission. Progress saved per step. |
-| FE-ONB-02 | Add student | Name or nickname, birth date, grade, level (auto from grade, editable), school (search or free text), language, subjects, interests (chips), preferences (more examples, more visual, short sessions), PIN. |
+| FE-ONB-02 | Add student | Name or nickname, birth date, grade, level (auto from grade, editable), school (search or free text), language, subjects, interests (chips), preferences (more examples, more visual, short sessions), PIN. **Subjects** (M01-R05): multi-select chips from the global catalog `GET /v1/subjects` (BE-AUTH-14, Spanish names), sent as `subjectIds` on `POST /v1/students` (onboarding and Ajustes add-student) and `PATCH /v1/students/:id` (Ajustes edit). Optional: if the catalog cannot load, the section is hidden and the student is created without subjects. |
 | FE-CAL-01 | Calendar | Month/week/agenda views; filter by student; event types with colours/icons; add/edit manual event (type, subject, date/time, students, topics evaluated). |
 | FE-CAL-02 | Import | Paste iCal URL, or upload `.ics`/`.csv` (downloadable CSV template) → preview table → confirm. Shows last sync and errors. |
 | FE-MAT-01 | Upload material | Pick student + subject hint → camera with framing guide and light hint (FE-CAM) or gallery/PDF → multiple pages → upload progress → "Procesando…" (push/poll). |
