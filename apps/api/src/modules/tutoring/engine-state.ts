@@ -24,6 +24,8 @@ const PillarStateSchema = z.object({
   failures: z.number().int().min(0),
   accelerated: z.boolean(),
   practiceMisses: z.number().int().min(0),
+  // Added after the first engine release: states saved before it start at 0.
+  independentMisses: z.number().int().min(0).default(0),
   understoodAt: z.string().nullable(),
 });
 
