@@ -26,7 +26,8 @@ const STATES: AvatarState[] = [
 const SAMPLE =
   'Hola, soy Frankie. Hoy vamos a aprender fracciones. Imagina que partes una pizza en cuatro pedazos iguales.';
 
-// Cloud voice trial (ADR 0002, PR #75): clips made by `scripts/voice-demo.mjs`, web only.
+// Cloud voice trial (ADR 0002, PR #75), web only. Demo branch: the clips are committed in
+// public/tutor/voice-samples, so no ElevenLabs key is needed.
 interface DemoClip {
   id: string;
   state: AvatarState;
@@ -46,7 +47,7 @@ function useDemoVoices(): DemoVoice[] {
   const [voices, setVoices] = useState<DemoVoice[]>([]);
   useEffect(() => {
     if (Platform.OS !== 'web') return;
-    fetch('/tutor/voice-demo/index.json')
+    fetch('/tutor/voice-samples/index.json')
       .then((r) => (r.ok ? (r.json() as Promise<DemoVoice[]>) : []))
       .then(setVoices)
       .catch(() => setVoices([]));
