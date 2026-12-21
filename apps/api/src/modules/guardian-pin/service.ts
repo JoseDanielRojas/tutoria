@@ -11,19 +11,16 @@ import {
   MAX_PIN_ATTEMPTS,
   PIN_LOCKOUT_SECONDS,
 } from '../auth/privileged/lockouts.ts';
-import type { Tx } from '../students/repo.ts';
+import { findGuardianPinHash, storeGuardianPinHash } from '../auth/privileged/pins.ts';
 
 /** A sign-in this recent allows changing the PIN without `currentPin` (BE-AUTH-09). */
 export const RECENT_AUTH_SECONDS = 5 * 60;
 
-async function ownPinHash(tx: Tx, auth: GuardianAuth): Promise<string | null> {
-  const row = await tx
-    .selectFrom('profiles')
-    .select('pin_hash')
-    .where('id', '=', auth.profileId)
-    .executeTakeFirst();
-  if (!row) throw new AppError('UNAUTHORIZED');
-  return row.pin_hash;
+/** The caller's PIN hash via the privileged path: `pin_hash` is server-only (DB-16). */
+async function ownPinHash(api: ApiDeps, auth: GuardianAuth): Promise<string | null> {
+  const hash = await findGuardianPinHash(api.db, auth.familyId, auth.profileId);
+  if (hash === undefined) throw new AppError('UNAUTHORIZED');
+  return hash;
 }
 
 /**
@@ -36,7 +33,7 @@ export async function setGuardianPin(
   auth: GuardianAuth,
   body: GuardianPinRequest,
 ): Promise<void> {
-  const existing = await withUserContext(api.db, auth.claims, (tx) => ownPinHash(tx, auth));
+  const existing = await ownPinHash(api, auth);
   if (existing !== null) {
     if (body.currentPin !== undefined) {
       const limitKey = `guardian-pin-change:${auth.profileId}`;
@@ -62,13 +59,9 @@ export async function setGuardianPin(
   }
 
   const pinHash = await hashPin(body.pin);
-  await withUserContext(api.db, auth.claims, (tx) =>
-    tx
-      .updateTable('profiles')
-      .set({ pin_hash: pinHash })
-      .where('id', '=', auth.profileId)
-      .execute(),
-  );
+  if (!(await storeGuardianPinHash(api.db, auth.familyId, auth.profileId, pinHash))) {
+    throw new AppError('UNAUTHORIZED');
+  }
   await clearLockouts(api.db, auth.familyId, 'guardian', auth.profileId);
   api.logger.info({ profileId: auth.profileId, firstSet: existing === null }, 'guardian pin set');
 }
@@ -83,16 +76,16 @@ export async function verifyGuardianPin(
   deviceId: string,
   pin: string,
 ): Promise<void> {
-  const { pinHash, device } = await withUserContext(api.db, auth.claims, async (tx) => ({
-    pinHash: await ownPinHash(tx, auth),
-    device: await tx
+  const device = await withUserContext(api.db, auth.claims, (tx) =>
+    tx
       .selectFrom('devices')
       .select(['id', 'revoked_at'])
       .where('id', '=', deviceId)
       .executeTakeFirst(),
-  }));
+  );
   if (!device) throw new AppError('NOT_FOUND', undefined, 'Unknown device');
   if (device.revoked_at !== null) throw new AppError('DEVICE_REVOKED');
+  const pinHash = await ownPinHash(api, auth);
   if (pinHash === null) {
     throw new AppError('CONFLICT', undefined, 'Guardian PIN not set', {
       reason: 'guardian_pin_missing',

@@ -12,13 +12,29 @@ import { z } from 'zod';
  * `ingest` covers content-ingestion work done inline in a request (M3/M4): the AI budget read
  * (`ai_usage` is service-only) and a student's material confirmation, which writes `topics` /
  * `learning_objectives` that students cannot write under RLS (BE-ING-05).
+ * `privacy` covers the server-written privacy tables in a guardian request: `data_requests`
+ * and `audit_log` rows (DB-33, DB-35), which guardians may read but never write.
+ * `integrations` covers service-only secrets written inline in a request (`integration_secrets`,
+ * DB-34); `notify` covers cross-recipient writes inside one family that the caller's RLS cannot
+ * see (moving a push token between family members, notification rows created by a student's
+ * activity for the guardians; BE-NOT-01).
  *
  * Callers MUST still filter every query by `scope.familyId`. Admin reads of family
  * data MUST also write `audit_log` (DB-33).
  */
 export const ServiceScope = z
   .object({
-    actor: z.enum(['worker', 'admin', 'auth', 'tutor', 'grader', 'ingest']),
+    actor: z.enum([
+      'worker',
+      'admin',
+      'auth',
+      'tutor',
+      'grader',
+      'ingest',
+      'privacy',
+      'integrations',
+      'notify',
+    ]),
     /** Family the work is scoped to. `null` only for cross-family maintenance jobs. */
     familyId: z.guid().nullable(),
     /** Short machine-readable reason, e.g. a queue name (`material.extract`). Never content. */

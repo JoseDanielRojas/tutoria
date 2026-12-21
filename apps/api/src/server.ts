@@ -8,11 +8,12 @@ import { createApiDeps } from './deps.ts';
 import { loadEnv } from './env.ts';
 import { generateStudentKeys, studentKeysFromPem } from './lib/auth/student-token.ts';
 import { remoteSupabaseKeys } from './lib/auth/supabase-token.ts';
-import { ensureQueues, pgBossJobQueue } from './lib/jobs.ts';
+import { ensureQueues, pgBossJobQueue, QUEUES } from './lib/jobs.ts';
 import { createLogger, safeErrorFields } from './lib/logger.ts';
 import { createShutdown } from './lib/shutdown.ts';
 import { createSupabaseStorage, unconfiguredStorage } from './lib/storage.ts';
 import { dbUsageRepository } from './modules/ai/privileged/usage-repo.ts';
+import { secretBoxFromEnv } from './lib/secret-box.ts';
 
 const env = loadEnv();
 const logger = createLogger({ level: env.LOG_LEVEL });
@@ -60,6 +61,9 @@ const ai = createAiClient({
   logger,
 });
 
+const secrets = secretBoxFromEnv(env.TOKEN_ENCRYPTION_KEY);
+if (secrets.ephemeral) logger.warn('TOKEN_ENCRYPTION_KEY not set: using an ephemeral key');
+
 const api = createApiDeps({
   db,
   logger,
@@ -67,6 +71,8 @@ const api = createApiDeps({
   studentKeys,
   storage,
   jobs: pgBossJobQueue(boss),
+  openapi: env.NODE_ENV !== 'production',
+  secrets: secrets.box,
   supabase: {
     getKey: remoteSupabaseKeys(jwksUrl),
     ...(env.SUPABASE_URL ? { issuer: `${env.SUPABASE_URL}/auth/v1` } : {}),
@@ -78,7 +84,10 @@ const app = createApp({
   api,
   readinessChecks: {
     db: () => pingDb(db),
-    // TODO(BE-X-10): queue check once pg-boss jobs are registered.
+    // BE-X-10: the queues the API sends to exist (ensureQueues above).
+    queue: async () => {
+      if ((await boss.getQueue(QUEUES.exportStudent)) === null) throw new Error('queue missing');
+    },
   },
 });
 

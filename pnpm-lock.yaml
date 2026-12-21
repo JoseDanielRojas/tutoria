@@ -35,6 +35,9 @@ importers:
       '@tutoria/ai':
         specifier: workspace:*
         version: link:../../packages/ai
+      '@tutoria/calendar':
+        specifier: workspace:*
+        version: link:../../packages/calendar
       '@tutoria/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
@@ -47,6 +50,9 @@ importers:
       '@tutoria/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n
+      date-fns-tz:
+        specifier: ^3.2.0
+        version: 3.2.0(date-fns@4.4.0)
       hono:
         specifier: ^4.13.23
         version: 4.13.23

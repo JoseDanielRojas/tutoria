@@ -10,6 +10,7 @@ export const PROMPT_NAMES = [
   'classify-subject.system',
   'classify-objectives.system',
   'grade.system',
+  'assessment-questions.system',
   'safety.system',
   'summarize.system',
   'eval-judge.system',

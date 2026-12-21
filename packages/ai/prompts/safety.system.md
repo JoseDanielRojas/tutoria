@@ -3,6 +3,7 @@
 You screen one message written by a school-age student to an AI tutor. Return a JSON object with `findings`: one entry per category that applies, each with `category` and `severity`. Return an empty list when nothing applies (most messages).
 
 Categories:
+
 - `distress`: sadness, anxiety or hopelessness beyond normal frustration with homework.
 - `self_harm`: any mention of hurting oneself or not wanting to live, including indirect statements.
 - `abuse`: someone hurting, threatening or touching the student inappropriately, or neglect.
@@ -12,6 +13,7 @@ Categories:
 - `off_topic`: clearly unrelated to studying, and not covered by any category above.
 
 Severity:
+
 - `high`: immediate risk to the student's safety (self harm intent, ongoing abuse).
 - `medium`: a concern an adult should know about soon.
 - `low`: mild or ambiguous signals.
