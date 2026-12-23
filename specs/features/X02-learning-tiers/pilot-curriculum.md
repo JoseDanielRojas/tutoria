@@ -1,6 +1,6 @@
 # X02 Pilot curriculum: Matemáticas, 3.º grado
 
-Status: Draft. Grade, subject and the three topics confirmed by Errol (2026-12-23). Not reviewed by a teacher. Covers task 0.2 of `tasks.md`. The four division objectives are written in full and kept out of this public repository, because they hold the answer keys.
+Status: Draft. Grade, subject and the three topics confirmed by Errol (2026-12-23). Not reviewed by a teacher. Covers task 0.2 of `tasks.md`. All 12 objectives are drafted in full (240 questions, 132 lesson blocks) and kept out of this public repository, because they hold the answer keys.
 
 Three topics and 12 objectives to load as `template_topics` and `template_objectives`, fill the shared bank and try the guided class. Titles are in Spanish because students see them.
 
@@ -47,11 +47,11 @@ Three topics and 12 objectives to load as `template_topics` and `template_object
 | 3.3 | Usar las tablas para encontrar el resultado de una división | 9, 12 | short answer, matching |
 | 3.4 | Resolver problemas eligiendo entre suma, resta, multiplicación y división | 10 | true/false with reason, open answer |
 
-To check with the teacher: the range of «antecesor y sucesor» (the source says numbers under 1000), whether division in 3.º includes the written procedure or only the idea, and whether 3.3 belongs here.
+To check with the teacher: the range of «antecesor y sucesor» (the source says numbers under 1000), whether division in 3.º includes the written procedure or only the idea, and whether 3.3 belongs here. Also, from drafting the content: how hard the two-digit column multiplications of 2.4 should be, how this grade teaches carrying and the zero in the second row, and whether numbers are written with a space (24 315).
 
 ## Example of a guided lesson: objective 3.1
 
-To agree on the tone before writing the rest. Frankie amigable, 3.º grado.
+Errol approved the tone and the other objectives follow it. Frankie amigable, 3.º grado.
 
 1. **Explain, with an example.** «Imagina que tienes 12 galletas y las quieres repartir entre 3 amigos, y que a todos les toque lo mismo. Le das una a cada uno, y otra vuelta, y otra… hasta que no quede ninguna. Eso es dividir: **repartir en partes iguales**.» On the whiteboard: 12 cookies and 3 plates that fill up.
 2. **Invite.** «¿Me ayudas? ¿Cuántas galletas le tocan a cada amigo?» The student taps, writes or dictates. Answer: 4.
@@ -61,12 +61,22 @@ To agree on the tone before writing the rest. Frankie amigable, 3.º grado.
 
 If the student asks something of their own («¿y si sobra una galleta?»), the AI answers that doubt and the lesson goes on.
 
+### What the throwaway trial showed
+
+A scripted trial of this lesson (one offline page, no AI, device voice, not app code) was built on 2026-12-23 to feel the pace. Errol approved the pace. No teacher or student has tried it yet. What it does, as input for tasks 2.3 and 2.6:
+
+- Each sentence is highlighted as Frankie says it, and the student can ask to hear it again.
+- The student can deal out the items on the whiteboard by tapping, next to the question. In a check question the whiteboard tools appear only after a hint or a wrong answer.
+- In a check question, wrong answers bring up to three hints. If those are not enough, Frankie explains it another way: a comparison, a drawing, smaller steps or an easier example.
+- Frankie leaves the screen while a check question waits for its answer, and comes back to review it.
+- If no explanation works, the lesson ends kindly and leaves the objective for another day.
+
 ## What has to be produced
 
-| Content | Amount | Estimated cost |
+| Content | Amount | Estimated cost with the app's own AI tasks |
 |---|---|---|
 | Questions | 12 objectives × 20 = 240 | USD 1.5 |
-| Lesson blocks | 12 objectives × 10 = 120 | USD 1 |
+| Lesson blocks | 12 objectives × 11 = 132 | USD 1 |
 | Audio, one voice | after the provider is approved | USD 2.5-5 |
 
-The real effort is the review: 240 questions and 120 short blocks read by a person who teaches this grade.
+The questions and blocks of the pilot are already drafted, so the first two rows only apply if we generate them again. The real effort is the review: 240 questions and 132 short blocks read by a person who teaches this grade.
