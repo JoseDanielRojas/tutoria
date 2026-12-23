@@ -145,5 +145,5 @@ A class counts as **live** because the AI writes every turn, not because it is s
 4. **Guided class first** (pedagogy): confirm that «Empezar clase» opens the guided class, and that prebuilt explanations are good enough for every level.
 5. **Review** (pedagogy): who approves bank content, and may a candidate be used in a mock exam before a person has seen it? Proposed: yes in practice, no in mock exams.
 6. **Shared tables** (privacy): the bank has no `family_id`, like `template_*`. CLAUDE.md asks every new table to have one, so this needs an explicit exception.
-7. **Pilot content:** which grade and subject go first? Proposed: one subject, one grade, 3 topics.
+7. **Pilot content:** 3.º grado (chosen by Errol, 2026-12-23). Proposed subject and topics: Matemáticas, with numbers up to 100 000, multiplication and division (`pilot-curriculum.md`). Who is the teacher that reviews it?
 8. **Exams:** should some live classes be kept for the days before an exam, or is a reminder enough?

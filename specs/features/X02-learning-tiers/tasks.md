@@ -5,7 +5,7 @@ Each task is one PR. **[A]** Developer A, **[B]** Developer B, **[A+B]** contrac
 ## Phase 0: decide and prepare
 
 - [ ] 0.1 Jose answers the open questions in `spec.md` (allowance, budget, what counts as live, review, shared tables, pilot topics).
-- [ ] 0.2 Choose the source of the official curriculum and load the pilot: one subject, one grade, 3 topics (about 12 objectives). Content work, not code.
+- [ ] 0.2 Agree on the pilot curriculum in `pilot-curriculum.md` (3.º grado, 3 topics, 12 objectives), have a teacher check it against the MEP program, and load it. Content work, not code.
 - [ ] 0.3 [B] Curriculum edits keep objective ids — covers X02-R30, X02-AC12, test: `admin.int.test.ts`
 
 ## Phase 1: shared question bank
