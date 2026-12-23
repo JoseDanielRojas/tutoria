@@ -1,6 +1,6 @@
 # X02 Pilot curriculum: Matemáticas, 3.º grado
 
-Status: Draft. Not reviewed by a teacher. Covers task 0.2 of `tasks.md`.
+Status: Draft. Grade, subject and the three topics confirmed by Errol (2026-12-23). Not reviewed by a teacher. Covers task 0.2 of `tasks.md`. The four division objectives are written in full and kept out of this public repository, because they hold the answer keys.
 
 Three topics and 12 objectives to load as `template_topics` and `template_objectives`, fill the shared bank and try the guided class. Titles are in Spanish because students see them.
 
