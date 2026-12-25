@@ -168,11 +168,11 @@ Per pillar: `diagnose → explain → verify → (fail → reexplain(approach) �
 
 | ID | Requirement |
 |---|---|
-| BE-ENG-10 | `diagnose`: one short question. If correct, skip to `verify` with a harder check (accelerate). |
+| BE-ENG-10 | `diagnose`: one short question. If correct, skip to `verify` with a harder check (accelerate). If that accelerated check is failed (or `didnt_understand` is pressed on it), go to `explain` at normal difficulty; it does not count as a failed verification. |
 | BE-ENG-11 | `verify` requires the student to explain or solve (open answer or problem), never a yes/no "¿entendiste?". |
 | BE-ENG-12 | On a failed verification the engine selects the next unused approach from `[analogy, visual, smaller_steps, simpler_example]` (never repeats one in the same pillar). After `maxApproachesPerPillar` (3) failures: pillar → `needs_reinforcement`, `mastery.status = needs_reinforcement`, a review study task is scheduled, guardian notified (`notify_guardian` type `pillar_to_reinforce`), and the session moves to the next pillar. |
-| BE-ENG-13 | Help buttons: `didnt_understand` = treat as failed verification (change approach, no penalty to mastery); `hint` = increase `hint_level` (max 3, graded hints, never the answer); `another_example` = new example within the current step. |
-| BE-ENG-14 | `independent_practice` correct → pillar `understood`; mastery evidence recorded (source `session_check`). |
+| BE-ENG-13 | Help buttons: `didnt_understand` = treat as failed verification (change approach, no penalty to mastery); so after `maxApproachesPerPillar` taps the guardian is alerted (BE-ENG-12) and the session goes on to the next pillar, never blocked (decided by Jose 2026-12-25); `hint` = increase `hint_level` (max 3, graded hints, never the answer); `another_example` = new example within the current step. |
+| BE-ENG-14 | `independent_practice` correct → pillar `understood`; mastery evidence recorded (source `session_check`). Wrong → back to `guided_practice`; `maxPracticeMisses` (2) independent-practice misses since the last approach change count as a failed verification (BE-ENG-12), so a pillar always ends. |
 | BE-ENG-15 | When all pillars are `understood` or `needs_reinforcement`, emit `session_summary` + `assessment_ready`. |
 | BE-ENG-16 | Frustration detection: ≥ 3 wrong answers in a row, or 3 consecutive student messages each shorter than the previous and < 15 characters → lower difficulty one level and offer a different activity or `suggest_break`. |
 | BE-ENG-17 | Session length target from `app_settings.tutor.sessionMinutes[level]`; when exceeded, finish the current pillar and close. |
@@ -202,7 +202,7 @@ Socratic; one question per message; 1-2 short paragraphs; level-appropriate lang
 | ID | Requirement |
 |---|---|
 | BE-GRD-01 | Rule graders for `single_choice`, `multiple_choice`, `true_false_justify` (choice part), `fill_blanks` (normalized: case, accents configurable per subject: Spanish orthography questions keep accents), `ordering`, `matching`. |
-| BE-GRD-02 | Math grader: answers and each typed step are parsed with mathjs; equivalence via simplification + numeric sampling. Fractions compared exactly. |
+| BE-GRD-02 | Math grader: answers and each typed step are parsed with mathjs; equivalence via simplification + numeric sampling. Fractions compared exactly. Number format (Jose, 2026-12-25): the dot is the decimal point (`1.500` = 1.5) and a comma groups thousands (`1,500` = 1500, `12,345,678`); a comma that is not followed by complete groups of 3 digits is still read as a decimal comma (`1,5` = 1.5, `0,500` = 0.5). |
 | BE-GRD-03 | LLM grader (`GRADER` model, strict JSON): open answers, justifications, procedures and photo answers. Input: question, rubric, answer key, student answer (text or image). Output: `{score 0-1, correct, feedback (Spanish, age-appropriate), steps[{ok, comment}], misconceptionTags[]}`. Math results inside are re-checked with mathjs. |
 | BE-GRD-04 | Every graded answer updates mastery (section 8) and `misconceptions` (upsert by tag). |
 | BE-GRD-05 | Assessments: 5-10 questions per topic, mixed types, adaptive difficulty (correct → +1, wrong → −1, range 1-3), at least one question per pillar. Practice mode returns feedback per question; mock exam returns results at submit, optional timer. A wrong answer schedules a similar question later (new `questions` row, same objective). |
