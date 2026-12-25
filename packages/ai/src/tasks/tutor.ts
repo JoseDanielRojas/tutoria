@@ -1,5 +1,6 @@
 // Tutor turn (specs/backend.md §6.5 steps 4-5). The API owns auth, idempotency, grading and the
 // engine step; this module builds the cached context, streams Claude and validates tool calls.
+import { APPROACHES, type Approach, type PillarStep } from '@tutoria/engine';
 import { z } from 'zod';
 import type { AiClient, ClaudeResult } from '../claude/client.ts';
 import type { ClaudeMessageParam } from '../claude/transport.ts';
@@ -15,8 +16,11 @@ import {
 } from '../tools/tutor-tools.ts';
 
 /**
- * What the engine asks the model to produce this turn. Mirrors the engine directive
- * (BE-ENG-18); packages/engine will own the canonical type once it lands.
+ * What the model is asked to produce this turn: the prompt-facing view of the engine
+ * `Directive` (BE-ENG-18). The engine stays authoritative: the API maps its directive here
+ * (apps/api tutoring directive-adapter) and adds what only the prompt needs (titles, `produce`,
+ * notes). `step` is the engine's pillar steps without `done`, plus `summary` for the engine's
+ * session summary directive; the compile-time checks below keep both lists in sync.
  */
 export const TutorDirective = z.object({
   objectiveId: z.string(),
@@ -30,7 +34,7 @@ export const TutorDirective = z.object({
     'independent_practice',
     'summary',
   ]),
-  approach: z.enum(['analogy', 'visual', 'smaller_steps', 'simpler_example']).nullable(),
+  approach: z.enum(APPROACHES).nullable(),
   hintLevel: z.number().int().min(0).max(3),
   produce: z.enum(['explanation', 'question', 'hint', 'example', 'summary', 'redirect']),
   questionType: QuestionType.nullable(),
@@ -42,6 +46,13 @@ export const TutorDirective = z.object({
   notes: z.array(z.string()),
 });
 export type TutorDirective = z.infer<typeof TutorDirective>;
+
+type Same<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
+const _stepsMatchEngine: Same<TutorDirective['step'], Exclude<PillarStep, 'done'> | 'summary'> =
+  true;
+const _approachesMatchEngine: Same<NonNullable<TutorDirective['approach']>, Approach> = true;
+void _stepsMatchEngine;
+void _approachesMatchEngine;
 
 export interface StudentContext {
   /** First name or nickname only (CLAUDE.md). */
@@ -217,7 +228,6 @@ export async function runTutorTurn(input: TutorTurnInput): Promise<TutorTurnResu
     // it out of history (an unanswered tool_use would make the next request invalid).
     if (result.refused || (message.stop_reason === 'max_tokens' && hasToolUse)) {
       refused = result.refused;
-      if (newMessages.length === 1) newMessages.length = 0; // a lone directive must not dangle
       break;
     }
     // An empty assistant message is not valid history; nothing to keep.
@@ -274,6 +284,11 @@ export async function runTutorTurn(input: TutorTurnInput): Promise<TutorTurnResu
       );
     }
   }
+
+  // A directive with nothing after it must not be persisted: the next turn would send a
+  // `system` message followed by `user`, which the API rejects (refusal, cut-off tool call,
+  // or an empty response).
+  if (newMessages.length === 1 && newMessages[0] === directiveMsg) newMessages.length = 0;
 
   return {
     text,

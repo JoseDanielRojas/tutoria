@@ -100,7 +100,17 @@ describe('BE-GRD-02 parsing and safety', () => {
   });
 
   it('BE-GRD-02 rejects huge powers and overlong input before exact evaluation', () => {
-    const huge = ['9^9^9', '2^99999999', 'pow(10, 10^6)', '((((9^9)^9)^9)^9)^9', '1/2^5000'];
+    const huge = [
+      '9^9^9',
+      '2^99999999',
+      'pow(10, 10^6)',
+      '((((9^9)^9)^9)^9)^9',
+      '1/2^5000',
+      // Float value is a finite 0 or near 1, but the exact fraction is enormous.
+      '((0.1^1000)^1000)^100',
+      '((0.1^1000)^1000)^30',
+      '((1.0001^1000)^1000)^100',
+    ];
     for (const bad of [...huge, `1+${'1+'.repeat(150)}1`]) {
       const started = Date.now();
       expect(parseMath(bad), bad).toBeNull();
@@ -111,6 +121,8 @@ describe('BE-GRD-02 parsing and safety', () => {
     expect(mathEquivalent('1024', '2^10').equivalent).toBe(true);
     expect(mathEquivalent('2^100 / 2^99', '2').equivalent).toBe(true);
     expect(mathEquivalent('x^2 * x^3', 'x^5').equivalent).toBe(true);
+    expect(mathEquivalent('0.5^10', '1/1024').equivalent).toBe(true);
+    expect(mathEquivalent('(2^10)^3', '2^30').equivalent).toBe(true);
   });
 
   it('BE-GRD-02 normalizes Spanish and unicode notation', () => {
