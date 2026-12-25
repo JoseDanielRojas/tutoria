@@ -397,6 +397,19 @@ export interface Notifications {
   type: string;
 }
 
+export interface PinAttempts {
+  device_id: string;
+  failed_count: Generated<number>;
+  family_id: string;
+  id: Generated<string>;
+  locked_until: Timestamp | null;
+  profile_id: Generated<string | null>;
+  student_id: Generated<string | null>;
+  subject_id: string;
+  subject_kind: string;
+  updated_at: Generated<Timestamp>;
+}
+
 export interface ProcessedEmails {
   category: string;
   connection_id: string;
@@ -422,6 +435,7 @@ export interface Profiles {
   id: Generated<string>;
   is_family_owner: Generated<boolean>;
   locale: Generated<string>;
+  pin_hash: string | null;
   role: AppRole;
   updated_at: Generated<Timestamp>;
 }
@@ -549,6 +563,18 @@ export interface SessionPillars {
   understood_at: Timestamp | null;
 }
 
+export interface StudentRefreshTokens {
+  created_at: Generated<Timestamp>;
+  device_id: string;
+  expires_at: Timestamp;
+  family_id: string;
+  id: Generated<string>;
+  revoked_at: Timestamp | null;
+  rotated_at: Timestamp | null;
+  student_id: string;
+  token_hash: string;
+}
+
 export interface Students {
   avatar: string | null;
   birth_date: Timestamp;
@@ -557,6 +583,7 @@ export interface Students {
   family_id: string;
   grade: number;
   id: Generated<string>;
+  interest_other: string | null;
   interests: Generated<string[]>;
   level: SchoolLevel;
   max_notifications_per_day: Generated<number>;
@@ -564,6 +591,7 @@ export interface Students {
   preferences: Generated<Json>;
   primary_language: Generated<string>;
   school_id: string | null;
+  school_name: string | null;
   updated_at: Generated<Timestamp>;
   weekly_goal_minutes: number | null;
 }
@@ -708,6 +736,7 @@ export interface DB {
   misconceptions: Misconceptions;
   notification_preferences: NotificationPreferences;
   notifications: Notifications;
+  pin_attempts: PinAttempts;
   processed_emails: ProcessedEmails;
   profiles: Profiles;
   push_tokens: PushTokens;
@@ -721,6 +750,7 @@ export interface DB {
   schools: Schools;
   session_messages: SessionMessages;
   session_pillars: SessionPillars;
+  student_refresh_tokens: StudentRefreshTokens;
   student_subjects: StudentSubjects;
   students: Students;
   study_availability: StudyAvailability;

@@ -32,7 +32,7 @@ jobs:
 
   db:
     # Supabase local stack on Postgres 17 (supabase/config.toml): applies every migration,
-    # then runs the RLS isolation test [DB-05] and the withUserContext integration tests.
+    # then runs the RLS isolation test [DB-05] and the integration tests (packages/db, apps/api).
     name: migrations + RLS (Postgres 17)
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -52,8 +52,8 @@ jobs:
         run: psql "$DATABASE_URL" -Atc "show server_version_num" | grep -q '^17'
       - name: RLS isolation test
         run: pnpm db:test
-      - name: withUserContext integration tests
-        run: pnpm --filter @tutoria/db test:integration
+      - name: Integration tests (withUserContext, API endpoints)
+        run: pnpm test:integration
         env:
           TEST_DATABASE_URL: ${{ env.DATABASE_URL }}
       - name: Generated DB types are up to date

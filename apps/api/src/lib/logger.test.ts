@@ -14,7 +14,7 @@ function capture() {
 }
 
 describe('BE-X-06 logger privacy', () => {
-  it('BE-X-06 removes bodies, text, names, emails and auth headers', () => {
+  it('BE-X-06 M01-R05 removes bodies, text, names, emails, interestOther and auth headers', () => {
     const { logger, lines } = capture();
     logger.info(
       {
@@ -23,13 +23,23 @@ describe('BE-X-06 logger privacy', () => {
         text: 'mensaje',
         email: 'ana@example.com',
         displayName: 'Sofía',
+        interestOther: 'volcanes',
+        student: { interest_other: 'caballos' },
         req: { headers: { authorization: 'Bearer abc' } },
       },
       'x',
     );
     const out = lines.join('');
     expect(out).toContain('"studentId":"s1"');
-    for (const leaked of ['hola', 'mensaje', 'ana@example.com', 'Sofía', 'Bearer abc']) {
+    for (const leaked of [
+      'hola',
+      'mensaje',
+      'ana@example.com',
+      'Sofía',
+      'volcanes',
+      'caballos',
+      'Bearer abc',
+    ]) {
       expect(out).not.toContain(leaked);
     }
   });
