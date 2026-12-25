@@ -41,7 +41,14 @@ export const normalizeMathInput = (raw: string): string =>
     .replace(/³/g, '^3')
     .replace(/√\s*(\d+(?:\.\d+)?|[a-zA-Z])/g, 'sqrt($1)')
     .replace(/√/g, 'sqrt')
-    // Decimal comma between digits: "0,5" -> "0.5"
+    // Thousands comma (Jose, 2026-12-25): "1,500" and "12,345,678" are whole numbers. Only
+    // complete groups of 3 digits after a first group that does not start with 0.
+    .replace(
+      /(?<![\d.,])([1-9]\d{0,2})((?:,\d{3})+)(?![\d,])/g,
+      (_m, head: string, groups: string) => `${head}${groups.replace(/,/g, '')}`,
+    )
+    // Any other comma between digits is a decimal comma: "0,5" -> "0.5", "1,25" -> "1.25".
+    // The dot is always the decimal point: "1.500" is 1.5.
     .replace(/(\d),(\d)/g, '$1.$2')
     // Mixed numbers: "2 1/2" -> "(2+1/2)"
     .replace(/(\d+)\s+(\d+)\s*\/\s*(\d+)/g, '($1+$2/$3)')

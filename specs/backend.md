@@ -202,7 +202,7 @@ Socratic; one question per message; 1-2 short paragraphs; level-appropriate lang
 | ID | Requirement |
 |---|---|
 | BE-GRD-01 | Rule graders for `single_choice`, `multiple_choice`, `true_false_justify` (choice part), `fill_blanks` (normalized: case, accents configurable per subject: Spanish orthography questions keep accents), `ordering`, `matching`. |
-| BE-GRD-02 | Math grader: answers and each typed step are parsed with mathjs; equivalence via simplification + numeric sampling. Fractions compared exactly. |
+| BE-GRD-02 | Math grader: answers and each typed step are parsed with mathjs; equivalence via simplification + numeric sampling. Fractions compared exactly. Number format (Jose, 2026-12-25): the dot is the decimal point (`1.500` = 1.5) and a comma groups thousands (`1,500` = 1500, `12,345,678`); a comma that is not followed by complete groups of 3 digits is still read as a decimal comma (`1,5` = 1.5, `0,500` = 0.5). |
 | BE-GRD-03 | LLM grader (`GRADER` model, strict JSON): open answers, justifications, procedures and photo answers. Input: question, rubric, answer key, student answer (text or image). Output: `{score 0-1, correct, feedback (Spanish, age-appropriate), steps[{ok, comment}], misconceptionTags[]}`. Math results inside are re-checked with mathjs. |
 | BE-GRD-04 | Every graded answer updates mastery (section 8) and `misconceptions` (upsert by tag). |
 | BE-GRD-05 | Assessments: 5-10 questions per topic, mixed types, adaptive difficulty (correct → +1, wrong → −1, range 1-3), at least one question per pillar. Practice mode returns feedback per question; mock exam returns results at submit, optional timer. A wrong answer schedules a similar question later (new `questions` row, same objective). |

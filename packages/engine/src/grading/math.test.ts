@@ -127,6 +127,20 @@ describe('BE-GRD-02 parsing and safety', () => {
 
   it('BE-GRD-02 normalizes Spanish and unicode notation', () => {
     expect(normalizeMathInput(' 3,5 × 2 ')).toBe('3.5 * 2');
+  });
+
+  it('BE-GRD-02 a comma groups thousands and the dot is the decimal point', () => {
+    expect(normalizeMathInput('1,500')).toBe('1500');
+    expect(normalizeMathInput('12,345,678')).toBe('12345678');
+    expect(normalizeMathInput('1,500.25')).toBe('1500.25');
+    expect(normalizeMathInput('1.500')).toBe('1.500');
+    expect(mathEquivalent('1500', '1,500').equivalent).toBe(true);
+    expect(mathEquivalent('1500', '1.500').equivalent).toBe(false);
+    expect(mathEquivalent('1.5', '1.500').equivalent).toBe(true);
+    // Not a complete thousands group: still a decimal comma.
+    expect(normalizeMathInput('1,5')).toBe('1.5');
+    expect(normalizeMathInput('0,500')).toBe('0.500');
+    expect(normalizeMathInput('1,5000')).toBe('1.5000');
     expect(normalizeMathInput('1 3/4')).toBe('(1+3/4)');
     expect(normalizeMathInput('√(x+1)')).toBe('sqrt(x+1)');
     expect(normalizeMathInput('log(10) + ln(2)')).toBe('log10(10) + log(2)');
