@@ -22,6 +22,8 @@ export const ICS_MAX_EVENTS = 5_000;
 export const ICS_MAX_OCCURRENCES = 500;
 /** Hard cap on recurrence iterations, including occurrences before the window. */
 export const ICS_MAX_RECURRENCE_ITERATIONS = 20_000;
+const DAY_MS = 24 * 60 * 60 * 1000;
+const PAST_OCCURRENCE_MARGIN_MS = 31 * DAY_MS;
 
 type IcalComponent = InstanceType<typeof ICAL.Component>;
 type IcalTime = InstanceType<typeof ICAL.Time>;
@@ -238,13 +240,24 @@ export function parseIcs(content: string, options: IcsParseOptions): ImportPrevi
     // that started years ago still shows its current dates. Iterations have their own cap.
     let count = 0;
     let iterations = 0;
+    // Occurrences that end well before the window are skipped without the (slow) occurrence
+    // details. The margin covers an exception that lengthens or moves one occurrence.
+    const skipBeforeMs =
+      options.window.from.getTime() -
+      Math.max(0, event.duration.toSeconds()) * 1000 -
+      PAST_OCCURRENCE_MARGIN_MS;
     for (let next = iterator.next(); next; next = iterator.next()) {
-      const occStartUtc = toUtc(next, masterTz, ctx);
-      if (occStartUtc.getTime() > options.window.to.getTime()) break;
       if (++iterations > ICS_MAX_RECURRENCE_ITERATIONS) {
         warnings.push({ row, code: 'recurrence_truncated' });
         break;
       }
+      // Wall time read as UTC is within a day of the real instant: enough to skip the
+      // time zone conversion for old occurrences.
+      const wallAsUtc = Date.UTC(next.year, next.month - 1, next.day, next.hour, next.minute);
+      if (wallAsUtc < skipBeforeMs - DAY_MS) continue;
+      const occStartUtc = toUtc(next, masterTz, ctx);
+      if (occStartUtc.getTime() > options.window.to.getTime()) break;
+      if (occStartUtc.getTime() < skipBeforeMs) continue;
       // ical.js types reference an unresolved typedef; narrow to what we use.
       const details = event.getOccurrenceDetails(next) as unknown as OccurrenceDetails;
       const comp = details.item.component;
