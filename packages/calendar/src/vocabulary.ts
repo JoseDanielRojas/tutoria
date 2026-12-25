@@ -38,6 +38,9 @@ const SUBJECT_WORDS: Record<string, readonly string[]> = {
   french: ['frances', 'french'],
 };
 
+// Type words too ambiguous inside free text: "Lectura libre" is not a holiday ("día libre" is).
+const AMBIGUOUS_TYPE_IN_TEXT = new Set(['libre']);
+
 // Words too ambiguous to detect a subject inside free text (titles).
 const AMBIGUOUS_IN_TEXT = new Set(['mate', 'lengua', 'ciencia', 'math', 'science', 'english']);
 
@@ -71,7 +74,8 @@ export function eventTypeFromText(raw: string): EventType | null {
   // Order matters: an "examen" titled "Entrega de proyecto" is still a project, etc.
   const order: EventType[] = ['exam', 'project', 'assignment', 'holiday', 'meeting', 'notice'];
   for (const type of order) {
-    if (TYPE_WORDS[type].some((w) => containsPhrase(text, w))) return type;
+    const words = TYPE_WORDS[type].filter((w) => !AMBIGUOUS_TYPE_IN_TEXT.has(w));
+    if (words.some((w) => containsPhrase(text, w))) return type;
   }
   return null;
 }
