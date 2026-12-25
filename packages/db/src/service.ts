@@ -18,6 +18,9 @@ import { z } from 'zod';
  * DB-34); `notify` covers cross-recipient writes inside one family that the caller's RLS cannot
  * see (moving a push token between family members, notification rows created by a student's
  * activity for the guardians; BE-NOT-01).
+ * `limits` covers the shared request-limit tables (`api_rate_limits`, `api_idempotency_keys`,
+ * BE-X-07, BE-X-08, DB-23): rate-limit windows hold no family data and run with
+ * `familyId: null`; idempotency rows carry the caller's family.
  *
  * Callers MUST still filter every query by `scope.familyId`. Admin reads of family
  * data MUST also write `audit_log` (DB-33).
@@ -34,6 +37,7 @@ export const ServiceScope = z
       'privacy',
       'integrations',
       'notify',
+      'limits',
     ]),
     /** Family the work is scoped to. `null` only for cross-family maintenance jobs. */
     familyId: z.guid().nullable(),

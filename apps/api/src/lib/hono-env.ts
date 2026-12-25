@@ -8,5 +8,7 @@ export type AppEnv = {
     auth?: AuthContext;
     /** Key for rate limits and idempotency: auth subject or client IP (ids only). */
     clientKey?: string;
+    /** `X-Forwarded-For` may be used as the client IP (`TRUST_X_FORWARDED_FOR`). */
+    trustForwardedFor?: boolean;
   };
 };

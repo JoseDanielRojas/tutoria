@@ -18,7 +18,12 @@ export function assertPinAccepted(
 ): void {
   if (result.result === 'ok') return;
   if (result.result === 'locked') {
-    if (result.lockedNow) logger.info({ ...ids, failedCount: result.failedCount }, 'pin lockout');
+    if (result.lockedNow) {
+      logger.info(
+        { ...ids, failedCount: result.failedCount, lockoutCount: result.lockoutCount },
+        'pin lockout',
+      );
+    }
     throw new AppError('PIN_LOCKED', undefined, 'PIN locked', {
       retryAfterSeconds: result.retryAfterSeconds,
     });

@@ -134,6 +134,25 @@ export interface Answers {
   student_id: string;
 }
 
+export interface ApiIdempotencyKeys {
+  auth_user_id: string | null;
+  body: string | null;
+  content_type: string | null;
+  created_at: Generated<Timestamp>;
+  expires_at: Timestamp;
+  family_id: string | null;
+  fingerprint: string;
+  key_hash: string;
+  status: number | null;
+  student_id: string | null;
+}
+
+export interface ApiRateLimits {
+  count: number;
+  key_hash: string;
+  reset_at: Timestamp;
+}
+
 export interface AppSettings {
   key: string;
   updated_at: Generated<Timestamp>;
@@ -423,7 +442,9 @@ export interface PinAttempts {
   failed_count: Generated<number>;
   family_id: string;
   id: Generated<string>;
+  last_failed_at: Timestamp | null;
   locked_until: Timestamp | null;
+  lockout_count: Generated<number>;
   profile_id: Generated<string | null>;
   student_id: Generated<string | null>;
   subject_id: string;
@@ -759,6 +780,8 @@ export interface DB {
   achievements: Achievements;
   ai_usage: AiUsage;
   answers: Answers;
+  api_idempotency_keys: ApiIdempotencyKeys;
+  api_rate_limits: ApiRateLimits;
   app_settings: AppSettings;
   assessment_items: AssessmentItems;
   assessments: Assessments;

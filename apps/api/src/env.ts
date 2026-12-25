@@ -23,6 +23,11 @@ const EnvSchema = z.object({
   EXPO_ACCESS_TOKEN: optionalString,
   RESEND_API_KEY: optionalString,
   SENTRY_DSN: optionalUrl,
+  // Only behind a proxy that overwrites X-Forwarded-For (Fly sets Fly-Client-IP instead).
+  TRUST_X_FORWARDED_FOR: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((v) => v === 'true'),
 });
 
 const PRODUCTION_REQUIRED = [

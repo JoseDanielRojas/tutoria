@@ -203,6 +203,59 @@ describe.skipIf(!TEST_DATABASE_URL)(
       expect((await login(d, mateo.id, MATEO_PIN)).status).toBe(201);
     });
 
+    it('BE-AUTH-05 consecutive lockouts escalate to 1 h and 24 h; a correct PIN resets them', async () => {
+      const d = await pair(fam);
+      // Guardian tokens are signed against the clock: put it back for the next tests.
+      const start = h.clock.now;
+      try {
+        const lockOnce = async (): Promise<unknown> => {
+          for (let i = 0; i < 4; i++) expect((await login(d, mateo.id, '9999')).status).toBe(422);
+          const fifth = await login(d, mateo.id, '9999');
+          expect(fifth.status).toBe(429);
+          return fifth.body;
+        };
+        const lockedFor = (seconds: number) => ({
+          error: { code: 'PIN_LOCKED', details: { retryAfterSeconds: seconds } },
+        });
+
+        expect(await lockOnce()).toMatchObject(lockedFor(900));
+        h.clock.now += 900_000;
+        expect(await lockOnce()).toMatchObject(lockedFor(3600));
+        h.clock.now += 3_600_000;
+        expect(await lockOnce()).toMatchObject(lockedFor(86_400));
+        h.clock.now += 86_400_000;
+        // Capped at 24 h.
+        expect(await lockOnce()).toMatchObject(lockedFor(86_400));
+        h.clock.now += 86_400_000;
+
+        // A correct PIN resets the escalation.
+        expect((await login(d, mateo.id, MATEO_PIN)).status).toBe(201);
+        expect(await lockOnce()).toMatchObject(lockedFor(900));
+      } finally {
+        h.clock.now = start;
+      }
+    });
+
+    it('BE-AUTH-05 a day without lockouts or wrong PINs starts the escalation again', async () => {
+      const d = await pair(fam);
+      // Guardian tokens are signed against the clock: put it back for the next tests.
+      const start = h.clock.now;
+      try {
+        for (let i = 0; i < 5; i++) await login(d, mateo.id, '9999');
+        h.clock.now += 900_000;
+        for (let i = 0; i < 4; i++) await login(d, mateo.id, '9999');
+        const second = await login(d, mateo.id, '9999');
+        expect(second.body).toMatchObject({ error: { details: { retryAfterSeconds: 3600 } } });
+        // Quiet for a day after the 1 h lock ends: the next lockout is 15 min again.
+        h.clock.now += 3_600_000 + 86_400_000;
+        for (let i = 0; i < 4; i++) expect((await login(d, mateo.id, '9999')).status).toBe(422);
+        const fresh = await login(d, mateo.id, '9999');
+        expect(fresh.body).toMatchObject({ error: { details: { retryAfterSeconds: 900 } } });
+      } finally {
+        h.clock.now = start;
+      }
+    });
+
     it('BE-AUTH-05 device secret, family and consent checks', async () => {
       const d = await pair(fam);
       // A wrong secret or an unknown device means "not linked": DEVICE_REVOKED, like a revoked one.
