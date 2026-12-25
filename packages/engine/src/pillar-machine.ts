@@ -411,6 +411,8 @@ class Turn {
     p.failures += 1;
     p.practiceMisses = 0;
     p.independentMisses = 0;
+    // BE-ENG-10: any failure ends the fast track; later questions use normal difficulty.
+    p.accelerated = false;
     const unused = this.config.approachOrder.find((a) => !p.approachesTried.includes(a));
     if (p.failures >= this.config.maxApproachesPerPillar || unused === undefined) {
       p.status = 'needs_reinforcement';

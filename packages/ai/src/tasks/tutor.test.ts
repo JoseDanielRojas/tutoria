@@ -158,6 +158,17 @@ describe('§6.5 BE-AI-02 runTutorTurn', () => {
     expect(res.newMessages).toEqual([]);
   });
 
+  it('BE-SAF-04 an empty response leaves no dangling directive', async () => {
+    const { ai } = setup([fakeMessage({ content: [] })]);
+    const res = await runTutorTurn({
+      ...baseInput(ai),
+      onText: () => undefined,
+      onToolCall: () => Promise.resolve(''),
+    });
+    expect(res.text).toBe('');
+    expect(res.newMessages).toEqual([]);
+  });
+
   it('BE-AI-04 passes the in-progress budget policy through', async () => {
     const { ai, usage } = setup([fakeMessage({ content: [textBlock('Seguimos')] })]);
     usage.setBudget(FAMILY, 0);

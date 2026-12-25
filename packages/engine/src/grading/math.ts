@@ -75,6 +75,8 @@ const isSafe = (node: MathNode): boolean => {
 export const MAX_MATH_INPUT_LENGTH = 200;
 /** Largest exponent accepted in a power whose exponent is a constant expression. */
 export const MAX_EXPONENT = 1000;
+/** Largest estimated size, in decimal digits, of an exact fraction built by a constant power. */
+export const MAX_EXACT_DIGITS = 10_000;
 
 const isPower = (n: MathNode): MathNode[] | null => {
   if (math.isOperatorNode(n) && n.op === '^') return n.args;
@@ -88,10 +90,45 @@ const hasFreeSymbol = (node: MathNode): boolean =>
     return !(parent !== null && math.isFunctionNode(parent) && parent.fn === n);
   }).length > 0;
 
+/** Digits of a numeric literal as an exact fraction: numerator plus a 10^k denominator. */
+const literalDigits = (value: number): number => {
+  const text = String(Math.abs(value));
+  const exp = /e([+-]\d+)$/.exec(text);
+  if (exp) return 17 + Math.abs(Number(exp[1]));
+  const [whole = '', fraction = ''] = text.split('.');
+  return whole.length + 2 * fraction.length;
+};
+
+/**
+ * Upper estimate of how many decimal digits (numerator + denominator) the exact fraction of
+ * a constant subtree can have. A power multiplies its base's digits by the exponent, across
+ * every level, so ((0.1^1000)^1000)^100 is caught even though its float value is a finite 0.
+ * Irrational parts (sqrt, sin, pi...) are compared numerically, so they count as a float.
+ */
+const exactDigits = (n: MathNode): number => {
+  if (math.isParenthesisNode(n)) return exactDigits(n.content);
+  if (math.isConstantNode(n)) return typeof n.value === 'number' ? literalDigits(n.value) : 17;
+  const power = isPower(n);
+  if (power) {
+    const [base, exponent] = power;
+    if (!base || !exponent) return Infinity;
+    try {
+      const e: unknown = math.evaluate(exponent.toString());
+      if (typeof e !== 'number' || !Number.isFinite(e)) return Infinity;
+      return Math.max(1, exactDigits(base)) * Math.max(1, Math.abs(e));
+    } catch {
+      return Infinity;
+    }
+  }
+  if (math.isOperatorNode(n)) return n.args.reduce((sum, a) => sum + exactDigits(a), 0);
+  return 17; // functions and constants: evaluated as floats
+};
+
 /**
  * Exact evaluation uses BigInt fractions, so a power like 9^9^9 would block the process
- * for seconds. Reject any constant power whose exponent is above MAX_EXPONENT or whose
- * value overflows a float. Powers with variables are only ever evaluated with floats.
+ * for seconds. Reject any constant power whose exponent is above MAX_EXPONENT, whose value
+ * overflows a float, or whose exact fraction would exceed MAX_EXACT_DIGITS. Powers with
+ * variables are only ever evaluated with floats.
  */
 const hasHugePower = (node: MathNode): boolean =>
   node
@@ -103,7 +140,9 @@ const hasHugePower = (node: MathNode): boolean =>
         const e: unknown = math.evaluate(exponent.toString());
         const v: unknown = math.evaluate(n.toString());
         if (typeof e !== 'number' || typeof v !== 'number') return true;
-        return Math.abs(e) > MAX_EXPONENT || !Number.isFinite(v);
+        return (
+          Math.abs(e) > MAX_EXPONENT || !Number.isFinite(v) || exactDigits(n) > MAX_EXACT_DIGITS
+        );
       } catch {
         return true;
       }
