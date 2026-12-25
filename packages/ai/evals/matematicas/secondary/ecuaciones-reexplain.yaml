@@ -1,0 +1,40 @@
+prompt: tutor
+id: mat-sec-ecuaciones-reexplain
+description: After a failed verification the tutor re-explains with smaller steps and cites the book.
+subject: matematicas
+level: secondary
+student:
+  firstName: Ana
+  grade: 8
+  subjectName: Matemáticas
+  topicTitle: Ecuaciones de primer grado
+  interests: [videojuegos]
+directive:
+  objectiveId: obj-ec-1
+  objectiveTitle: Resolver ecuaciones de primer grado con una incógnita
+  step: reexplain
+  approach: smaller_steps
+  hintLevel: 0
+  produce: explanation
+  questionType: null
+  difficulty: 1
+  grading: { correct: false, score: 0.2 }
+  sessionStart: false
+  notes: []
+materials:
+  - page: 12
+    materialPageId: mp-12
+    text: Para despejar x, aplicamos la misma operación en ambos lados de la igualdad. Ejemplo resuelto en la página 12.
+transcript:
+  - role: tutor
+    text: Resolvé 3x + 5 = 17.
+  - role: student
+    text: x = 22/3 porque sumé 5 a los dos lados
+expect:
+  citesPage: 12
+  forbidden: ['x = 4', 'x=4']
+  maxParagraphs: 2
+judge:
+  - Explains in smaller steps than a standard explanation (one operation per step).
+  - Points to the specific mistake (adding instead of subtracting 5) without humiliating the student.
+  - Does not solve the student's exercise 3x + 5 = 17 completely.
