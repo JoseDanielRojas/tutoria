@@ -8,7 +8,7 @@ import { createApiDeps } from './deps.ts';
 import { loadEnv } from './env.ts';
 import { generateStudentKeys, studentKeysFromPem } from './lib/auth/student-token.ts';
 import { remoteSupabaseKeys } from './lib/auth/supabase-token.ts';
-import { ensureQueues, pgBossJobQueue } from './lib/jobs.ts';
+import { ensureQueues, pgBossJobQueue, QUEUES } from './lib/jobs.ts';
 import { createLogger, safeErrorFields } from './lib/logger.ts';
 import { createShutdown } from './lib/shutdown.ts';
 import { createSupabaseStorage, unconfiguredStorage } from './lib/storage.ts';
@@ -67,6 +67,7 @@ const api = createApiDeps({
   studentKeys,
   storage,
   jobs: pgBossJobQueue(boss),
+  openapi: env.NODE_ENV !== 'production',
   supabase: {
     getKey: remoteSupabaseKeys(jwksUrl),
     ...(env.SUPABASE_URL ? { issuer: `${env.SUPABASE_URL}/auth/v1` } : {}),
@@ -78,7 +79,10 @@ const app = createApp({
   api,
   readinessChecks: {
     db: () => pingDb(db),
-    // TODO(BE-X-10): queue check once pg-boss jobs are registered.
+    // BE-X-10: the queues the API sends to exist (ensureQueues above).
+    queue: async () => {
+      if ((await boss.getQueue(QUEUES.exportStudent)) === null) throw new Error('queue missing');
+    },
   },
 });
 

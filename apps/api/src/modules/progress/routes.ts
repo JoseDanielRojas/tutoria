@@ -8,7 +8,11 @@ import {
 } from '@tutoria/contracts';
 import { Hono } from 'hono';
 import type { ApiDeps } from '../../deps.ts';
-import { authenticate, requireFamilyMember, requireGuardian } from '../../lib/auth/middleware.ts';
+import {
+  authenticate,
+  requireGuardianOrStudent,
+  requireGuardian,
+} from '../../lib/auth/middleware.ts';
 import type { AppEnv } from '../../lib/hono-env.ts';
 import { rateLimit } from '../../lib/rate-limit.ts';
 import { parseId } from '../../lib/validate.ts';
@@ -20,20 +24,20 @@ export function progressRoutes(api: ApiDeps): Hono<AppEnv> {
   const guard = [authenticate(api.auth), rateLimit(api.rateLimiter)] as const;
 
   r.get('/students/:id/progress', ...guard, async (c) => {
-    const auth = requireFamilyMember(c);
+    const auth = requireGuardianOrStudent(c);
     const view = await getProgress(api, auth, parseId(c.req.param('id')));
     return c.json(ProgressResponse.parse(view));
   });
 
   r.get('/students/:id/mastery', ...guard, async (c) => {
-    const auth = requireFamilyMember(c);
+    const auth = requireGuardianOrStudent(c);
     const id = parseId(c.req.param('id'));
     const { subjectId } = MasteryQuery.parse(c.req.query());
     return c.json(MasteryResponse.parse(await getMastery(api, auth, id, subjectId)));
   });
 
   r.get('/students/:id/mastery-history', ...guard, async (c) => {
-    const auth = requireFamilyMember(c);
+    const auth = requireGuardianOrStudent(c);
     const id = parseId(c.req.param('id'));
     const { objectiveId } = MasteryHistoryQuery.parse(c.req.query());
     return c.json(

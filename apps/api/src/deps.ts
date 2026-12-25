@@ -20,6 +20,8 @@ export interface ApiDeps {
   auth: AuthDeps;
   rateLimiter: RateLimiter;
   idempotency: IdempotencyStore;
+  /** Serve `GET /v1/openapi.json` (BE-X-01: development only). */
+  openapi: boolean;
   now: () => Date;
   /** Private file storage (BE-ING-01). */
   storage: ObjectStorage;
@@ -42,6 +44,7 @@ export interface CreateApiDepsOptions {
   rateLimiter?: RateLimiter;
   idempotency?: IdempotencyStore;
   storage?: ObjectStorage;
+  openapi?: boolean;
   jobs?: JobQueue;
   aiUsage?: AiUsageRepository;
   ai: AiClient;
@@ -64,6 +67,7 @@ export function createApiDeps(options: CreateApiDepsOptions): ApiDeps {
     rateLimiter: options.rateLimiter ?? new InMemoryRateLimiter(() => now().getTime()),
     idempotency: options.idempotency ?? new InMemoryIdempotencyStore(() => now().getTime()),
     storage,
+    openapi: options.openapi ?? false,
     jobs: options.jobs ?? noQueue,
     aiUsage: options.aiUsage ?? dbUsageRepository(db, 'ingest'),
     ai: options.ai,

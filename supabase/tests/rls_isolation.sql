@@ -468,6 +468,18 @@ select pg_temp.expect_denied($$
   values ('0000000a-0000-0000-0000-000000000000', '5a100000-0000-0000-0000-000000000000', 'abuse', 'low', 'x') $$,
   'guardian A inserted an abuse alert [BE-SAF-02]');
 
+-- BE-SAF-02 interim: admin audit rows on an abuse alert are hidden from the guardian; rows on
+-- alerts the guardian can see stay visible (BE-ADM-01).
+reset role;
+insert into audit_log (actor_role, family_id, action, entity_type, entity_id) values
+  ('admin', '0000000a-0000-0000-0000-000000000000', 'admin.view_safety_alert_excerpt', 'safety_alert', pg_temp.id('d1', 'a1')),
+  ('admin', '0000000a-0000-0000-0000-000000000000', 'admin.view_safety_alert_excerpt', 'safety_alert', pg_temp.id('d0', 'a1'));
+set local role authenticated;
+select pg_temp.assert((select count(*) from audit_log where entity_id = pg_temp.id('d1', 'a1')) = 0,
+                      'guardian A sees admin audit rows on an abuse alert [BE-SAF-02]');
+select pg_temp.assert((select count(*) from audit_log where entity_id = pg_temp.id('d0', 'a1')) = 1,
+                      'guardian A still sees admin audit rows on a distress alert [BE-ADM-01]');
+
 select pg_temp.assert((select count(*) from students) = 2, 'guardian A sees exactly 2 students');
 select pg_temp.assert((select count(*) from current_consents) > 0
                       and (select count(*) from current_consents where family_id <> '0000000a-0000-0000-0000-000000000000') = 0,
@@ -521,6 +533,47 @@ select pg_temp.expect_denied($$
 select pg_temp.assert((select count(score) + count(*) from answers) > 0,
                       'guardian A reads answers including grading columns');
 
+-- DB-16 PIN hashes are server-only: guardians read has_pin, never pin_hash (own, other
+-- adults' or their children's), and cannot write it.
+select pg_temp.assert((select count(*) from profiles where has_pin is not null) > 0
+                      and (select count(*) from students where has_pin is not null) = 2,
+                      'guardian A reads has_pin on profiles and students [DB-16]');
+select pg_temp.expect_denied($$ select pin_hash from profiles $$,
+  'guardian A read profiles.pin_hash [DB-16]');
+select pg_temp.expect_denied($$ select * from profiles $$,
+  'guardian A read profiles with select * (includes pin_hash) [DB-16]');
+select pg_temp.expect_denied($$ select count(*) from profiles where pin_hash is not null $$,
+  'guardian A filtered on profiles.pin_hash [DB-16]');
+select pg_temp.expect_denied($$ select pin_hash from students $$,
+  'guardian A read students.pin_hash [DB-16]');
+select pg_temp.expect_denied($$ select * from students $$,
+  'guardian A read students with select * (includes pin_hash) [DB-16]');
+select pg_temp.expect_denied($$
+  update profiles set pin_hash = 'x' where auth_user_id = '00000000-0000-0000-0000-0000000000a1' $$,
+  'guardian A wrote profiles.pin_hash [DB-16]');
+select pg_temp.expect_denied($$
+  update students set pin_hash = 'x' where id = '5a100000-0000-0000-0000-000000000000' $$,
+  'guardian A wrote students.pin_hash [DB-16]');
+select pg_temp.expect_denied($$
+  insert into students (family_id, display_name, birth_date, grade, level, pin_hash)
+  values ('0000000a-0000-0000-0000-000000000000', 'X', '2016-01-01', 4, 'primary', 'x') $$,
+  'guardian A inserted a student with a pin_hash [DB-16]');
+-- DB-17 students.school_name stays readable and writable by guardians after the DB-16
+-- column grants (free-text school, BE-AUTH-02).
+update students set school_name = 'Escuela Test' where id = '5a100000-0000-0000-0000-000000000000';
+select pg_temp.assert((select school_name from students
+                       where id = '5a100000-0000-0000-0000-000000000000') = 'Escuela Test',
+                      'guardian A reads and writes students.school_name [DB-17]');
+update students set school_name = null where id = '5a100000-0000-0000-0000-000000000000';
+-- DB-18 students.interest_other and interests stay readable and writable by guardians
+-- after the DB-16 column grants (M01-R05, BE-AUTH-02).
+update students set interest_other = 'volcanes', interests = '{space}'
+  where id = '5a100000-0000-0000-0000-000000000000';
+select pg_temp.assert((select interest_other = 'volcanes' and interests = '{space}' from students
+                       where id = '5a100000-0000-0000-0000-000000000000'),
+                      'guardian A reads and writes students.interest_other [DB-18]');
+update students set interest_other = null where id = '5a100000-0000-0000-0000-000000000000';
+
 -- BE-AUTH-01 onboarding (guardian_self_insert): a guardian may insert only its own
 -- guardian profile, in the family of its claims.
 select pg_temp.expect_denied($$
@@ -570,6 +623,12 @@ select pg_temp.expect_denied($$
   insert into profiles (auth_user_id, family_id, role, display_name, email)
   values ('00000000-0000-0000-0000-0000000000a1', '0000000a-0000-0000-0000-000000000000', 'guardian', 'X', 'x@example.com') $$,
   'student inserted a guardian profile [BE-AUTH-01]');
+select pg_temp.expect_denied($$ select pin_hash from students $$,
+  'student read her own students.pin_hash [DB-16]');
+select pg_temp.expect_denied($$ select * from students $$,
+  'student read students with select * (includes pin_hash) [DB-16]');
+select pg_temp.assert((select count(*) from students where has_pin is not null) = 1,
+                      'student reads her own has_pin [DB-16]');
 
 -- Student write tables: her own activity is accepted...
 insert into materials (id, family_id, student_id, topic_id, kind, uploaded_by_role)
@@ -757,6 +816,13 @@ update answers set score = 1, is_correct = true, feedback = 'Bien', graded_at = 
 where id = pg_temp.id('42', 'a1');
 select pg_temp.assert((select count(llm_content) from session_messages where id = pg_temp.id('31', 'a1')) = 1,
                       'service role reads llm_content');
+-- DB-16 the service role (modules/auth/privileged) reads and writes the PIN hashes.
+update students set pin_hash = 'argon2-fixture' where id = '5a100000-0000-0000-0000-000000000000';
+select pg_temp.assert((select count(pin_hash) from students where id = '5a100000-0000-0000-0000-000000000000') = 1
+                      and (select has_pin from students where id = '5a100000-0000-0000-0000-000000000000'),
+                      'service role reads students.pin_hash and has_pin follows it [DB-16]');
+select pg_temp.assert((select count(*) from profiles where pin_hash is null) > 0,
+                      'service role reads profiles.pin_hash [DB-16]');
 reset role;
 
 -- DB-13 DB-14 deleting a student or a device removes its lockout and token rows (real deletion)
@@ -772,6 +838,18 @@ select pg_temp.assert((select count(*) from pin_attempts where family_id = '0000
                       'device delete cascades to pin_attempts');
 select pg_temp.assert((select count(*) from student_refresh_tokens where family_id = '0000000a-0000-0000-0000-000000000000') = 0,
                       'device delete cascades to student_refresh_tokens');
+
+-- DB-30 DB-35 a family purge cascades even when its guardian reviewed a safety alert
+update safety_alerts set reviewed_by = (select id from profiles where family_id = '0000000b-0000-0000-0000-000000000000' limit 1),
+                         status = 'reviewed', reviewed_at = now()
+where family_id = '0000000b-0000-0000-0000-000000000000';
+delete from families where id = '0000000b-0000-0000-0000-000000000000';
+select pg_temp.assert(
+  (select count(*) from profiles where family_id = '0000000b-0000-0000-0000-000000000000')
+  + (select count(*) from students where family_id = '0000000b-0000-0000-0000-000000000000')
+  + (select count(*) from safety_alerts where family_id = '0000000b-0000-0000-0000-000000000000')
+  + (select count(*) from data_requests where family_id = '0000000b-0000-0000-0000-000000000000') = 0,
+  'family delete cascades to profiles, students, safety_alerts and data_requests [DB-30]');
 
 select 'RLS isolation: all assertions passed' as result;
 rollback;

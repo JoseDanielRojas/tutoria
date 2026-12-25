@@ -87,6 +87,7 @@ export async function createHarness(options: HarnessOptions = {}): Promise<Harne
     sleep: noSleep,
   });
   const api = createApiDeps({
+    openapi: true,
     db,
     logger,
     now,

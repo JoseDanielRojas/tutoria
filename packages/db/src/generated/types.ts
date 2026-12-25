@@ -437,6 +437,7 @@ export interface Profiles {
   display_name: string;
   email: string;
   family_id: string | null;
+  has_pin: Generated<boolean>;
   id: Generated<string>;
   is_family_owner: Generated<boolean>;
   locale: Generated<string>;
@@ -591,6 +592,7 @@ export interface Students {
   display_name: string;
   family_id: string;
   grade: number;
+  has_pin: Generated<boolean>;
   id: Generated<string>;
   interest_other: string | null;
   interests: Generated<string[]>;

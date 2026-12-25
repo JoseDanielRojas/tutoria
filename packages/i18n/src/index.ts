@@ -6,5 +6,7 @@ export { translate, resolveLocale } from './messages.ts';
 export type { MessageKey } from './messages.ts';
 export { achievementNotificationText } from './achievements.ts';
 export type { AchievementKind } from './achievements.ts';
+export { notificationText, SERVER_NOTIFICATION_TYPES } from './notifications.ts';
+export type { NotificationText, ServerNotificationType } from './notifications.ts';
 export { INTEREST_LABEL_IDS, interestText, interestMessage } from './interests.ts';
 export type { InterestLabelId, InterestText } from './interests.ts';
