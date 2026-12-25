@@ -31,6 +31,7 @@ Related: `specs/database.md`, `specs/frontend.md`, contracts in `packages/contra
 | BE-X-08 | Mutating endpoints accept `Idempotency-Key`; tutor turns use `clientTurnId`. Keys are per caller and stored in Postgres (`api_idempotency_keys`, DB-23), shared by every API machine: a completed response is replayed for 24 h; a key whose first request is still running (reserved up to 5 min) answers `CONFLICT`. |
 | BE-X-09 | Times are ISO-8601 UTC in the API. Day-based logic (plans, quiet hours) uses `families.timezone`. |
 | BE-X-10 | Health: `GET /healthz` (liveness), `GET /readyz` (DB + queue). |
+| BE-X-11 | CORS for browser clients (Expo web): only origins listed in `CORS_ALLOWED_ORIGINS` (comma-separated `scheme://host[:port]`, validated at startup) get `Access-Control-Allow-Origin` (echoed, never `*`); unset or empty = no CORS headers and no preflight answers (the production default unless the web app runs on another origin). Allowed request headers: `Authorization`, `Content-Type`, `Accept`, `Idempotency-Key`, `X-Device-Id`; methods `GET, POST, PUT, PATCH, DELETE`; exposed: `Retry-After`, `X-Request-Id`; no credentials (bearer auth, no cookies). Applied before every route, so error and SSE responses carry the headers. Local dev value: `http://localhost:8081`. |
 
 ## 3. Auth and accounts (M1)
 
@@ -333,4 +334,4 @@ Socratic; one question per message; 1-2 short paragraphs; level-appropriate lang
 
 ## 17. Environment variables
 
-`DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_JWKS_URL`, `STUDENT_TOKEN_PRIVATE_KEY`, `ANTHROPIC_API_KEY`, `VOYAGE_API_KEY`, `TOKEN_ENCRYPTION_KEY`, `EXPO_ACCESS_TOKEN`, `RESEND_API_KEY`, `SENTRY_DSN`, `TRUST_X_FORWARDED_FOR` (optional, default `false`), Phase 2: `GOOGLE_OAUTH_CLIENT_ID/SECRET`, `MS_GRAPH_CLIENT_ID/SECRET` (only if OAuth email is chosen over forwarding).
+`DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_JWKS_URL`, `STUDENT_TOKEN_PRIVATE_KEY`, `ANTHROPIC_API_KEY`, `VOYAGE_API_KEY`, `TOKEN_ENCRYPTION_KEY`, `EXPO_ACCESS_TOKEN`, `RESEND_API_KEY`, `SENTRY_DSN`, `TRUST_X_FORWARDED_FOR` (optional, default `false`), `CORS_ALLOWED_ORIGINS` (optional, default empty, BE-X-11), Phase 2: `GOOGLE_OAUTH_CLIENT_ID/SECRET`, `MS_GRAPH_CLIENT_ID/SECRET` (only if OAuth email is chosen over forwarding).

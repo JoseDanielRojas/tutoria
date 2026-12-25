@@ -15,5 +15,6 @@ Developer B slice of M01. Frontend spec, design and tasks: `spec.md`, `design.md
 - [x] B10. School: `GET /v1/schools?q=` and free-text `schoolName` (`students.school_name`) — BE-AUTH-13, BE-AUTH-02, DB-17, test: schema + integration.
 - [x] B11. Review follow-ups (PR #8 approval notes): rate limits and `Idempotency-Key` entries in Postgres, shared by every API machine and kept across restarts; escalating PIN lockouts (15 min, 1 h, 24 h); `X-Forwarded-For` only with `TRUST_X_FORWARDED_FOR` — BE-X-07, BE-X-08, BE-AUTH-05, BE-AUTH-10, DB-13, DB-23, test: unit + integration + `pnpm db:test`.
 - [x] B12. Subject catalog: `GET /v1/subjects` for the add-student subject picker (E2E run 2026-12-19: a new student had no subjects, so the material review could not be confirmed) — BE-AUTH-14, test: schema + integration.
+- [x] B13. CORS for the web app: allowlist from `CORS_ALLOWED_ORIGINS` (E2E run 2026-12-19: the Expo web app could not call the API without a proxy) — BE-X-11, test: unit.
 
 Open (needs a decision before B8 ships on web): device secret storage on web (httpOnly cookie for `/v1/student-sessions/refresh`?), see `design.md` Risks.
