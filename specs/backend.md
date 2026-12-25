@@ -24,7 +24,7 @@ Related: `specs/database.md`, `specs/frontend.md`, contracts in `packages/contra
 | BE-X-01 | All endpoints are under `/v1`, JSON, validated with Zod schemas from `packages/contracts`. OpenAPI is generated at `/v1/openapi.json` (dev only). |
 | BE-X-02 | Auth header `Authorization: Bearer <token>`. Accepted tokens: Supabase guardian JWT (verified with Supabase JWKS) or TutorIA student token (EdDSA, `iss=tutoria-api`, 15 min). |
 | BE-X-03 | After auth, the API resolves claims `{sub, app_role, family_id, student_id?}` and runs every DB call in `withUserContext(claims, tx => ...)` (sets `role authenticated` + `request.jwt.claims` locally). |
-| BE-X-04 | Errors: `{ error: { code, message, details? } }`. Codes in `packages/contracts/src/errors.ts` (e.g. `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `VALIDATION`, `CONSENT_REQUIRED`, `AI_BUDGET_EXCEEDED`, `AI_UNAVAILABLE`, `RATE_LIMITED`). |
+| BE-X-04 | Errors: `{ error: { code, message, details? } }`. Codes in `packages/contracts/src/errors.ts` (e.g. `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `VALIDATION`, `CONSENT_REQUIRED`, `AI_BUDGET_EXCEEDED`, `AI_UNAVAILABLE`, `RATE_LIMITED`, `PIN_LOCKED`, `DEVICE_REVOKED`, `RECENT_AUTH_REQUIRED`). `PIN_LOCKED` (429) carries `details.retryAfterSeconds`; `DEVICE_REVOKED` (401) is returned when a device secret or student refresh token belongs to a revoked device. |
 | BE-X-05 | Endpoints that touch a student's data require the needed consents (`minor_profile`, `ai_processing`) or return `CONSENT_REQUIRED`. |
 | BE-X-06 | Logs are structured (pino), contain ids only, never content (CLAUDE.md privacy rules). Sentry with body scrubbing. |
 | BE-X-07 | Rate limits per user: 60 req/min general, 20 tutor turns/min, 30 uploads/hour. |
@@ -36,14 +36,18 @@ Related: `specs/database.md`, `specs/frontend.md`, contracts in `packages/contra
 
 | ID | Requirement |
 |---|---|
-| BE-AUTH-01 | Guardian signs up with Supabase Auth (email+password, magic link, Google, Apple). Then `POST /v1/onboarding` creates `families` + owner `profiles` row and records `terms` + `privacy_policy` consents in one transaction. |
-| BE-AUTH-02 | `POST /v1/students` creates a student; requires a `minor_profile` consent for that student in the same request (consent rows written first). |
-| BE-AUTH-03 | `PUT /v1/students/:id/pin` sets a 4-6 digit PIN (argon2id). |
-| BE-AUTH-04 | `POST /v1/devices` (guardian) pairs the current device for student mode; returns `deviceId` + device secret (stored hashed in `devices.refresh_token_hash`). |
-| BE-AUTH-05 | `POST /v1/student-sessions {deviceId, deviceSecret, studentId, pin}` returns student access token (15 min) + refresh token. 5 wrong PINs → 15 min lockout per student+device. |
-| BE-AUTH-06 | `POST /v1/student-sessions/refresh` rotates the refresh token. `DELETE /v1/devices/:id` revokes all student tokens on that device. |
-| BE-AUTH-07 | `GET /v1/me` returns the profile (guardian or student) with family, students (guardian only) and pending consents. |
+| BE-AUTH-01 | Guardian signs up with Supabase Auth (email+password, magic link, Google, Apple). Then `POST /v1/onboarding {familyName, timezone, consents[]}` creates `families` + owner `profiles` row and records `terms` + `privacy_policy` consents in one transaction. Missing or ungranted required consent → `VALIDATION`. A second call for a user who already has a profile → `CONFLICT`. |
+| BE-AUTH-02 | `POST /v1/students` creates a student; the body carries `consents[]` for that student. `minor_profile` granted is required (else `CONSENT_REQUIRED`); `ai_processing` is recorded when present. Consent rows and the student are written in one transaction. `avatar` must be an id from `AVATAR_IDS` in contracts (else `VALIDATION`). |
+| BE-AUTH-03 | `PUT /v1/students/:id/pin` sets a 4-6 digit PIN (argon2id) and clears that student's lockouts. |
+| BE-AUTH-04 | `POST /v1/devices {name, platform}` (guardian) pairs the current device for student mode; returns `deviceId` + device secret (stored hashed in `devices.refresh_token_hash`). Requires the guardian PIN to be set (else `CONFLICT` with `details.reason = 'guardian_pin_missing'`). `GET /v1/devices` returns `id, name, platform, createdAt, lastSeenAt, revokedAt`. |
+| BE-AUTH-05 | `POST /v1/student-sessions {deviceId, deviceSecret, studentId, pin}` returns student access token (15 min) + refresh token. 5 wrong PINs → 15 min lockout per student+device, stored in `pin_attempts`; while locked → `PIN_LOCKED` with `retryAfterSeconds`. The response never reveals whether the PIN length was right. Revoked device → `DEVICE_REVOKED`. |
+| BE-AUTH-06 | `POST /v1/student-sessions/refresh` rotates the refresh token; revoked device → `DEVICE_REVOKED`. `DELETE /v1/devices/:id` revokes the device and all student tokens on it, and deletes its `pin_attempts`. |
+| BE-AUTH-07 | `GET /v1/me` returns the caller: guardian `{kind:'guardian', profile, family, students[], pendingConsents[], setup}` or student `{kind:'student', student, family, pendingConsents[]}`. A signed-in Supabase user with no profile yet returns `{kind:'guardian', profile:null, family:null, students:[], pendingConsents:[], setup:null}` (200, not 404) so the app can resume onboarding (M01-R03). |
 | BE-AUTH-08 | Consents: `GET /v1/consents`, `POST /v1/consents {type, studentId?, version, granted}`. Current document versions served by `GET /v1/legal/versions`. |
+| BE-AUTH-09 | `PUT /v1/me/pin {pin}` sets or changes the guardian PIN (4-6 digits, argon2id in `profiles.pin_hash`). Setting it the first time needs only the guardian session. Changing an existing PIN needs either `currentPin` in the body or a recent sign-in (Supabase JWT `iat` ≤ 5 min ago, else `RECENT_AUTH_REQUIRED`), which is the "Olvidé mi PIN" path (M01-R13). Clears the guardian's lockouts. |
+| BE-AUTH-10 | `POST /v1/me/pin/verify {pin}` (guardian session, `X-Device-Id` header of the paired device) returns `{ok:true}` or `UNAUTHORIZED`. 5 wrong attempts → 15 min lockout per profile+device in `pin_attempts` (`PIN_LOCKED` with `retryAfterSeconds`). The app then requires a full sign-in and BE-AUTH-09. |
+| BE-AUTH-11 | `GET /v1/me` `setup` for guardians: `{availability, calendar, studentModeDevice, notifications}` booleans = any student has `study_availability` rows / any `calendar_connections` or `school_events` row / any non-revoked device / any push token for this profile (M01-R07). |
+| BE-AUTH-12 | PINs, device secrets and tokens are never logged; lockout events log `deviceId`, subject id and counts only. |
 
 ## 4. Endpoint catalogue (Phase 1)
 
@@ -52,6 +56,7 @@ Role: G = guardian, S = student (self only), A = admin.
 | Area | Method + path | Role | Notes |
 |---|---|---|---|
 | Account | `POST /v1/onboarding` | G | BE-AUTH-01 |
+| | `PUT /v1/me/pin` · `POST /v1/me/pin/verify` | G | BE-AUTH-09/10, guardian PIN |
 | | `GET /v1/me` · `PATCH /v1/families/me` | G,S · G | quiet hours, timezone |
 | Students | `GET/POST /v1/students` · `GET/PATCH/DELETE /v1/students/:id` | G | DELETE creates `delete_student` data request |
 | | `PUT /v1/students/:id/pin` · `PUT /v1/students/:id/subjects` | G | |
