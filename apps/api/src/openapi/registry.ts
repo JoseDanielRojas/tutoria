@@ -97,6 +97,7 @@ import {
   StudentSessionRequest,
   StudentSessionResponse,
   StudentSubjectList,
+  SubjectCatalogResponse,
   TemplateTopic,
   TemplateTopicList,
   TopicDetail,
@@ -547,6 +548,15 @@ export const API_ROUTES: readonly ApiRoute[] = [
     requirements: ['BE-ING-05'],
     body: ConfirmMaterialRequest,
     responses: { 200: ConfirmMaterialResponse },
+  },
+  {
+    method: 'get',
+    path: '/subjects',
+    summary: 'Global subject catalog',
+    tag: 'curriculum',
+    auth: 'guardian|student',
+    requirements: ['BE-AUTH-14'],
+    responses: { 200: SubjectCatalogResponse },
   },
   {
     method: 'get',
