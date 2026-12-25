@@ -1,2 +1,4 @@
 -- Local development seed, applied after migrations on `supabase db reset`.
--- Intentionally empty: seed data lands in its own PR. Never put real family data here.
+-- Never put real family data here. Contents: specs/database.md (Seed). The demo family and
+-- template curriculum listed there are still to come. The subject catalog is a migration
+-- (20261204000100_subjects_catalog.sql) so it also exists in staging and production.

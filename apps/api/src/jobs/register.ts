@@ -1,6 +1,6 @@
 // pg-boss wiring for the material jobs (§14). Handlers get one job at a time.
 import type { PgBoss } from 'pg-boss';
-import { ensureQueues, QUEUE_OPTIONS, QUEUES } from '../lib/jobs.ts';
+import { ensureQueues, QUEUE_OPTIONS, QUEUES, scheduleCron } from '../lib/jobs.ts';
 import type { JobDeps } from './common.ts';
 import { runMaterialEmbed } from './material-embed.ts';
 import { runMaterialExtract } from './material-extract.ts';
@@ -26,5 +26,5 @@ export async function registerMaterialJobs(boss: PgBoss, deps: JobDeps): Promise
   await boss.work<unknown>(QUEUES.materialSweep, async () => {
     await runMaterialSweep(deps);
   });
-  await boss.schedule(QUEUES.materialSweep, '*/5 * * * *');
+  await scheduleCron(boss, QUEUES.materialSweep, '*/5 * * * *');
 }

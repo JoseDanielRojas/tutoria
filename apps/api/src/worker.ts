@@ -24,7 +24,7 @@ import { handleRetentionPurge } from './jobs/retention-purge.ts';
 import { registerMaterialJobs } from './jobs/register.ts';
 import { handleSessionSummarize } from './jobs/session-summarize.ts';
 import { handleUsageBudgetCheck } from './jobs/usage-budget-check.ts';
-import { pgBossJobQueue, QUEUES, type QueueName } from './lib/jobs.ts';
+import { pgBossJobQueue, QUEUES, scheduleCron, type QueueName } from './lib/jobs.ts';
 import { createLogger, safeErrorFields } from './lib/logger.ts';
 import { createExpoPushSender } from './lib/push.ts';
 import { secretBoxFromEnv } from './lib/secret-box.ts';
@@ -108,8 +108,8 @@ await work(QUEUES.retentionPurge, Empty, () => handleRetentionPurge(privacyDeps)
 await work(QUEUES.usageBudgetCheck, Empty, () => handleUsageBudgetCheck(privacyDeps));
 
 // Cron (UTC unless tz given). retention.purge daily [DB-30]; usage.budget_check hourly [BE-AI-04].
-await boss.schedule(QUEUES.retentionPurge, '30 3 * * *', {}, { tz: 'America/Costa_Rica' });
-await boss.schedule(QUEUES.usageBudgetCheck, '5 * * * *', {});
+await scheduleCron(boss, QUEUES.retentionPurge, '30 3 * * *', { tz: 'America/Costa_Rica' });
+await scheduleCron(boss, QUEUES.usageBudgetCheck, '5 * * * *');
 
 // BE-CAL-03, BE-PLN-05, BE-NOT-01..03: calendar, planner and notification jobs.
 const secrets = secretBoxFromEnv(env.TOKEN_ENCRYPTION_KEY);
@@ -141,7 +141,8 @@ await work(QUEUES.calendarSync, z.unknown(), (d) => runCalendarSync(workerDeps, 
 await work(QUEUES.planGenerate, z.unknown(), (d) => runPlanGenerate(workerDeps, d));
 for (const c of CRONS) {
   await work(c.queue, Empty, c.run);
-  await boss.schedule(c.queue, c.cron);
+  // BE-NOT-01..03, BE-PLN-05, BE-CAL-03: `{}` payload so the `Empty` check accepts the job.
+  await scheduleCron(boss, c.queue, c.cron);
 }
 
 logger.info({ queues: Object.values(QUEUES) }, 'worker started');
