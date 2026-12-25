@@ -295,6 +295,26 @@ describe('BE-ENG-13 help buttons', () => {
     expect(r.state.wrongStreak).toBe(1); // unchanged by the help button
   });
 
+  it('BE-ENG-13 BE-ENG-12 three "No entendí" taps alert the guardian and the session continues', () => {
+    // Decision (Jose, 2026-12-25): alert the guardian, but let the student keep going.
+    const help = (minute: number): EngineEvent => ({
+      type: 'help',
+      at: at(minute),
+      action: 'didnt_understand',
+    });
+    const rs = run(started(['o1', 'o2']), [wrong(), help(2), help(3), help(4)]);
+    const r = last(rs);
+    expect(r.effects).toContainEqual({
+      type: 'notify_guardian',
+      notificationType: 'pillar_to_reinforce',
+      objectiveId: 'o1',
+    });
+    expect(r.effects.some((e) => e.type === 'mastery_evidence')).toBe(false);
+    expect(r.state.pillars[0]?.status).toBe('needs_reinforcement');
+    expect(r.state.closeReason).toBeNull();
+    expect(pillarDirective(r.directive)).toMatchObject({ objectiveId: 'o2', step: 'diagnose' });
+  });
+
   it('BE-ENG-13 hint increases hint_level up to 3 and keeps the pending question', () => {
     let s = started();
     const levels: number[] = [];
