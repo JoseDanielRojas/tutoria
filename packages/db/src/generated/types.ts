@@ -188,6 +188,22 @@ export interface CalendarConnections {
   status: Generated<ConnectionStatus>;
 }
 
+export interface CalendarImports {
+  confirmed_at: Timestamp | null;
+  connection_id: string | null;
+  created_at: Generated<Timestamp>;
+  created_by: string;
+  errors: Generated<Json>;
+  expires_at: Generated<Timestamp>;
+  family_id: string;
+  format: string;
+  id: Generated<string>;
+  items: Generated<Json>;
+  label: string;
+  status: Generated<string>;
+  warnings: Generated<Json>;
+}
+
 export interface Consents {
   consent_type: ConsentType;
   created_at: Generated<Timestamp>;
@@ -509,6 +525,7 @@ export interface SchoolEvents {
   status: Generated<EventStatus>;
   subject_id: string | null;
   title: string;
+  topic_labels: Generated<string[]>;
   type: EventType;
   updated_at: Generated<Timestamp>;
 }
@@ -747,6 +764,7 @@ export interface DB {
   assessments: Assessments;
   audit_log: AuditLog;
   calendar_connections: CalendarConnections;
+  calendar_imports: CalendarImports;
   consents: Consents;
   current_consents: CurrentConsents;
   data_requests: DataRequests;

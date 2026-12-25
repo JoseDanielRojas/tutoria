@@ -33,7 +33,7 @@ export async function notifyGuardians(
     .insertInto('notifications')
     .values(
       guardians.map((g) => {
-        const text = notificationText(n.type, g.locale);
+        const text = notificationText(g.locale, n.type);
         return {
           family_id: n.familyId,
           recipient_profile_id: g.id,

@@ -9,9 +9,12 @@ import type { Logger } from './lib/logger.ts';
 import { InMemoryRateLimiter, type RateLimiter } from './lib/rate-limit.ts';
 import { unconfiguredStorage, type ObjectStorage } from './lib/storage.ts';
 import { dbUsageRepository } from './modules/ai/privileged/usage-repo.ts';
+import { secretBoxFromEnv, type SecretBox } from './lib/secret-box.ts';
+import type { UploadReader } from './lib/uploads.ts';
 import { findProfileByAuthUser, studentDeviceStatus } from './modules/auth/privileged/identity.ts';
 import type { TutorPhotoResolver } from './modules/tutoring/photos.ts';
 import { uploadsPhotoResolver } from './modules/uploads/privileged/answer-photos.ts';
+import { uploadsReader } from './modules/uploads/privileged/calendar-imports.ts';
 
 /** Everything the `/v1` modules need. Built once in server.ts, or per test. */
 export interface ApiDeps {
@@ -33,6 +36,10 @@ export interface ApiDeps {
   ai: AiClient;
   /** Signed URLs for photo answers (§6.1 `photo` input). */
   photos: TutorPhotoResolver;
+  /** TOKEN_ENCRYPTION_KEY box for `integration_secrets` (DB-34). */
+  secrets: SecretBox;
+  /** Uploaded files read by the server (calendar imports, BE-CAL-04). */
+  uploads: UploadReader;
 }
 
 export interface CreateApiDepsOptions {
@@ -49,6 +56,8 @@ export interface CreateApiDepsOptions {
   aiUsage?: AiUsageRepository;
   ai: AiClient;
   photos?: TutorPhotoResolver;
+  secrets?: SecretBox;
+  uploads?: UploadReader;
 }
 
 /** Used when no queue is wired: sends fail and the `material.sweep` job re-enqueues later. */
@@ -72,6 +81,8 @@ export function createApiDeps(options: CreateApiDepsOptions): ApiDeps {
     aiUsage: options.aiUsage ?? dbUsageRepository(db, 'ingest'),
     ai: options.ai,
     photos: options.photos ?? uploadsPhotoResolver(db, storage, 'tutor'),
+    secrets: options.secrets ?? secretBoxFromEnv(undefined).box,
+    uploads: options.uploads ?? uploadsReader(db, storage),
     auth: {
       supabase: options.supabase,
       studentKeys: options.studentKeys,
