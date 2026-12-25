@@ -1,5 +1,6 @@
 // HTTP API entrypoint (specs/backend.md §1).
 import { serve } from '@hono/node-server';
+import { createAiClient, createSdkTransport } from '@tutoria/ai';
 import { createDb, pingDb } from '@tutoria/db';
 import { PgBoss } from 'pg-boss';
 import { createApp } from './app.ts';
@@ -11,6 +12,7 @@ import { ensureQueues, pgBossJobQueue } from './lib/jobs.ts';
 import { createLogger, safeErrorFields } from './lib/logger.ts';
 import { createShutdown } from './lib/shutdown.ts';
 import { createSupabaseStorage, unconfiguredStorage } from './lib/storage.ts';
+import { dbUsageRepository } from './modules/ai/privileged/usage-repo.ts';
 
 const env = loadEnv();
 const logger = createLogger({ level: env.LOG_LEVEL });
@@ -51,9 +53,17 @@ const storage =
     : unconfiguredStorage;
 if (storage === unconfiguredStorage) logger.warn('Supabase Storage not configured');
 
+// BE-AI-02: every AI call goes through packages/ai (budget, retries, ai_usage).
+const ai = createAiClient({
+  transport: createSdkTransport(env.ANTHROPIC_API_KEY ? { apiKey: env.ANTHROPIC_API_KEY } : {}),
+  usage: dbUsageRepository(db, 'tutor'),
+  logger,
+});
+
 const api = createApiDeps({
   db,
   logger,
+  ai,
   studentKeys,
   storage,
   jobs: pgBossJobQueue(boss),

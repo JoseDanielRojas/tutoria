@@ -72,7 +72,7 @@ Role: G = guardian, S = student (self only), A = admin.
 | | `POST /v1/calendar-connections` · `POST /v1/calendar-connections/:id/sync` · `DELETE …/:id` | G | ical_url; requires `calendar_access` consent |
 | | `POST /v1/calendar-imports` | G | upload id of `.ics` or `.csv` (template) → preview → confirm |
 | | `GET/POST /v1/school-terms` | G | |
-| Uploads | `POST /v1/uploads` | G,S | returns signed upload URL + `uploadId`; images ≤ 10 MB, PDF ≤ 20 MB |
+| Uploads | `POST /v1/uploads` | G,S | returns signed upload URL + `uploadId`; images ≤ 10 MB, PDF ≤ 20 MB; purpose `material`, `answer_photo` (photo of handwritten work for a `photo` input) or `calendar_import` |
 | Materials | `POST /v1/materials {studentId, uploadIds[], subjectHint?}` | G,S | enqueues `material.extract` |
 | | `GET /v1/materials/:id` · `GET /v1/students/:id/materials` | G,S | status + detection proposal |
 | | `POST /v1/materials/:id/confirm {subjectId, topicId? , newTopic?, objectives[]}` | G,S | user corrects classification (M3-AC) |
@@ -237,10 +237,10 @@ Socratic; one question per message; 1-2 short paragraphs; level-appropriate lang
 | ID | Requirement |
 |---|---|
 | BE-SAF-01 | Every student message is screened by a Haiku classifier (categories: distress, self_harm, abuse, bullying, inappropriate_content, personal_data, off_topic). Runs in parallel with the tutor call. |
-| BE-SAF-02 | On `self_harm`/`abuse`/`distress` with severity ≥ medium: the next tutor message follows the approved protocol text (warm, gives help resources such as PANI lines, no investigation), a `safety_alerts` row is created, the guardian is notified immediately (push + email in Phase 2, bypassing quiet hours for `high`). Protocol text is a reviewed static template, not model-generated. |
+| BE-SAF-02 | On `self_harm`/`abuse`/`distress` with severity ≥ medium: the next tutor message follows the approved protocol text (warm, gives help resources such as PANI lines, no investigation), a `safety_alerts` row is created, the guardian is notified immediately (push + email in Phase 2, bypassing quiet hours for `high`). Protocol text is a reviewed static template, not model-generated. **Interim rule (product owner decision 2026-12-03, pending professional review of the safety protocol):** `abuse` alerts are routed to platform admins only: the `safety_alerts` row is created (status `open`, shown in the admin queue), the child still gets the protocol text, but no guardian notification is sent (no push, no email, no model-written `notify_guardian` note). Fail safe until the review: (a) an `abuse` finding at any severity (classifier or `flag_safety`) stores an admin-only alert; (b) a turn with an `abuse` finding stores no other alert (their excerpt is the same disclosure) and sends no guardian notification of any kind, `distress` included; (c) once a session has an `abuse` alert, no later turn of that session sends a `tutor_note` or a `safety` notification to the guardian (alerts are still stored). Guardians cannot list, read or update `abuse` alerts or their excerpts (API and RLS), and no guardian-visible surface (data export, audit log) reveals them. Outside those cases `distress`/`self_harm` keep the guardian alert. |
 | BE-SAF-03 | `personal_data`: the tutor reminds the student not to share personal data; the message content is not stored in summaries. |
 | BE-SAF-04 | Output filter: the tutor prompt forbids non-educational and age-inappropriate content; refusals are handled gracefully (server-side fallback enabled; user sees a neutral redirect message). |
-| BE-SAF-05 | Guardians can read all conversations of their children (audit logged). |
+| BE-SAF-05 | Guardians can read all conversations of their children (audit logged). Interim (see BE-SAF-02): guardian views expose no safety alert or flag metadata for `abuse`; whether the guardian may read the messages of an `abuse` case is an open question for the professional review. |
 
 ## 11. Calendar (M2) and email (M9, Phase 2)
 
