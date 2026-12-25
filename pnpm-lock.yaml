@@ -32,6 +32,9 @@ importers:
       '@node-rs/argon2':
         specifier: ^2.2.2
         version: 2.2.2
+      '@tutoria/ai':
+        specifier: workspace:*
+        version: link:../../packages/ai
       '@tutoria/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts

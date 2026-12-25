@@ -115,6 +115,10 @@ begin
       values (f.guardian, 'guardian', f.fam, 'read.conversation', 'tutoring_session');
     insert into data_requests (id, family_id, kind, requested_by)
       values (pg_temp.id('d1', f.c), f.fam, 'export', f.guardian);
+    -- Calendar-import upload: family-level, guardian only (no student).
+    insert into uploads (id, family_id, purpose, content_type, size_bytes, storage_path, created_by_role, expires_at)
+      values (pg_temp.id('24', f.c), f.fam, 'calendar_import', 'text/csv', 100,
+              'imports/' || f.fam || '/' || pg_temp.id('24', f.c) || '.csv', 'guardian', now() + interval '1 day');
     -- DB-13 guardian PIN lockout on the family's device
     insert into pin_attempts (id, family_id, device_id, subject_kind, subject_id, failed_count)
       values (pg_temp.id('85', f.c), f.fam, pg_temp.id('81', f.c), 'guardian', f.guardian, 1);
@@ -147,6 +151,11 @@ begin
       values (pg_temp.id('21', s.c), s.fam, pg_temp.id('20', s.c), 1, 'materials/x/1.jpg');
     insert into material_chunks (id, family_id, student_id, material_id, content)
       values (pg_temp.id('22', s.c), s.fam, s.stu, pg_temp.id('20', s.c), 'contenido');
+    insert into uploads (id, family_id, student_id, purpose, status, content_type, size_bytes, storage_path,
+                         created_by_role, material_id, page_number, expires_at, attached_at)
+      values (pg_temp.id('23', s.c), s.fam, s.stu, 'material', 'attached', 'image/jpeg', 1000,
+              'materials/' || s.fam || '/uploads/' || pg_temp.id('23', s.c) || '.jpg', 'guardian',
+              pg_temp.id('20', s.c), 1, now() + interval '1 day', now());
     insert into tutoring_sessions (id, family_id, student_id, topic_id)
       values (pg_temp.id('30', s.c), s.fam, s.stu, pg_temp.id('10', s.c));
     insert into session_pillars (session_id, objective_id, family_id, position)
@@ -240,6 +249,7 @@ insert into expect (tbl, fam_expr, guardian_mode, student_mode, owner_expr, stud
   ('materials',                'family_id', 'family', 'own',    'student_id', true),
   ('material_pages',           'family_id', 'family', 'own',    '(select m.student_id from materials m where m.id = material_id)', true),
   ('material_chunks',          'family_id', 'family', 'own',    'student_id', true),
+  ('uploads',                  'family_id', 'family', 'own',    'student_id', true),
   ('tutoring_sessions',        'family_id', 'family', 'own',    'student_id', true),
   ('session_pillars',          'family_id', 'family', 'own',    '(select s.student_id from tutoring_sessions s where s.id = session_id)', true),
   ('session_messages',         'family_id', 'family', 'own',    '(select s.student_id from tutoring_sessions s where s.id = session_id)', true),
@@ -531,6 +541,13 @@ insert into material_pages (family_id, material_id, page_number, storage_path)
 values ('0000000a-0000-0000-0000-000000000000', pg_temp.id('20', 'f1'), 1, 'materials/x/1.jpg');
 insert into material_chunks (family_id, student_id, material_id, content)
 values ('0000000a-0000-0000-0000-000000000000', '5a100000-0000-0000-0000-000000000000', pg_temp.id('20', 'f1'), 'texto');
+insert into uploads (family_id, student_id, purpose, content_type, size_bytes, storage_path, created_by_role, expires_at)
+values ('0000000a-0000-0000-0000-000000000000', '5a100000-0000-0000-0000-000000000000', 'material', 'image/jpeg', 10,
+        'materials/0000000a-0000-0000-0000-000000000000/uploads/f1.jpg', 'student', now() + interval '1 day');
+update uploads set status = 'attached', attached_at = now(), material_id = pg_temp.id('20', 'f1'), page_number = 1
+where storage_path = 'materials/0000000a-0000-0000-0000-000000000000/uploads/f1.jpg';
+select pg_temp.assert((select count(*) from uploads where purpose = 'calendar_import') = 0,
+                      'student cannot see the family''s calendar-import uploads');
 update tutoring_sessions set status = 'completed' where id = pg_temp.id('30', 'a1');
 insert into tutoring_sessions (id, family_id, student_id, topic_id)
 values (pg_temp.id('30', 'f1'), '0000000a-0000-0000-0000-000000000000', '5a100000-0000-0000-0000-000000000000',
@@ -603,6 +620,18 @@ select pg_temp.expect_denied($$
   values ('0000000a-0000-0000-0000-000000000000', '5a100000-0000-0000-0000-000000000000',
           pg_temp.id('20', 'a2'), 'texto') $$,
   'student added a chunk to the sibling''s material');
+select pg_temp.expect_denied($$
+  insert into uploads (family_id, student_id, purpose, status, content_type, size_bytes, storage_path,
+                       created_by_role, material_id, page_number, expires_at, attached_at)
+  values ('0000000a-0000-0000-0000-000000000000', '5a100000-0000-0000-0000-000000000000', 'material', 'attached',
+          'image/jpeg', 10, 'materials/x/uploads/sib.jpg', 'student', pg_temp.id('20', 'a2'), 1,
+          now() + interval '1 day', now()) $$,
+  'student attached an upload to the sibling''s material');
+select pg_temp.expect_denied($$
+  insert into uploads (family_id, student_id, purpose, content_type, size_bytes, storage_path, created_by_role, expires_at)
+  values ('0000000a-0000-0000-0000-000000000000', null, 'calendar_import', 'text/csv', 10,
+          'imports/x/s.csv', 'student', now() + interval '1 day') $$,
+  'student created a family-level calendar-import upload', array['23514']);
 select pg_temp.expect_denied($$
   insert into tutoring_sessions (family_id, student_id, topic_id)
   values ('0000000a-0000-0000-0000-000000000000', '5a100000-0000-0000-0000-000000000000', pg_temp.id('10', 'a2')) $$,
