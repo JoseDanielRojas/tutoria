@@ -271,7 +271,7 @@ Socratic; one question per message; 1-2 short paragraphs; level-appropriate lang
 | BE-AI-03 | Structured output via strict tool schemas or `output_config.format`; inputs validated with Zod before use. |
 | BE-AI-04 | Budget: at 80% of `ai_monthly_budget_usd` notify guardian + admin; at 100% return `AI_BUDGET_EXCEEDED` for new sessions (an in-progress session may finish). |
 | BE-AI-05 | Session summaries (`session.summarize` job, Haiku): ≤ 80 words, what was covered, what was hard, next step. Stored in `tutoring_sessions.summary`, loaded at the start of the next session. |
-| BE-AI-06 | Evals in `packages/ai/evals/<subject>/<level>/*.yaml`: input transcript + student profile + expectations (deterministic checks: one question per message, no final answer leak, cites material, language level; plus an LLM-judge rubric). `pnpm evals` prints pass rate per subject/level. CI runs the affected subset when files in `packages/ai/prompts` change. Gate: ≥ 90% pass for Español, Matemáticas, Estudios Sociales, Inglés × primary, secondary (scope AC). |
+| BE-AI-06 | Evals in `packages/ai/evals/<subject>/<level>/*.yaml`: input transcript + student profile + expectations (deterministic checks: one question per message, no final answer leak, cites material, language level; plus an LLM-judge rubric). `pnpm evals` prints pass rate per subject/level. Paid runs call the Claude API and spend credits, so they run only when Jose (project lead) asks for one, capped at $5 per run; CI never runs them. Every prompt change still needs its eval cases, `pnpm evals --dry-run` (free: validates the case files) and the unit tests of the deterministic checks. Gate when a paid run happens: ≥ 90% pass for Español, Matemáticas, Estudios Sociales, Inglés × primary, secondary (scope AC). **Open point with Errol:** the scope's MVP acceptance criteria ask for passing evals; decide before the pilot whether a paid run is required then. |
 
 ## 14. Jobs (pg-boss)
 
@@ -305,7 +305,7 @@ Socratic; one question per message; 1-2 short paragraphs; level-appropriate lang
 | API modules | Vitest + local Supabase | each endpoint happy path + auth/consent errors |
 | RLS | `supabase/tests/rls_isolation.sql` | every reachable table (DB-05) |
 | Contracts | Vitest | no answer-key fields in client-facing schemas (BE-TUT-05) |
-| Tutor quality | `pnpm evals` | BE-AI-06 |
+| Tutor quality | `pnpm evals --dry-run` always; paid `pnpm evals` only on Jose's request | BE-AI-06 |
 
 ## 17. Environment variables
 
