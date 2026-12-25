@@ -323,11 +323,16 @@ begin
 end $$;
 grant select on expect to authenticated;
 
--- insert into <tbl> a copy of a sample row (generated / identity-always columns left out)
+-- insert into <tbl> a copy of a sample row (generated / identity-always columns left out).
+-- Columns the current role may not insert (server-only columns, DB-15) are left out too,
+-- so the statement is rejected by RLS rather than by a column privilege; a table with no
+-- insertable column at all keeps every column (and fails on the table privilege).
 create function pg_temp.insert_stmt(tbl text, sample jsonb) returns text language sql stable as $$
   select format('insert into %I (%s) select %s from jsonb_populate_record(null::%I, %L::jsonb)',
-                tbl, cols, cols, tbl, sample)
-  from (select string_agg(quote_ident(a.attname), ', ' order by a.attnum) as cols
+                tbl, coalesce(c.allowed, c.cols), coalesce(c.allowed, c.cols), tbl, sample)
+  from (select string_agg(quote_ident(a.attname), ', ' order by a.attnum) as cols,
+               string_agg(quote_ident(a.attname), ', ' order by a.attnum)
+                 filter (where has_column_privilege(a.attrelid, a.attnum, 'INSERT')) as allowed
         from pg_attribute a
         where a.attrelid = ('public.' || quote_ident(tbl))::regclass and a.attnum > 0
           and not a.attisdropped and a.attgenerated = '' and a.attidentity <> 'a') c
@@ -409,8 +414,13 @@ begin
     if e.fam_expr = 'family_id'
        and ((actor = 'guardian' and e.guardian_mode = 'family') or (actor = 'student' and e.student_writes)) then
       perform pg_temp.expect_denied(
-        format('update %I set family_id = %L where ctid = (select ctid from %I where %s limit 1)',
-               e.tbl, fam_b, e.tbl,
+        -- by id when the table has one: ctid needs table-level SELECT, which tables with
+        -- server-only columns (DB-15) do not grant.
+        format('update %1$I set family_id = %2$L where %3$s = (select %3$s from %4$I where %5$s limit 1)',
+               e.tbl, fam_b,
+               case when exists (select 1 from pg_attribute a where a.attrelid = ('public.' || e.tbl)::regclass
+                                 and a.attname = 'id') then 'id' else 'ctid' end,
+               e.tbl,
                case when actor = 'student' then format('%s = %L', e.owner_expr, sofia) else 'true' end),
         format('%s moved a %s row to family B', actor, e.tbl),
         case when e.tbl = 'consents' then array['23503', 'P0001'] else array['23503'] end);
@@ -448,6 +458,22 @@ select pg_temp.expect_denied($$
   values ('0000000a-0000-0000-0000-000000000000', '5b100000-0000-0000-0000-000000000000',
           '50b00000-0000-0000-0000-000000000000', 'Hack', 5, 'manual') $$,
   'guardian A attached a topic to a family B student', array['23503']);
+
+-- DB-15 server-only columns: guardians cannot read llm_content or forge grades.
+select pg_temp.assert((select count(*) from session_messages where content is not null) > 0,
+                      'guardian A reads the client columns of session_messages');
+select pg_temp.expect_denied($$ select llm_content from session_messages $$,
+  'guardian A read session_messages.llm_content [DB-15]');
+select pg_temp.expect_denied($$ select * from session_messages $$,
+  'guardian A read session_messages with select * (includes llm_content) [DB-15]');
+select pg_temp.expect_denied($$
+  update session_messages set llm_content = '[]' where id = pg_temp.id('31', 'a1') $$,
+  'guardian A wrote session_messages.llm_content [DB-15]');
+select pg_temp.expect_denied($$
+  update answers set is_correct = true, score = 1 where id = pg_temp.id('42', 'a1') $$,
+  'guardian A graded an answer [DB-15]');
+select pg_temp.assert((select count(score) + count(*) from answers) > 0,
+                      'guardian A reads answers including grading columns');
 
 -- BE-AUTH-01 onboarding (guardian_self_insert): a guardian may insert only its own
 -- guardian profile, in the family of its claims.
@@ -530,6 +556,37 @@ values ('0000000a-0000-0000-0000-000000000000', pg_temp.id('50', 'a1'), '5a10000
 update study_tasks set status = 'done' where id = pg_temp.id('51', 'a1');
 delete from session_messages where session_id = pg_temp.id('30', 'f1');
 select pg_temp.assert((select count(*) from tutoring_sessions) = 2, 'student sees her two sessions');
+
+-- DB-15 server-only columns: the student writes her messages and answers, but never
+-- llm_content or grading fields; she can read the grading of answers she already gave.
+select pg_temp.expect_denied($$ select llm_content from session_messages $$,
+  'student read session_messages.llm_content [DB-15]');
+select pg_temp.expect_denied($$
+  insert into session_messages (family_id, session_id, seq, role, content, llm_content)
+  values ('0000000a-0000-0000-0000-000000000000', pg_temp.id('30', 'a1'), 50, 'student', 'x', '[]') $$,
+  'student inserted session_messages.llm_content [DB-15]');
+select pg_temp.expect_denied($$
+  update session_messages set llm_content = '[]' where id = pg_temp.id('31', 'a1') $$,
+  'student updated session_messages.llm_content [DB-15]');
+update session_messages set content = 'editado' where id = pg_temp.id('31', 'a1');
+select pg_temp.expect_denied($$
+  insert into answers (family_id, student_id, question_id, session_id, response, score, is_correct)
+  values ('0000000a-0000-0000-0000-000000000000', '5a100000-0000-0000-0000-000000000000',
+          pg_temp.id('40', 'a1'), pg_temp.id('30', 'a1'), '{}', 1, true) $$,
+  'student inserted a pre-graded answer [DB-15]');
+select pg_temp.expect_denied($$
+  update answers set is_correct = true where id = pg_temp.id('42', 'a1') $$,
+  'student marked her own answer correct [DB-15]');
+select pg_temp.expect_denied($$
+  update answers set score = 1 where id = pg_temp.id('42', 'a1') $$,
+  'student changed her own score [DB-15]');
+select pg_temp.expect_denied($$
+  update answers set feedback = 'x', grading = '{}', graded_by = null, graded_at = now()
+  where id = pg_temp.id('42', 'a1') $$,
+  'student wrote grading fields on her own answer [DB-15]');
+update answers set response = '{"optionIds":["b"]}' where id = pg_temp.id('42', 'a1');
+select pg_temp.assert((select count(*) from answers where id = pg_temp.id('42', 'a1') and is_correct is null) = 1,
+                      'student reads the grading columns of her own answer');
 
 -- ...but rows that point at a sibling's data are rejected, even with her own student_id.
 select pg_temp.expect_denied($$
@@ -618,6 +675,15 @@ select set_config('request.jwt.claims',
 select pg_temp.check_reads('anonymous');
 select pg_temp.check_writes('anonymous');
 
+reset role;
+
+-- DB-15 the service role (tutor pipeline, graders) writes and reads the server-only columns.
+set local role service_role;
+update session_messages set llm_content = '[{"type":"text"}]' where id = pg_temp.id('31', 'a1');
+update answers set score = 1, is_correct = true, feedback = 'Bien', graded_at = now()
+where id = pg_temp.id('42', 'a1');
+select pg_temp.assert((select count(llm_content) from session_messages where id = pg_temp.id('31', 'a1')) = 1,
+                      'service role reads llm_content');
 reset role;
 
 -- DB-13 DB-14 deleting a student or a device removes its lockout and token rows (real deletion)

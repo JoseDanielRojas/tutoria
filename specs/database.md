@@ -19,6 +19,7 @@ Verified: the migrations apply cleanly on Postgres 16 and on the Supabase local 
 | DB-17 | `students.school_name` (nullable text, 1-120 chars): free-text school typed by a guardian when it is not in the global `schools` catalog (M01-R05). Check `school_id is null or school_name is null`: one or the other. Kept as typed so it can be matched to a catalog school later (set `school_id`, clear the name). Added by migration `20261201150000_student_school_name`, which also enables `unaccent` (schema `extensions`) for the catalog search (BE-AUTH-13). |
 | DB-18 | `students.interests` holds only ids from `INTEREST_IDS` (packages/contracts), at most 3 (check `students_interests_known`; the empty default stays valid, the API requires 1-3 on create, BE-AUTH-02). `students.interest_other` (nullable text, 1-40 chars): free-text extra interest typed by a guardian (M01-R05); student content, prompt wording only, never logged. Added by migration `20261201160000_student_interests`. Changing the interest list needs a new migration replacing the check. |
 | DB-12 | Answer keys, rubrics and explanations are in `question_keys` (service-only). `questions.body` must be safe to send to the client. |
+| DB-15 | Server-only columns, enforced with column privileges on role `authenticated` (`20261201202355_server_only_columns.sql`): `session_messages.llm_content` cannot be selected, inserted or updated (so `select *` on `session_messages` is rejected: list columns); `answers` grading fields (`score`, `is_correct`, `feedback`, `grading`, `graded_by`, `graded_at`) cannot be inserted or updated, only read. The tutor pipeline and the graders write them through a service-role path filtered by `family_id`. A column added later to these tables needs an explicit grant. |
 | DB-20 | Curriculum is two-level: global `template_topics/template_objectives` (admin), and per-student `topics/learning_objectives`. **A learning objective is a "pilar".** |
 | DB-21 | `school_events` belong to the family; `school_event_students` targets students; `school_event_topics` lists evaluated topics. |
 | DB-22 | Coverage = per subject: objectives total / seen (`mastery.seen_in_session`) / assessed / mastered / to reinforce (`subject_coverage` view). |
@@ -93,7 +94,7 @@ schools, subjects, template_*, app_settings: global
 | question_keys, integration_secrets, ai_usage, pin_attempts, student_refresh_tokens | none | none | all |
 | subjects, schools, template_*, app_settings | read | read | all |
 
-Note: RLS protects **between families and between siblings**. A student's write is accepted only if every student-owned row it references (topic, objective, material, session, assessment, question, plan) is also the student's (`20261201200000_rls_hardening.sql`). It does not stop a student from writing their own rows; the API is the only client and enforces business rules.
+Note: RLS protects **between families and between siblings**. A student's write is accepted only if every student-owned row it references (topic, objective, material, session, assessment, question, plan) is also the student's (`20261201200000_rls_hardening.sql`). Server-only columns (DB-15) are not writable by guardians or students. It does not stop a student from writing their own rows; the API is the only client and enforces business rules.
 
 ## 5. Vector search
 
