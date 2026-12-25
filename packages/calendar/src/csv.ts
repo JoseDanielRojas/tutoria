@@ -200,12 +200,16 @@ export function parseCalendarCsv(content: string, options: CsvParseOptions): Imp
     }
     const studentNames = splitList(get('estudiantes'), /[;,|]/);
 
+    // Students are part of the identity: two siblings can have the same exam at the same
+    // time. Left out when empty so rows without the column keep their reference.
+    const studentKey = studentNames.map(normalizeWord).sort().join(',');
     const sourceRef = hashSourceRef('csv', [
       isoDate(date),
       time ? `${time.hour}:${time.minute}` : '',
       type,
       subjectCode ?? normalizeWord(subjectRaw),
       normalizeWord(title),
+      ...(studentKey === '' ? [] : [studentKey]),
     ]);
     if (seen.has(sourceRef)) {
       warnings.push({ row, code: 'duplicate' });
