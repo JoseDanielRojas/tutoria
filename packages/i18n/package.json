@@ -10,7 +10,10 @@
   "scripts": {
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "i18next": "^25.3.0"
   },
   "devDependencies": {
     "@tutoria/config": "workspace:*",
