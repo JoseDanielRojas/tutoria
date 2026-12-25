@@ -529,6 +529,15 @@ select pg_temp.expect_denied($$ select * from session_messages $$,
 select pg_temp.expect_denied($$
   update session_messages set llm_content = '[]' where id = pg_temp.id('31', 'a1') $$,
   'guardian A wrote session_messages.llm_content [DB-15]');
+select pg_temp.expect_denied($$
+  update session_messages set content = 'editado' where id = pg_temp.id('31', 'a1') $$,
+  'guardian A rewrote a tutor message [DB-19]');
+select pg_temp.expect_denied($$
+  insert into session_messages (family_id, session_id, seq, role, content)
+  values ('0000000a-0000-0000-0000-000000000000', pg_temp.id('30', 'a1'), 61, 'tutor', 'falso') $$,
+  'guardian A inserted a tutor message [DB-19]');
+select pg_temp.assert(pg_temp.affected($$ delete from session_messages where id = pg_temp.id('31', 'a1') $$) = 0,
+                      'guardian A deleted a tutor message [DB-19]');
 select pg_temp.expect_denied($$ select turn_events from session_messages $$,
   'guardian A read session_messages.turn_events [DB-15] [BE-TUT-02]');
 select pg_temp.expect_denied($$
@@ -691,7 +700,19 @@ select pg_temp.expect_denied($$ select turn_events from session_messages $$,
 select pg_temp.expect_denied($$
   update session_messages set turn_events = '{}' where id = pg_temp.id('31', 'a1') $$,
   'student forged a stored turn result [DB-15] [BE-TUT-02]');
-update session_messages set content = 'editado' where id = pg_temp.id('31', 'a1');
+-- DB-19 tutor history is append-only: the student cannot rewrite, forge or remove tutor rows.
+select pg_temp.expect_denied($$
+  update session_messages set content = 'editado' where id = pg_temp.id('31', 'a1') $$,
+  'student rewrote a tutor message [DB-19]');
+select pg_temp.expect_denied($$
+  update session_messages set role = 'student' where id = pg_temp.id('31', 'a1') $$,
+  'student changed the role of a tutor message [DB-19]');
+select pg_temp.expect_denied($$
+  insert into session_messages (family_id, session_id, seq, role, content)
+  values ('0000000a-0000-0000-0000-000000000000', pg_temp.id('30', 'a1'), 60, 'tutor', 'falso') $$,
+  'student inserted a tutor message [DB-19]');
+select pg_temp.assert(pg_temp.affected($$ delete from session_messages where id = pg_temp.id('31', 'a1') $$) = 0,
+                      'student deleted a tutor message [DB-19]');
 select pg_temp.expect_denied($$
   insert into answers (family_id, student_id, question_id, session_id, response, score, is_correct)
   values ('0000000a-0000-0000-0000-000000000000', '5a100000-0000-0000-0000-000000000000',
