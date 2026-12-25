@@ -1,7 +1,7 @@
 # Database spec
 
 Status: Draft for review · Owner: Developer B · Source of truth: `supabase/migrations/20261201000000_init.sql`
-Verified: the migration applies cleanly on Postgres 16 and `supabase/tests/rls_isolation.sql` passes (family isolation, sibling isolation, answer keys hidden, no-claims = no rows). Student hard-delete cascade verified.
+Verified: the migration applies cleanly on Postgres 16 and on the Supabase local stack with Postgres 17 (17.12, `supabase/config.toml`), and `supabase/tests/rls_isolation.sql` passes (family isolation, sibling isolation, answer keys hidden, no-claims = no rows). Student hard-delete cascade verified.
 
 ## 1. Principles
 

@@ -1,0 +1,69 @@
+# Supabase local stack for TutorIA (`pnpm db:start`, `pnpm db:reset`).
+# Reference: https://supabase.com/docs/guides/local-development/cli/config
+# Migrations in ./migrations are the SQL source of truth (specs/database.md §6).
+project_id = "tutoria"
+
+[api]
+enabled = true
+port = 54321
+# Clients never use the Data API (apps talk only to apps/api); defaults kept for Supabase Auth/Storage.
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+shadow_port = 54320
+health_timeout = "2m"
+# Must match the hosted project (docs/01-stack-recommendation.md: Supabase Postgres 17).
+major_version = 17
+
+[db.pooler]
+enabled = false
+
+[db.migrations]
+enabled = true
+
+[db.seed]
+# Seeds after migrations on `supabase db reset`. supabase/seed.sql is empty until the seed PR.
+enabled = true
+sql_paths = ["./seed.sql"]
+
+[realtime]
+enabled = false
+
+[studio]
+enabled = true
+port = 54323
+api_url = "http://127.0.0.1"
+
+[local_smtp]
+# Local email testing UI for auth emails.
+enabled = true
+port = 54324
+
+[storage]
+enabled = true
+# Images <= 10 MB, PDF <= 20 MB (specs/backend.md §4 Uploads).
+file_size_limit = "20MiB"
+
+[auth]
+enabled = true
+site_url = "http://localhost:8081"
+additional_redirect_urls = ["http://localhost:8081", "tutoria://"]
+jwt_expiry = 3600
+enable_refresh_token_rotation = true
+refresh_token_reuse_interval = 10
+enable_signup = true
+enable_anonymous_sign_ins = false
+
+[auth.email]
+enabled = true
+double_confirm_changes = true
+enable_confirmations = false
+
+[edge_runtime]
+enabled = false
+
+[analytics]
+enabled = false

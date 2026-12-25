@@ -1,0 +1,2 @@
+-- Local development seed, applied after migrations on `supabase db reset`.
+-- Intentionally empty: seed data lands in its own PR. Never put real family data here.

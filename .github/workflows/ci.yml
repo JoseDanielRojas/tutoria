@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: lint, typecheck, test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+
+  db:
+    # Supabase local stack on Postgres 17 (supabase/config.toml): applies every migration,
+    # then runs the RLS isolation test [DB-05] and the withUserContext integration tests.
+    name: migrations + RLS (Postgres 17)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Start Supabase Postgres and apply migrations
+        run: pnpm exec supabase db start
+      - name: Check Postgres major version is 17
+        run: psql "$DATABASE_URL" -Atc "show server_version_num" | grep -q '^17'
+      - name: RLS isolation test
+        run: pnpm db:test
+      - name: withUserContext integration tests
+        run: pnpm --filter @tutoria/db test:integration
+        env:
+          TEST_DATABASE_URL: ${{ env.DATABASE_URL }}
+      - name: Generated DB types are up to date
+        run: |
+          pnpm db:types
+          git diff --exit-code -- packages/db/src/generated
+      - name: Stop Supabase
+        if: always()
+        run: pnpm exec supabase stop --no-backup
