@@ -1,13 +1,16 @@
 import { Hono } from 'hono';
 import type { ApiDeps } from './deps.ts';
 import type { AppEnv } from './lib/hono-env.ts';
+import { assessmentRoutes } from './modules/assessments/routes.ts';
 import { consentRoutes } from './modules/consents/routes.ts';
 import { curriculumRoutes } from './modules/curriculum/routes.ts';
+import { conversationRoutes } from './modules/conversations/routes.ts';
 import { deviceRoutes } from './modules/devices/routes.ts';
 import { guardianPinRoutes } from './modules/guardian-pin/routes.ts';
 import { materialRoutes } from './modules/materials/routes.ts';
 import { meRoutes } from './modules/me/routes.ts';
 import { onboardingRoutes } from './modules/onboarding/routes.ts';
+import { progressRoutes } from './modules/progress/routes.ts';
 import { schoolRoutes } from './modules/schools/routes.ts';
 import { studentSessionRoutes } from './modules/student-sessions/routes.ts';
 import { studentRoutes } from './modules/students/routes.ts';
@@ -32,5 +35,8 @@ export function v1Routes(api: ApiDeps): Hono<AppEnv> {
   v1.route('/', materialRoutes(api));
   v1.route('/', curriculumRoutes(api));
   v1.route('/', tutoringRoutes(api));
+  v1.route('/', assessmentRoutes(api));
+  v1.route('/', progressRoutes(api));
+  v1.route('/', conversationRoutes(api));
   return v1;
 }

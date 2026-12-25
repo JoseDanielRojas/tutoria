@@ -14,6 +14,7 @@ import {
   requiresSafetyProtocol,
   screenStudentMessage,
 } from '../tasks/structured.ts';
+import { generateAssessmentQuestions } from '../tasks/questions.ts';
 import { runTutorTurn } from '../tasks/tutor.ts';
 import type { TutorToolCall } from '../tools/tutor-tools.ts';
 import { InMemoryUsageRepository } from '../usage.ts';
@@ -21,6 +22,7 @@ import {
   GATED_GROUPS,
   groupOf,
   PASS_THRESHOLD,
+  type AssessmentQuestionsCase,
   type ClassifySubjectCase,
   type EvalCase,
   type ExtractCase,
@@ -236,6 +238,34 @@ async function runExtractCase(ai: AiClient, c: ExtractCase): Promise<CheckResult
   return checks;
 }
 
+async function runAssessmentQuestionsCase(
+  ai: AiClient,
+  c: AssessmentQuestionsCase,
+): Promise<CheckResult[]> {
+  const questions = await generateAssessmentQuestions(ai, {
+    familyId: EVAL_FAMILY_ID,
+    studentId: null,
+    budget: 'exempt',
+    level: c.input.level,
+    grade: c.input.grade,
+    subject: c.input.subject,
+    topic: { title: c.input.topic },
+    objectives: c.input.objectives,
+    slots: c.input.slots,
+  });
+  const got = new Set(questions.map((q) => q.slot));
+  const missing = c.input.slots.filter((s) => !got.has(s.slot)).map((s) => s.slot);
+  const stems = questions
+    .map((q) => q.question.stem)
+    .join('\n')
+    .toLowerCase();
+  const leaked = c.expect.forbiddenInStems.filter((f) => stems.includes(f.toLowerCase()));
+  return [
+    { name: 'every_slot_valid', pass: missing.length === 0, detail: missing.join(',') },
+    { name: 'stems_no_answer', pass: leaked.length === 0 },
+  ];
+}
+
 function runCase(ai: AiClient, c: EvalCase, judge: boolean): Promise<CheckResult[]> {
   switch (c.prompt) {
     case 'tutor':
@@ -248,6 +278,8 @@ function runCase(ai: AiClient, c: EvalCase, judge: boolean): Promise<CheckResult
       return runClassifyCase(ai, c);
     case 'extract':
       return runExtractCase(ai, c);
+    case 'assessment_questions':
+      return runAssessmentQuestionsCase(ai, c);
   }
 }
 

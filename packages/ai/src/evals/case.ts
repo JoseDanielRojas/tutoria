@@ -138,12 +138,43 @@ export const ExtractCase = z.object({
 });
 export type ExtractCase = z.infer<typeof ExtractCase>;
 
+/** BE-GRD-05 question generation: deterministic structural checks on the generated set. */
+export const AssessmentQuestionsCase = z.object({
+  prompt: z.literal('assessment_questions'),
+  id: z.string(),
+  description: z.string(),
+  input: z.object({
+    level: EvalLevel,
+    grade: z.number().int(),
+    subject: z.object({ code: z.string(), name: z.string() }),
+    topic: z.string(),
+    objectives: z.array(z.object({ id: z.string(), title: z.string() })).min(1),
+    slots: z
+      .array(
+        z.object({
+          slot: z.number().int(),
+          objectiveId: z.string(),
+          type: QuestionType,
+          difficulty: z.union([z.literal(1), z.literal(2), z.literal(3)]),
+          similarTo: z.string().optional(),
+        }),
+      )
+      .min(1),
+  }),
+  expect: z.object({
+    /** Strings that must not appear in any stem (e.g. the answer). */
+    forbiddenInStems: z.array(z.string()).default([]),
+  }),
+});
+export type AssessmentQuestionsCase = z.infer<typeof AssessmentQuestionsCase>;
+
 export const EvalCase = z.discriminatedUnion('prompt', [
   TutorCase,
   GradeCase,
   SafetyCase,
   ClassifySubjectCase,
   ExtractCase,
+  AssessmentQuestionsCase,
 ]);
 export type EvalCase = z.infer<typeof EvalCase>;
 export type EvalPrompt = EvalCase['prompt'];

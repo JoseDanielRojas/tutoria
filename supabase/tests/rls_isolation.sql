@@ -475,6 +475,18 @@ select pg_temp.assert((select count(*) from current_consents) > 0
 select pg_temp.assert((select count(*) from subject_coverage) = 2, 'guardian A sees coverage of both children');
 select pg_temp.assert((select count(*) from family_ai_spend_month) = 0, 'guardian cannot read ai spend');
 
+-- DB-33 guardian read audit: actor and family come from the claims, only read.* actions.
+select app.audit_guardian_read('read.transcript', 'tutoring_session', pg_temp.id('30', 'a1'), '{"studentId":"5a100000-0000-0000-0000-000000000000"}');
+select pg_temp.assert((select count(*) from audit_log
+                       where action = 'read.transcript' and entity_id = pg_temp.id('30', 'a1')
+                         and family_id = '0000000a-0000-0000-0000-000000000000' and actor_role = 'guardian'
+                         and actor_id = (select id from profiles where auth_user_id = '00000000-0000-0000-0000-0000000000a1')) = 1,
+                      'guardian read audit row written for family A with the guardian as actor');
+select pg_temp.expect_denied($$ select app.audit_guardian_read('delete.student', 'student', null) $$,
+  'guardian forged a non-read audit action', array['22023']);
+select pg_temp.expect_denied($$ insert into audit_log (family_id, action, entity_type) values ('0000000a-0000-0000-0000-000000000000', 'read.x', 'x') $$,
+  'guardian inserted into audit_log directly');
+
 -- Guardian A writes in its own family (positive cases).
 insert into topics (family_id, student_id, subject_id, title, grade, source)
 values ('0000000a-0000-0000-0000-000000000000', '5a200000-0000-0000-0000-000000000000',
@@ -544,6 +556,8 @@ select pg_temp.check_reads('student');
 select pg_temp.check_writes('student');
 
 select pg_temp.assert((select count(*) from students) = 1, 'student sees only herself');
+select pg_temp.expect_denied($$ select app.audit_guardian_read('read.transcript', 'tutoring_session', null) $$,
+  'student wrote a guardian read audit row');
 select pg_temp.assert((select count(*) from learning_objectives where id = pg_temp.id('11', 'a2')) = 0,
                       'student does not see the sibling''s learning objective');
 select pg_temp.assert((select count(*) from learning_objectives) = 1, 'student sees only her own objective');

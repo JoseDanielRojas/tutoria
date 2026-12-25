@@ -160,3 +160,10 @@ export function requireStudent(c: Context<AppEnv>): StudentAuth {
   if (auth.kind !== 'student') throw new AppError('FORBIDDEN');
   return auth;
 }
+
+/** Guardian or student of a family (`G,S` endpoints); RLS then scopes the rows. */
+export function requireFamilyMember(c: Context<AppEnv>): GuardianAuth | StudentAuth {
+  const auth = getAuth(c);
+  if (auth.kind !== 'guardian' && auth.kind !== 'student') throw new AppError('FORBIDDEN');
+  return auth;
+}
