@@ -67,6 +67,17 @@ describe('BE-CAL-04 parseCalendarCsv', () => {
     ]);
   });
 
+  it('BE-CAL-02 keeps the same exam for two siblings as two events', () => {
+    const csv = [
+      'fecha,hora,tipo,materia,titulo,temas,estudiantes',
+      '10/03/2027,07:30,examen,Ciencias,Primer parcial,La celula,Sofia',
+      '10/03/2027,07:30,examen,Ciencias,Primer parcial,Energia,Mateo',
+    ].join('\n');
+    const preview = parseCalendarCsv(csv, { timezone: TZ });
+    expect(preview.warnings).toEqual([]);
+    expect(preview.items.map((i) => i.event.studentNames)).toEqual([['Sofia'], ['Mateo']]);
+  });
+
   it('BE-CAL-02 gives the same sourceRef when the same file is imported again', () => {
     const a = parseCalendarCsv(fixture('valid.csv'), { timezone: TZ });
     const b = parseCalendarCsv(fixture('valid.csv'), { timezone: TZ });
