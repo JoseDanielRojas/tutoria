@@ -1,7 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
 import { CalendarSourceError } from './errors.ts';
 import type { FetchLike } from './fetcher.ts';
-import { createHttpIcalFetcher, normalizeIcalUrl } from './fetcher.ts';
+import {
+  createHttpIcalFetcher,
+  isPrivateAddress,
+  normalizeIcalUrl,
+  publicOnlyFetch,
+  publicOnlyLookup,
+} from './fetcher.ts';
 
 const SECRET_URL = 'https://calendar.example.com/private-abc123/basic.ics';
 
@@ -27,6 +33,39 @@ async function expectCode(p: Promise<unknown>, code: string): Promise<CalendarSo
   return e;
 }
 
+describe('BE-CAL-03 resolved address check', () => {
+  it.each([
+    ['127.0.0.1', true],
+    ['10.0.0.8', true],
+    ['169.254.169.254', true],
+    ['::1', true],
+    ['::ffff:7f00:1', true],
+    ['::ffff:8.8.8.8', false],
+    ['2002:808:808::', false],
+    ['8.8.8.8', false],
+    ['2606:4700::1111', false],
+    ['not-an-ip', true],
+  ])('BE-CAL-03 isPrivateAddress(%s) is %s', (ip, expected) => {
+    expect(isPrivateAddress(ip)).toBe(expected);
+  });
+
+  it('BE-CAL-03 a public name that resolves to an internal IP is refused at connect time', async () => {
+    // localhost resolves to a loopback address, like 127.0.0.1.nip.io would.
+    const err = await new Promise<NodeJS.ErrnoException | null>((resolve) => {
+      publicOnlyLookup('localhost', {}, (e) => {
+        resolve(e);
+      });
+    });
+    expect(err?.code).toBe('EADDRNOTALLOWED');
+    // The production fetch uses that lookup, so it never opens the connection.
+    const fetchErr: unknown = await publicOnlyFetch(new URL('https://localhost/a.ics'), {}).then(
+      () => null,
+      (e: unknown) => e,
+    );
+    expect((fetchErr as NodeJS.ErrnoException | null)?.code).toBe('EADDRNOTALLOWED');
+  });
+});
+
 describe('BE-CAL-01 BE-CAL-03 iCal URL validation', () => {
   it('BE-CAL-03 accepts https and rewrites webcal:// to https://', () => {
     expect(normalizeIcalUrl(SECRET_URL).toString()).toBe(SECRET_URL);
@@ -50,6 +89,16 @@ describe('BE-CAL-01 BE-CAL-03 iCal URL validation', () => {
     'https://[::1]/a.ics',
     'https://[fd00::1]/a.ics',
     'https://calendar.example.com:8443/a.ics',
+    'https://[::ffff:127.0.0.1]/a.ics',
+    'https://[::ffff:169.254.169.254]/latest/meta-data',
+    'https://[::ffff:7f00:1]/a.ics',
+    'https://[::127.0.0.1]/a.ics',
+    'https://[64:ff9b::a9fe:a9fe]/a.ics',
+    'https://[2002:7f00:1::]/a.ics',
+    'https://[fe80::1]/a.ics',
+    'https://localhost./a.ics',
+    'https://metadata.google.internal./computeMetadata/v1',
+    'https://intranet./a.ics',
     'not a url',
   ])('BE-CAL-03 rejects %s', (url) => {
     expect(() => normalizeIcalUrl(url)).toThrow(CalendarSourceError);

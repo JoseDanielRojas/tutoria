@@ -20,6 +20,8 @@ export const ICS_MAX_BYTES = 5_000_000;
 export const ICS_MAX_EVENTS = 5_000;
 /** Occurrences expanded per recurring event at most. */
 export const ICS_MAX_OCCURRENCES = 500;
+/** Hard cap on recurrence iterations, including occurrences before the window. */
+export const ICS_MAX_RECURRENCE_ITERATIONS = 20_000;
 
 type IcalComponent = InstanceType<typeof ICAL.Component>;
 type IcalTime = InstanceType<typeof ICAL.Time>;
@@ -232,11 +234,14 @@ export function parseIcs(content: string, options: IcsParseOptions): ImportPrevi
 
     const masterTz = tzidOf(vevent, 'dtstart');
     const iterator = event.iterator();
+    // Only occurrences inside the window count toward ICS_MAX_OCCURRENCES, so a daily event
+    // that started years ago still shows its current dates. Iterations have their own cap.
     let count = 0;
+    let iterations = 0;
     for (let next = iterator.next(); next; next = iterator.next()) {
       const occStartUtc = toUtc(next, masterTz, ctx);
       if (occStartUtc.getTime() > options.window.to.getTime()) break;
-      if (++count > ICS_MAX_OCCURRENCES) {
+      if (++iterations > ICS_MAX_RECURRENCE_ITERATIONS) {
         warnings.push({ row, code: 'recurrence_truncated' });
         break;
       }
@@ -251,6 +256,10 @@ export function parseIcs(content: string, options: IcsParseOptions): ImportPrevi
       };
       const lastInstant = toUtc(occ.end ?? occ.start, masterTz, ctx);
       if (lastInstant.getTime() < options.window.from.getTime()) continue;
+      if (++count > ICS_MAX_OCCURRENCES) {
+        warnings.push({ row, code: 'recurrence_truncated' });
+        break;
+      }
       push(row, buildEvent(occ, `${baseRef}#${occStartUtc.toISOString()}`, ctx, errors));
     }
   });
