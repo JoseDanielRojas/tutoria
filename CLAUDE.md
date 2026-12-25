@@ -44,7 +44,8 @@ pnpm db:reset             re-apply migrations + seed
 pnpm db:types             regenerate packages/db types (kysely-codegen) after a migration
 pnpm db:test              RLS isolation tests (supabase/tests)
 pnpm lint | typecheck | test
-pnpm evals [--subject math --level primary]   tutor eval suite (costs money: ask first)
+pnpm evals --dry-run      validate eval case files (free)
+pnpm evals [--subject math --level primary]   paid tutor eval run: only when Jose asks for it
 ```
 
 ## Non-negotiable rules
@@ -62,7 +63,7 @@ pnpm evals [--subject math --level primary]   tutor eval suite (costs money: ask
 - **The correct answer never leaves the server before the student answers.** Answer keys live in `question_keys`. Contract types for questions sent to the client must not have answer fields (there is a test for this).
 - The pillar flow is decided by `packages/engine` (deterministic). Prompts produce wording and questions, not state transitions.
 - Arithmetic/algebra is checked with mathjs, never by the model alone.
-- Every prompt change ships with eval cases in `packages/ai/evals/` and a passing `pnpm evals` run for the affected subject/level, linked in the PR.
+- Every prompt change ships with eval cases in `packages/ai/evals/`, a passing `pnpm evals --dry-run`, and green unit tests for the deterministic checks. A paid `pnpm evals` run (Claude API credits) happens only when Jose asks for one, never automatically in CI; link it in the PR when there is one.
 - Model IDs live only in `packages/ai/src/models.ts`. Do not hard-code model names anywhere else.
 
 ### Code style
