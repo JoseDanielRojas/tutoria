@@ -75,5 +75,8 @@ describe('BE-CAL-04 Spanish vocabulary', () => {
     expect(subjectCodeFromText('Tomamos mate en el recreo')).toBeNull();
     expect(eventTypeFromText('Entrega de proyecto')).toBe('project');
     expect(eventTypeFromText('Festival de lectura')).toBeNull();
+    expect(eventTypeFromText('Lectura libre')).toBeNull();
+    expect(eventTypeFromText('Tema libre: exposición')).toBeNull();
+    expect(eventTypeFromText('Día libre por el Día del Maestro')).toBe('holiday');
   });
 });

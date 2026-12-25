@@ -174,6 +174,15 @@ describe('BE-ENG-10 diagnose', () => {
     expect(r.state.pillars[0]).toMatchObject({ accelerated: false, failures: 0 });
   });
 
+  it('BE-ENG-10 a failure later in an accelerated pillar also ends the fast track', () => {
+    // diagnose right, verify right -> guided practice; two guided misses -> failed verification
+    const r = last(run(started(), [right(), right(2), wrong(3), wrong(4)]));
+    const d = pillarDirective(r.directive);
+    expect(d).toMatchObject({ step: 'reexplain', approach: 'analogy' });
+    expect(d.question).toMatchObject({ purpose: 'verify', difficulty: 1 });
+    expect(r.state.pillars[0]).toMatchObject({ accelerated: false, failures: 1 });
+  });
+
   it('BE-ENG-10 after dropping acceleration, a wrong answer counts as a normal failed verification', () => {
     const r = last(run(started(), [right(), wrong(2), wrong(3)]));
     expect(pillarDirective(r.directive)).toMatchObject({ step: 'reexplain', approach: 'analogy' });
