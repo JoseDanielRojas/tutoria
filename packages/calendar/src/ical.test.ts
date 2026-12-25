@@ -116,6 +116,24 @@ describe('BE-CAL-01 BE-CAL-02 parseIcs', () => {
     }
   });
 
+  it('BE-CAL-02 an old daily event still shows its dates inside the window', () => {
+    // Started ~6 years before the window: more than 500 past occurrences.
+    const ics = wrap(
+      [
+        'BEGIN:VEVENT',
+        'UID:daily@x',
+        'DTSTART;TZID=America/Costa_Rica:20210104T070000',
+        'RRULE:FREQ=DAILY',
+        'SUMMARY:Lectura diaria',
+        'END:VEVENT',
+      ].join('\r\n'),
+    );
+    const { items, warnings } = parseIcs(ics, { timezone: TZ, window });
+    expect(warnings).toEqual([]);
+    expect(items.length).toBeGreaterThan(100);
+    expect(items[0]?.event.startsAt.getTime()).toBeGreaterThanOrEqual(window.from.getTime());
+  });
+
   it('BE-CAL-02 caps runaway recurrences and warns', () => {
     const ics = wrap(
       [
