@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Panel de administración · v3</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ground:#05051d;--panel:#0a0a26;--raise:#16163e;--hair:rgba(124,124,200,.14);--hair2:rgba(124,124,200,.24);
+    --text:#f6f7fc;--text2:#b9c1d9;--text3:#8a93b2;
+    --accent:#6254e8;--accent2:#8b80ff;--mint:#38d9b5;--warn:#ff8a5c;--bad:#ff5c7a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#02020f;color:var(--text);font-family:'Geist',system-ui,sans-serif;font-size:13px;padding:40px 32px 70px;-webkit-font-smoothing:antialiased}
+  .mono{font-family:'Geist Mono',ui-monospace,monospace}
+  .intro{max-width:1200px;margin:0 auto 36px}
+  .eyebrow{font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mint)}
+  .intro h1{font-weight:300;font-size:44px;letter-spacing:-.045em;line-height:1.05;margin-top:10px}
+  .intro p{color:var(--text2);font-size:15px;margin-top:10px;max-width:760px;line-height:1.6}
+  .frame{max-width:1200px;margin:0 auto 44px}
+  .fhead{display:flex;align-items:baseline;gap:14px;margin-bottom:12px}
+  .fhead .idx{font-family:'Geist Mono',monospace;color:var(--text3);font-size:12px}
+  .fhead h2{font-weight:400;font-size:20px;letter-spacing:-.02em}
+  .fhead p{color:var(--text3);font-size:13px;margin-left:auto;max-width:520px;text-align:right;line-height:1.5}
+
+  .win{background:var(--ground);border:1px solid var(--hair2);border-radius:14px;overflow:hidden;display:grid;grid-template-columns:212px 1fr;min-height:540px;position:relative}
+  .win::before{content:"";position:absolute;inset:0;pointer-events:none;background:
+     radial-gradient(640px 320px at 88% -12%,rgba(98,84,232,.16),transparent 70%);}
+  .side{border-right:1px solid var(--hair);padding:18px 12px;display:flex;flex-direction:column;gap:1px;position:relative}
+  .logo{display:flex;align-items:center;gap:10px;padding:2px 8px 22px}
+  .logo svg{width:28px;height:28px;flex:0 0 auto}
+  .logo .wm{display:flex;flex-direction:column;line-height:1}
+  .logo .wm b{font-weight:600;letter-spacing:.06em;color:var(--accent2);font-size:13px}
+  .logo .wm span{font-family:'Geist Mono',monospace;font-size:9.5px;letter-spacing:.2em;color:var(--text3);margin-top:3px}
+  .navh{font-family:'Geist Mono',monospace;font-size:10px;letter-spacing:.14em;color:var(--text3);text-transform:uppercase;padding:14px 10px 6px}
+  .nav{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:8px;color:var(--text2)}
+  .nav .k{font-family:'Geist Mono',monospace;font-size:10.5px;color:var(--text3);width:18px}
+  .nav.on{color:var(--text);background:rgba(98,84,232,.12);box-shadow:inset 0 0 0 1px rgba(98,84,232,.35)}
+  .nav.on .k{color:var(--accent2)}
+  .nav .c{margin-left:auto;font-family:'Geist Mono',monospace;font-size:10.5px;color:var(--bad)}
+  .me{margin-top:auto;border-top:1px solid var(--hair);padding:12px 10px 0;display:flex;flex-direction:column;gap:3px}
+  .me b{font-weight:500}.me span{font-size:11.5px;color:var(--text3)}
+  .me .mfa{font-family:'Geist Mono',monospace;font-size:10.5px;color:var(--mint)}
+
+  .main{padding:20px 24px 24px;display:flex;flex-direction:column;gap:16px;min-width:0;position:relative}
+  .bar{display:flex;align-items:center;gap:10px}
+  .crumbs{font-family:'Geist Mono',monospace;font-size:11.5px;color:var(--text3)}.crumbs b{color:var(--text2);font-weight:400}
+  .sp{flex:1}
+  .field{border:1px solid var(--hair2);border-radius:8px;padding:7px 10px;color:var(--text3);background:rgba(255,255,255,.015);display:flex;gap:8px;align-items:center}
+  .field kbd{font-family:'Geist Mono',monospace;font-size:10px;border:1px solid var(--hair2);border-radius:4px;padding:0 5px;color:var(--text3)}
+  .seg{display:flex;border:1px solid var(--hair2);border-radius:8px;overflow:hidden}
+  .seg div{padding:6px 10px;color:var(--text3)}.seg div.on{color:var(--text);background:rgba(255,255,255,.05)}
+  .btn{border-radius:8px;padding:7px 12px;font-weight:500;background:var(--accent);color:#fff}
+  .btn.ghost{background:none;color:var(--text);border:1px solid var(--hair2)}
+  .btn.danger{background:none;color:var(--bad);border:1px solid rgba(255,92,122,.35)}
+  h3.t{font-weight:300;font-size:30px;letter-spacing:-.035em;line-height:1}
+  .sub{color:var(--text3);margin-top:6px}
+
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--hair);border-radius:12px}
+  .stat{padding:14px 16px;border-left:1px solid var(--hair)}.stat:first-child{border-left:none}
+  .stat .l{font-family:'Geist Mono',monospace;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--text3)}
+  .stat .v{font-weight:300;font-size:30px;letter-spacing:-.04em;margin-top:8px;font-variant-numeric:tabular-nums}
+  .stat .v small{font-size:13px;color:var(--text3);letter-spacing:0;margin-left:4px}
+  .stat .d{font-family:'Geist Mono',monospace;font-size:11px;color:var(--mint);margin-top:4px}
+  .stat .d.n{color:var(--bad)}
+
+  table{width:100%;border-collapse:collapse}
+  .tbl{border:1px solid var(--hair);border-radius:12px;overflow:hidden}
+  th{font-family:'Geist Mono',monospace;font-weight:400;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);text-align:left;padding:10px 14px;border-bottom:1px solid var(--hair)}
+  td{padding:10px 14px;border-bottom:1px solid var(--hair);color:var(--text2);white-space:nowrap}
+  tr:last-child td{border-bottom:none}
+  tr.sel td{background:rgba(98,84,232,.08)}
+  tr.sel td:first-child{box-shadow:inset 2px 0 0 var(--accent)}
+  td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+  td .id{font-family:'Geist Mono',monospace;font-size:12px;color:var(--text)}
+  .st{display:inline-flex;align-items:center;gap:7px}
+  .st i{width:6px;height:6px;border-radius:50%;background:var(--mint)}
+  .st.w i{background:var(--warn)}.st.b i{background:var(--bad)}.st.m i{background:var(--text3)}
+  .meter{display:inline-block;width:84px;height:3px;background:rgba(255,255,255,.08);border-radius:2px;vertical-align:middle;margin-left:10px;overflow:hidden}
+  .meter i{display:block;height:100%;background:var(--mint)}
+  .meter.w i{background:var(--warn)}.meter.b i{background:var(--bad)}
+  .foot{display:flex;justify-content:space-between;font-family:'Geist Mono',monospace;font-size:11px;color:var(--text3)}
+  .foot b{color:var(--text);font-weight:400}
+
+  .note{display:flex;align-items:center;gap:10px;border:1px solid rgba(255,138,92,.28);background:rgba(255,138,92,.06);border-radius:10px;padding:9px 12px;color:var(--text2)}
+  .note .eyebrow{color:var(--warn)}
+  .cols{display:grid;gap:16px}.c2{grid-template-columns:1fr 1fr}.c3{grid-template-columns:1.35fr 1fr}
+  .box{border:1px solid var(--hair);border-radius:12px;padding:14px 16px}
+  .box .eyebrow{color:var(--text3);margin-bottom:12px;display:block}
+  .kv{display:grid;grid-template-columns:120px 1fr;row-gap:9px;color:var(--text2)}.kv span{color:var(--text3)}
+  .masked{font-family:'Geist Mono',monospace;font-size:12px}.reveal{color:var(--accent2);margin-left:8px;font-size:12px}
+
+  .chart{height:150px;display:flex;align-items:flex-end;gap:6px;padding-top:6px;background:
+     repeating-linear-gradient(0deg,transparent 0 36px,rgba(255,255,255,.05) 36px 37px)}
+  .chart i{flex:1;background:linear-gradient(180deg,rgba(139,128,255,.95),rgba(98,84,232,.3));border-radius:2px 2px 0 0}
+  .axis{display:flex;justify-content:space-between;font-family:'Geist Mono',monospace;font-size:10.5px;color:var(--text3);margin-top:8px}
+  .hb{display:grid;grid-template-columns:130px 1fr 70px;align-items:center;gap:12px;margin:9px 0;color:var(--text2)}
+  .hb .tr{height:3px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden}.hb .tr i{display:block;height:100%;background:var(--accent2)}
+  .hb b{text-align:right;font-weight:400;color:var(--text);font-variant-numeric:tabular-nums}
+
+  .detail{border:1px solid var(--hair);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px}
+  .sev{font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+  .hidden{border:1px dashed var(--hair2);border-radius:10px;padding:16px;display:flex;align-items:center;gap:12px;color:var(--text3)}
+  .hidden .btn{margin-left:auto}
+  .trail{font-family:'Geist Mono',monospace;font-size:11px;color:var(--text3);line-height:1.9}
+
+  .cur{display:grid;grid-template-columns:280px 1fr;gap:16px}
+  .tlist{border:1px solid var(--hair);border-radius:12px;padding:6px}
+  .ti{display:flex;gap:10px;padding:9px 10px;border-radius:8px;color:var(--text2)}.ti .k{font-family:'Geist Mono',monospace;color:var(--text3);font-size:11px;width:20px}.ti .c{margin-left:auto;font-family:'Geist Mono',monospace;font-size:11px;color:var(--text3)}
+  .ti.on{background:rgba(98,84,232,.12);color:var(--text);box-shadow:inset 0 0 0 1px rgba(98,84,232,.35)}.ti.on .k{color:var(--accent2)}
+  .form{border:1px solid var(--hair);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px}
+  .lbl{font-family:'Geist Mono',monospace;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--text3)}
+  .inp{border:1px solid var(--hair2);border-radius:8px;padding:9px 11px;color:var(--text);background:rgba(255,255,255,.015)}
+  .obj{display:flex;align-items:center;gap:12px;border:1px solid var(--hair);border-radius:8px;padding:9px 11px;color:var(--text)}
+  .obj .k{font-family:'Geist Mono',monospace;color:var(--text3);font-size:11px}.obj .x{margin-left:auto;color:var(--text3);font-family:'Geist Mono',monospace;font-size:11px}
+  .add{color:var(--accent2);font-family:'Geist Mono',monospace;font-size:12px}
+
+  .login{display:grid;grid-template-columns:1fr 1fr;min-height:400px}
+  .login .l{padding:40px;border-right:1px solid var(--hair);display:flex;flex-direction:column;justify-content:space-between;position:relative}
+  .login .l h3{font-weight:300;font-size:38px;letter-spacing:-.045em;line-height:1.05}
+  .login .r{padding:48px 56px;display:flex;flex-direction:column;gap:14px;justify-content:center}
+  .otp{display:flex;gap:8px}.otp div{width:44px;height:52px;border:1px solid var(--hair2);border-radius:10px;display:grid;place-items:center;font-family:'Geist Mono',monospace;font-size:20px}
+  .otp div.f{border-color:var(--accent);box-shadow:0 0 0 3px rgba(98,84,232,.25)}
+  .ask{max-width:1200px;margin:0 auto;border:1px solid var(--hair2);border-radius:14px;padding:20px 22px}
+  .ask h2{font-weight:400;font-size:18px;margin:8px 0}.ask li{color:var(--text2);font-size:14px;line-height:1.7;margin-left:18px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <radialGradient id="fkspace" cx="50%" cy="45%" r="65%"><stop offset="0" stop-color="#1a1250"/><stop offset="1" stop-color="#05051d"/></radialGradient>
+    <filter id="fkglow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.5"/></filter>
+    <symbol id="fk" viewBox="0 0 64 64">
+      <rect width="64" height="64" rx="14" fill="url(#fkspace)"/>
+      <rect x="4" y="4" width="56" height="56" rx="11" fill="none" stroke="#7b3fe4" stroke-width="4" filter="url(#fkglow)"/>
+      <rect x="4" y="4" width="56" height="56" rx="11" fill="none" stroke="#a66cf5" stroke-width="2"/>
+      <rect x="4" y="4" width="56" height="56" rx="11" fill="none" stroke="#f3cdff" stroke-width="0.9"/>
+      <g transform="translate(32 32) scale(0.8) translate(-32 -32)" fill="none" stroke-linecap="round">
+        <path d="M24 42 V17 H39 M24 29.5 H35" stroke="#f6f7fc" stroke-width="9" stroke-linejoin="round"/>
+        <g stroke="#17c9a7" filter="url(#fkglow)"><path d="M14 46 Q31 58 49 45" stroke-width="7"/><path d="M44 11 L46.5 6 M48.5 15.5 L53.5 12 M50 21 L55.5 20.5" stroke-width="5"/></g>
+        <g stroke="#21f8e6"><path d="M14 46 Q31 58 49 45" stroke-width="4.5"/><path d="M44 11 L46.5 6 M48.5 15.5 L53.5 12 M50 21 L55.5 20.5" stroke-width="3.2"/></g>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+<div class="intro">
+  <div class="eyebrow">M12 · apps/admin · v3</div>
+  <h1>Panel de administración.<br><span style="color:var(--text3)">Sobrio, preciso, técnico.</span></h1>
+  <p>Fondo azul espacial casi negro, líneas finas de 1 px, tipografía Geist liviana con números grandes y Geist Mono para ids, etiquetas y cifras. Colores de Frankie: fondo azul espacial, violeta para lo activo y las acciones, menta para lo que está bien, naranja y rojo solo para estados. El ícono «F» de Frankie en el menú. Sin sombras, sin íconos decorativos, sin tarjetas de colores.</p>
+</div>
+
+<!-- 00 Login -->
+<div class="frame">
+  <div class="fhead"><span class="idx">/00</span><h2>Entrar</h2><p>Correo y contraseña, después el código de la app autenticadora. Solo perfiles de administrador.</p></div>
+  <div class="win login" style="grid-template-columns:1fr 1fr">
+    <div class="l">
+      <div class="logo"><svg viewBox="0 0 64 64"><use href="#fk"/></svg><div class="wm"><b>FRANKIE</b><span>ADMIN</span></div></div>
+      <div><div class="eyebrow">Acceso restringido</div><h3 style="margin-top:12px">Operación de<br>la plataforma.</h3></div>
+      <div class="trail">Cada lectura de datos de una familia queda registrada.</div>
+    </div>
+    <div class="r">
+      <div class="lbl">Paso 2 de 2 · Verificación</div>
+      <div style="font-size:16px;color:var(--text)">Escriba el código de 6 dígitos de su app autenticadora.</div>
+      <div class="otp"><div>4</div><div>8</div><div>1</div><div>0</div><div class="f"></div><div></div></div>
+      <div style="display:flex;gap:10px;margin-top:6px"><div class="btn">Verificar</div><div class="btn ghost">Usar otro método</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- 01 Families -->
+<div class="frame">
+  <div class="fhead"><span class="idx">/01</span><h2>Familias</h2><p>Sin nombres en la lista: id, plan, conteos y gasto del mes contra presupuesto. Búsqueda por id con ⌘K.</p></div>
+  <div class="win">
+    <div class="side">
+      <div class="logo"><svg viewBox="0 0 64 64"><use href="#fk"/></svg><div class="wm"><b>FRANKIE</b><span>ADMIN</span></div></div>
+      <div class="navh">Operación</div>
+      <div class="nav on"><span class="k">01</span>Familias</div>
+      <div class="nav"><span class="k">02</span>Uso de IA</div>
+      <div class="nav"><span class="k">03</span>Presupuestos</div>
+      <div class="nav"><span class="k">04</span>Alertas<span class="c">2</span></div>
+      <div class="navh">Contenido</div>
+      <div class="nav"><span class="k">05</span>Currículo</div>
+      <div class="me"><b>admin</b><span>Cerrar sesión</span><span class="mfa">● 2FA activo</span></div>
+    </div>
+    <div class="main">
+      <div class="bar"><div class="crumbs">admin / <b>familias</b></div><span class="sp"></span><div class="field">Buscar por id <kbd>⌘K</kbd></div><div class="seg"><div class="on">Activas</div><div>Cerradas</div><div>Todas</div></div></div>
+      <div><h3 class="t">37 familias</h3><div class="sub">Piloto · Costa Rica</div></div>
+      <div class="stats">
+        <div class="stat"><div class="l">Estudiantes</div><div class="v">58</div><div class="d">+6 esta semana</div></div>
+        <div class="stat"><div class="l">Gasto del mes</div><div class="v">$142<small>.80</small></div><div class="d">38% del total</div></div>
+        <div class="stat"><div class="l">Cerca del límite</div><div class="v">3</div><div class="d" style="color:var(--warn)">≥ 80%</div></div>
+        <div class="stat"><div class="l">Sin presupuesto</div><div class="v">1</div><div class="d n">bloqueada</div></div>
+      </div>
+      <div class="tbl"><table>
+        <tr><th>Id</th><th>Plan</th><th class="n">Encarg.</th><th class="n">Estud.</th><th>Gasto / presupuesto</th><th>Creada</th><th>Estado</th></tr>
+        <tr><td><span class="id">0193c2·a41f</span></td><td>piloto</td><td class="n">2</td><td class="n">2</td><td class="mono">$6.40 / $10<span class="meter"><i style="width:64%"></i></span></td><td class="mono">2026-12-01</td><td><span class="st"><i></i>Activa</span></td></tr>
+        <tr><td><span class="id">0193c7·9e02</span></td><td>piloto</td><td class="n">1</td><td class="n">3</td><td class="mono">$9.20 / $10<span class="meter w"><i style="width:92%"></i></span></td><td class="mono">2026-12-03</td><td><span class="st w"><i></i>Cerca del límite</span></td></tr>
+        <tr><td><span class="id">0193d1·07bc</span></td><td>piloto</td><td class="n">1</td><td class="n">1</td><td class="mono">$10.00 / $10<span class="meter b"><i style="width:100%"></i></span></td><td class="mono">2026-12-05</td><td><span class="st b"><i></i>Sin presupuesto</span></td></tr>
+        <tr><td><span class="id">0193d4·5b11</span></td><td>piloto</td><td class="n">2</td><td class="n">1</td><td class="mono">$1.20 / $10<span class="meter"><i style="width:12%"></i></span></td><td class="mono">2026-12-06</td><td><span class="st m"><i></i>Cerrada · 2026-12-08</span></td></tr>
+      </table></div>
+      <div class="foot"><span>Mostrando <b>1–4</b> de 37</span><span>Siguiente →</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- 02 Family detail -->
+<div class="frame">
+  <div class="fhead"><span class="idx">/02</span><h2>Detalle de una familia</h2><p>La lectura queda registrada y se dice. Correos ocultos hasta pedirlos. Sin conversaciones ni material.</p></div>
+  <div class="win">
+    <div class="side">
+      <div class="logo"><svg viewBox="0 0 64 64"><use href="#fk"/></svg><div class="wm"><b>FRANKIE</b><span>ADMIN</span></div></div>
+      <div class="navh">Operación</div>
+      <div class="nav on"><span class="k">01</span>Familias</div><div class="nav"><span class="k">02</span>Uso de IA</div><div class="nav"><span class="k">03</span>Presupuestos</div><div class="nav"><span class="k">04</span>Alertas<span class="c">2</span></div>
+      <div class="navh">Contenido</div><div class="nav"><span class="k">05</span>Currículo</div>
+      <div class="me"><b>admin</b><span>Cerrar sesión</span><span class="mfa">● 2FA activo</span></div>
+    </div>
+    <div class="main">
+      <div class="bar"><div class="crumbs">admin / familias / <b>0193c2·a41f</b></div><span class="sp"></span><div class="btn ghost">Editar presupuesto</div></div>
+      <div class="note"><span class="eyebrow">Auditoría</span>Esta lectura quedó registrada: quién, cuándo y qué familia.</div>
+      <div><h3 class="t">Familia <span class="mono" style="font-size:24px;letter-spacing:0">0193c2·a41f</span></h3><div class="sub">piloto · CR · America/Costa_Rica · desde 2026-12-01</div></div>
+      <div class="stats" style="grid-template-columns:repeat(3,1fr)">
+        <div class="stat"><div class="l">Gasto del mes</div><div class="v">$6.40<small>/ $10</small></div></div>
+        <div class="stat"><div class="l">Estudiantes</div><div class="v">2</div></div>
+        <div class="stat"><div class="l">Pedidos de privacidad</div><div class="v">1</div></div>
+      </div>
+      <div class="cols c2">
+        <div class="box"><span class="eyebrow">Encargados</span>
+          <div class="kv"><span>Ana M.</span><div><span class="masked">a•••@gmail.com</span><span class="reveal">Mostrar</span> · titular</div><span>Luis M.</span><div><span class="masked">l•••@outlook.com</span><span class="reveal">Mostrar</span></div></div>
+        </div>
+        <div class="box"><span class="eyebrow">Estudiantes</span>
+          <div class="kv"><span>Sofi</span><div>4.º · primaria</div><span>Mateo</span><div>8.º · secundaria</div></div>
+        </div>
+      </div>
+      <div class="tbl"><table><tr><th>Pedido</th><th>Estudiante</th><th>Estado</th><th>Pedido</th><th>Terminado</th></tr><tr><td>Descarga de datos</td><td>Sofi</td><td><span class="st"><i></i>Listo</span></td><td class="mono">2026-12-10</td><td class="mono">2026-12-10</td></tr></table></div>
+    </div>
+  </div>
+</div>
+
+<!-- 03 Usage -->
+<div class="frame">
+  <div class="fhead"><span class="idx">/03</span><h2>Uso de IA</h2><p>Gasto por día, función y modelo en dólares (es interno). Rango y familia arriba.</p></div>
+  <div class="win">
+    <div class="side">
+      <div class="logo"><svg viewBox="0 0 64 64"><use href="#fk"/></svg><div class="wm"><b>FRANKIE</b><span>ADMIN</span></div></div>
+      <div class="navh">Operación</div>
+      <div class="nav"><span class="k">01</span>Familias</div><div class="nav on"><span class="k">02</span>Uso de IA</div><div class="nav"><span class="k">03</span>Presupuestos</div><div class="nav"><span class="k">04</span>Alertas<span class="c">2</span></div>
+      <div class="navh">Contenido</div><div class="nav"><span class="k">05</span>Currículo</div>
+      <div class="me"><b>admin</b><span>Cerrar sesión</span><span class="mfa">● 2FA activo</span></div>
+    </div>
+    <div class="main">
+      <div class="bar"><div class="crumbs">admin / <b>uso de IA</b></div><span class="sp"></span><div class="seg"><div>7 d</div><div class="on">Mes</div><div>90 d</div></div><div class="field">Todas las familias</div></div>
+      <div class="stats">
+        <div class="stat"><div class="l">Gasto</div><div class="v">$142<small>.80</small></div><div class="d">1–14 dic</div></div>
+        <div class="stat"><div class="l">Llamadas</div><div class="v">18 430</div></div>
+        <div class="stat"><div class="l">Por familia activa</div><div class="v">$3<small>.86</small></div></div>
+        <div class="stat"><div class="l">Proyección del mes</div><div class="v">$316</div><div class="d" style="color:var(--warn)">+12% vs. presupuesto</div></div>
+      </div>
+      <div class="cols c3">
+        <div class="box"><span class="eyebrow">Gasto por día · USD</span>
+          <div class="chart"><i style="height:30%"></i><i style="height:42%"></i><i style="height:38%"></i><i style="height:55%"></i><i style="height:61%"></i><i style="height:25%"></i><i style="height:20%"></i><i style="height:58%"></i><i style="height:72%"></i><i style="height:68%"></i><i style="height:80%"></i><i style="height:77%"></i><i style="height:33%"></i><i style="height:29%"></i></div>
+          <div class="axis"><span>01</span><span>04</span><span>07</span><span>10</span><span>14</span></div>
+        </div>
+        <div class="box"><span class="eyebrow">Por función</span>
+          <div class="hb"><span>Clases</span><span class="tr"><i style="width:62%"></i></span><b>$88.50</b></div>
+          <div class="hb"><span>Leer material</span><span class="tr"><i style="width:21%"></i></span><b>$30.10</b></div>
+          <div class="hb"><span>Calificar</span><span class="tr"><i style="width:11%"></i></span><b>$15.70</b></div>
+          <div class="hb"><span>Seguridad</span><span class="tr"><i style="width:4%"></i></span><b>$5.60</b></div>
+          <div class="hb"><span>Embeddings</span><span class="tr"><i style="width:2%"></i></span><b>$2.90</b></div>
+        </div>
+      </div>
+      <div class="tbl"><table><tr><th>Modelo (rol)</th><th class="n">Llamadas</th><th class="n">Tokens in</th><th class="n">Tokens out</th><th class="n">USD</th></tr>
+        <tr><td class="mono" style="color:var(--text)">tutor</td><td class="n mono">6 210</td><td class="n mono">31.2 M</td><td class="n mono">2.1 M</td><td class="n mono" style="color:var(--text)">96.40</td></tr>
+        <tr><td class="mono" style="color:var(--text)">extract</td><td class="n mono">1 980</td><td class="n mono">8.4 M</td><td class="n mono">0.6 M</td><td class="n mono" style="color:var(--text)">30.10</td></tr>
+        <tr><td class="mono" style="color:var(--text)">classify</td><td class="n mono">10 240</td><td class="n mono">5.1 M</td><td class="n mono">0.2 M</td><td class="n mono" style="color:var(--text)">16.30</td></tr></table></div>
+    </div>
+  </div>
+</div>
+
+<!-- 04 Safety -->
+<div class="frame">
+  <div class="fhead"><span class="idx">/04</span><h2>Alertas de seguridad</h2><p>Cola de todas las familias por gravedad. La frase del estudiante está oculta; verla queda registrado.</p></div>
+  <div class="win">
+    <div class="side">
+      <div class="logo"><svg viewBox="0 0 64 64"><use href="#fk"/></svg><div class="wm"><b>FRANKIE</b><span>ADMIN</span></div></div>
+      <div class="navh">Operación</div>
+      <div class="nav"><span class="k">01</span>Familias</div><div class="nav"><span class="k">02</span>Uso de IA</div><div class="nav"><span class="k">03</span>Presupuestos</div><div class="nav on"><span class="k">04</span>Alertas<span class="c">2</span></div>
+      <div class="navh">Contenido</div><div class="nav"><span class="k">05</span>Currículo</div>
+      <div class="me"><b>admin</b><span>Cerrar sesión</span><span class="mfa">● 2FA activo</span></div>
+    </div>
+    <div class="main">
+      <div class="bar"><div class="crumbs">admin / <b>alertas</b></div><span class="sp"></span><div class="seg"><div class="on">Abiertas</div><div>Revisadas</div><div>Todas</div></div><div class="seg"><div class="on">Toda gravedad</div><div>Alta</div></div></div>
+      <div class="cols c3">
+        <div class="tbl"><table>
+          <tr><th>Gravedad</th><th>Categoría</th><th>Familia</th><th>Estado</th><th>Creada</th></tr>
+          <tr class="sel"><td><span class="st b"><i></i>Alta</span></td><td style="color:var(--text)">Malestar</td><td><span class="id">0193c7·9e02</span></td><td>Encargado avisado</td><td class="mono">hoy 16:12</td></tr>
+          <tr><td><span class="st w"><i></i>Media</span></td><td style="color:var(--text)">Acoso escolar</td><td><span class="id">0193c2·a41f</span></td><td>Abierta</td><td class="mono">ayer 17:40</td></tr>
+          <tr><td><span class="st m"><i></i>Baja</span></td><td style="color:var(--text)">Datos personales</td><td><span class="id">0193d4·5b11</span></td><td>Revisada</td><td class="mono">12-10</td></tr>
+        </table></div>
+        <div class="detail">
+          <div class="sev" style="color:var(--bad)">● Alta · Malestar</div>
+          <div class="kv"><span>Estudiante</span><div class="mono">0193c7·e1</div><span>Sesión</span><div class="mono">0193c8·77</div><span>Avisado</span><div class="mono">hoy 16:13</div></div>
+          <div class="hidden">Frase del estudiante oculta<div class="btn ghost">Ver · queda registrado</div></div>
+          <div class="trail">16:12 alerta creada · clasificador<br>16:13 encargado avisado · push</div>
+          <div style="display:flex;gap:10px;margin-top:auto"><div class="btn">Marcar revisada</div><div class="btn ghost">Abrir familia</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 05 Curriculum -->
+<div class="frame">
+  <div class="fhead"><span class="idx">/05</span><h2>Currículo de referencia</h2><p>Temas modelo por país, materia y grado, con 3 a 6 pilares en orden.</p></div>
+  <div class="win">
+    <div class="side">
+      <div class="logo"><svg viewBox="0 0 64 64"><use href="#fk"/></svg><div class="wm"><b>FRANKIE</b><span>ADMIN</span></div></div>
+      <div class="navh">Operación</div>
+      <div class="nav"><span class="k">01</span>Familias</div><div class="nav"><span class="k">02</span>Uso de IA</div><div class="nav"><span class="k">03</span>Presupuestos</div><div class="nav"><span class="k">04</span>Alertas<span class="c">2</span></div>
+      <div class="navh">Contenido</div><div class="nav on"><span class="k">05</span>Currículo</div>
+      <div class="me"><b>admin</b><span>Cerrar sesión</span><span class="mfa">● 2FA activo</span></div>
+    </div>
+    <div class="main">
+      <div class="bar"><div class="crumbs">admin / currículo / <b>CR · Matemáticas · 4.º</b></div><span class="sp"></span><div class="field">CR</div><div class="field">Matemáticas</div><div class="field">4.º grado</div><div class="btn">+ Tema</div></div>
+      <div class="cur">
+        <div class="tlist">
+          <div class="ti"><span class="k">01</span>Números hasta 1 000 000<span class="c">4</span></div>
+          <div class="ti on"><span class="k">02</span>Fracciones<span class="c">4</span></div>
+          <div class="ti"><span class="k">03</span>Decimales<span class="c">3</span></div>
+          <div class="ti"><span class="k">04</span>Ángulos<span class="c">5</span></div>
+        </div>
+        <div class="form">
+          <div class="lbl">Título</div><div class="inp">Fracciones</div>
+          <div class="lbl">Referencia oficial</div><div class="inp mono" style="font-size:12px">MEP · Matemáticas · I ciclo · 4.º · Números</div>
+          <div class="lbl">Pilares · 4 de 6</div>
+          <div class="obj"><span class="k">01</span>Qué es una fracción<span class="x">quitar</span></div>
+          <div class="obj"><span class="k">02</span>Comparar fracciones<span class="x">quitar</span></div>
+          <div class="obj"><span class="k">03</span>Fracciones equivalentes<span class="x">quitar</span></div>
+          <div class="obj"><span class="k">04</span>Sumar fracciones con igual denominador<span class="x">quitar</span></div>
+          <div class="add">+ pilar</div>
+          <div style="display:flex;gap:10px;margin-top:6px"><div class="btn">Guardar</div><div class="btn ghost">Descartar</div><span class="sp"></span><div class="btn danger">Borrar tema</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="ask">
+  <div class="eyebrow">Decisiones</div>
+  <h2>Mockup for M12 (specs/features/M12-admin/spec.md)</h2>
+  <ul>
+    <li>Dark, technical and quiet: Frankie colors, Geist and Geist Mono, 1 px hairlines, the Frankie «F» isotype (decision 2026-12-15).</li>
+    <li>No names in lists; guardian emails masked until «Mostrar», which is logged; the student's words hidden until «Ver», which is logged.</li>
+    <li>Money in dollars appears only here (internal panel). Copy is a draft.</li>
+  </ul>
+</div>
+</body>
+</html>
