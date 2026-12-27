@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Plan de estudio</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Barlow+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--ground:#05051d;--s1:#16163e;--s2:#1f1f4c;--s3:#2a2a5e;--line:#36366f;--text:#f6f7fc;--text2:#b9c1d9;--text3:#9aa3c0;--primary:#6254e8;--mint:#38d9b5;--onmint:#0b2a23;--reward:#ffca68;--onreward:#2a1d00;--reinforce:#ff8a5c}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#0b0b26;color:var(--text);font-family:'Plus Jakarta Sans',system-ui,sans-serif;padding:32px 28px 60px}
+  header{max-width:1500px;margin:0 auto 26px}
+  h1{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:40px;text-transform:uppercase}h1 span{color:var(--primary)}
+  .lead{color:var(--text2);font-size:15px;margin-top:6px;max-width:980px;line-height:1.5}
+  .strip{display:flex;gap:24px;overflow-x:auto;padding-bottom:16px;max-width:1500px;margin:0 auto}
+  .col{flex:0 0 auto;width:300px}
+  .step{font-size:12px;font-weight:700;color:var(--mint);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+  .cap{font-size:13px;color:var(--text2);margin-bottom:10px;min-height:72px;line-height:1.4}
+  .phone{width:300px;height:640px;background:var(--ground);border:1px solid var(--line);border-radius:34px;padding:16px 14px;overflow:hidden;display:flex;flex-direction:column;gap:10px;position:relative}
+  .title{font-family:'Barlow Condensed';font-weight:800;font-size:28px;line-height:1}
+  .chips{display:flex;gap:6px}.chip{font-size:12px;font-weight:700;padding:6px 11px;border-radius:999px;border:1px solid var(--line);color:var(--text2)}.chip.on{box-shadow:0 0 0 2px var(--mint) inset;color:var(--text);border-color:var(--mint)}
+  .week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+  .week div{border-radius:10px;padding:5px 0;text-align:center;font-size:10px;color:var(--text3);background:var(--s1)}
+  .week b{display:block;font-size:15px;color:var(--text)}
+  .week .on{box-shadow:0 0 0 2px var(--mint)}.week .dot::after{content:"•";display:block;color:var(--mint);line-height:.6}
+  .banner{background:rgba(98,84,232,.16);border-radius:12px;padding:10px;display:flex;align-items:center;gap:8px;font-size:12.5px}
+  .banner .b{margin-left:auto;background:var(--primary);border-radius:10px;padding:7px 10px;font-weight:800;font-size:12px;white-space:nowrap}
+  .day{font-size:12px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.8px}
+  .task{background:var(--s1);border-radius:12px;padding:9px 10px;display:flex;gap:9px;align-items:center}
+  .task .ic{width:34px;height:34px;border-radius:9px;background:var(--s3);display:grid;place-items:center;font-size:16px;flex:0 0 auto}
+  .task .t{font-size:13px;font-weight:700}.task .m{font-size:11px;color:var(--text3);margin-top:1px}
+  .task .more{margin-left:auto;color:var(--text3);font-size:16px}
+  .tag{display:inline-block;font-size:10px;font-weight:800;border-radius:999px;padding:2px 7px;margin-top:3px}
+  .tag.a{background:rgba(56,217,181,.15);color:var(--mint)}.tag.d{background:var(--mint);color:var(--onmint)}.tag.s{border:1px solid var(--line);color:var(--text3)}
+  .warn{background:rgba(255,138,92,.1);border-radius:12px;padding:9px 10px;font-size:12px;line-height:1.45;color:var(--text2)}.warn b{color:var(--reinforce)}
+  .fab{position:absolute;right:16px;bottom:16px;background:var(--primary);border-radius:16px;padding:12px 14px;font-weight:800;font-size:13.5px;box-shadow:0 8px 20px rgba(0,0,0,.4)}
+  .label{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.8px}
+  .field{background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:10px 11px;font-size:13.5px;display:flex;justify-content:space-between;align-items:center}
+  .field span{color:var(--text3);font-size:12px}
+  .seg{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.seg div{border-radius:10px;padding:8px 2px;text-align:center;font-size:11.5px;font-weight:700;background:var(--s1);color:var(--text2)}.seg .on{background:var(--s3);color:var(--text);box-shadow:0 0 0 2px var(--mint)}
+  .row2{display:flex;gap:8px}.row2>div{flex:1}
+  .btn{border-radius:14px;padding:12px;text-align:center;font-weight:800;font-size:14px}.btn.p{background:var(--primary)}.btn.g{border:1px solid var(--line);font-weight:700}
+  .note{font-size:11.5px;color:var(--text3);line-height:1.4}
+  .dim{flex:1;background:rgba(0,0,0,.45);margin:-16px -14px 0}
+  .sheet{background:var(--s1);border-radius:20px 20px 0 0;margin:0 -14px -16px;padding:16px;display:flex;flex-direction:column;gap:8px}
+  .sheet h3{font-size:16px}.opt{background:var(--s2);border-radius:12px;padding:12px;font-size:14px;font-weight:700;display:flex;gap:10px}
+  .av{display:flex;flex-direction:column;gap:7px}
+  .avr{display:flex;align-items:center;gap:8px;font-size:13px}
+  .avr .d{width:34px;font-weight:800;color:var(--text2)}
+  .avr .sl{background:var(--s2);border-radius:9px;padding:6px 9px;font-size:12px;font-weight:700}
+  .avr .add{color:var(--mint);font-size:12px;font-weight:800}
+  .avr .off{color:var(--text3);font-size:12px}
+  .ring{width:96px;height:96px;border-radius:50%;background:conic-gradient(var(--mint) 0 68%,var(--s3) 68% 100%);display:grid;place-items:center;flex:0 0 auto}
+  .ring div{width:74px;height:74px;border-radius:50%;background:var(--ground);display:grid;place-items:center;text-align:center;font-size:10px;color:var(--text2);line-height:1.2}
+  .ring b{display:block;font-family:'Barlow Condensed';font-size:24px;color:var(--text)}
+  .streak{flex:1;background:var(--s1);border-radius:14px;padding:10px;display:flex;flex-direction:column;justify-content:center;gap:4px}
+  .streak b{font-family:'Barlow Condensed';font-size:30px;line-height:1;color:var(--reward)}.streak span{font-size:11.5px;color:var(--text2)}
+  .ask{max-width:1500px;margin:30px auto 0;background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:20px 22px}
+  .ask h2{font-size:18px;margin-bottom:8px}.ask li{color:var(--text2);font-size:14px;line-height:1.6;margin-left:18px}
+</style>
+</head>
+<body>
+<header>
+  <h1><span>Plan de estudio</span> · M08</h1>
+  <p class="lead">Pantallas 1 a 4: el encargado («usted»). Pantalla 5: el estudiante («tú»). «Asignar estudio» = una tarea concreta (decisión A). Textos borrador para Jose. Desliza hacia la derecha.</p>
+</header>
+<div class="strip">
+
+  <div class="col">
+    <div class="step">1 · Plan de la semana (encargado)</div>
+    <div class="cap">El plan que propone Frankie, con «Aprobar». Cada tarea con tipo, tema, hora y duración; las asignadas por usted se marcan. Avisos si no cabe algo antes de un examen.</div>
+    <div class="phone">
+      <div class="title">Plan</div>
+      <div class="chips"><div class="chip on">Sofi</div><div class="chip">Mateo</div></div>
+      <div class="week"><div>L<b>14</b></div><div class="on dot">M<b>15</b></div><div class="dot">M<b>16</b></div><div class="dot">J<b>17</b></div><div>V<b>18</b></div><div>S<b>19</b></div><div>D<b>20</b></div></div>
+      <div class="banner">Plan propuesto por Frankie<div class="b">Aprobar</div></div>
+      <div class="warn"><b>Examen de Matemáticas el jueves.</b> No hay horario libre el miércoles: agregue uno o asigne una práctica.</div>
+      <div class="day">Martes 15</div>
+      <div class="task"><div class="ic">📘</div><div><div class="t">Clase · Fracciones</div><div class="m">4:00 pm · 25 min</div></div><div class="more">⋯</div></div>
+      <div class="task"><div class="ic">✏️</div><div><div class="t">Práctica · Decimales</div><div class="m">4:30 pm · 20 min</div><span class="tag a">Asignada por usted</span></div><div class="more">⋯</div></div>
+      <div class="day">Jueves 17</div>
+      <div class="task"><div class="ic">📝</div><div><div class="t">Simulacro · Fracciones</div><div class="m">3:30 pm · 30 min</div></div><div class="more">⋯</div></div>
+      <div class="fab">＋ Asignar estudio</div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="step">2 · Acciones de una tarea</div>
+    <div class="cap">Mover (otro día u hora), saltar, o ver el tema. En tableta y computadora se puede arrastrar la tarea a otro día.</div>
+    <div class="phone">
+      <div class="dim"></div>
+      <div class="sheet">
+        <h3>Práctica · Decimales</h3>
+        <div class="note">Martes 15 · 4:30 pm · 20 min · Asignada por usted</div>
+        <div class="opt">📅 Mover a otro día u hora</div>
+        <div class="opt">⏭ Saltar esta tarea</div>
+        <div class="opt">📖 Ver el tema</div>
+        <div class="btn g">Cerrar</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="step">3 · Asignar estudio</div>
+    <div class="cap">Hijo, tema (o un pilar), tipo, día, hora y duración. Las horas sugeridas son las de estudio; puede elegir otra fuera de las horas de silencio.</div>
+    <div class="phone">
+      <div class="title">Asignar estudio</div>
+      <div class="label">Para</div>
+      <div class="chips"><div class="chip on">Sofi</div><div class="chip">Mateo</div></div>
+      <div class="label">Tema</div>
+      <div class="field">Matemáticas · Decimales<span>Cambiar</span></div>
+      <div class="field">Todo el tema<span>o un pilar ▾</span></div>
+      <div class="label">Tipo</div>
+      <div class="seg"><div>Clase</div><div class="on">Práctica</div><div>Repaso</div><div>Simulacro</div></div>
+      <div class="label">Cuándo</div>
+      <div class="row2"><div class="field">Mar 15</div><div class="field">4:30 pm</div></div>
+      <div class="seg" style="grid-template-columns:repeat(3,1fr)"><div>10 min</div><div class="on">20 min</div><div>30 min</div></div>
+      <div class="note">Dentro de su horario de estudio (4:00–6:00 pm).</div>
+      <div style="flex:1"></div>
+      <div class="btn p">Asignar</div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="step">4 · Horario de estudio</div>
+    <div class="cap">Los días y horas en que el hijo puede estudiar. Frankie arma el plan dentro de estos horarios.</div>
+    <div class="phone">
+      <div class="title">Horario de estudio</div>
+      <div class="chips"><div class="chip on">Sofi</div><div class="chip">Mateo</div></div>
+      <div class="av">
+        <div class="avr"><span class="d">Lun</span><span class="sl">4:00–6:00 pm</span><span class="add">＋</span></div>
+        <div class="avr"><span class="d">Mar</span><span class="sl">4:00–6:00 pm</span><span class="add">＋</span></div>
+        <div class="avr"><span class="d">Mié</span><span class="off">Sin horario</span><span class="add">＋</span></div>
+        <div class="avr"><span class="d">Jue</span><span class="sl">3:00–5:00 pm</span><span class="add">＋</span></div>
+        <div class="avr"><span class="d">Vie</span><span class="sl">4:00–5:00 pm</span><span class="add">＋</span></div>
+        <div class="avr"><span class="d">Sáb</span><span class="sl">9:00–10:30 am</span><span class="add">＋</span></div>
+        <div class="avr"><span class="d">Dom</span><span class="off">Sin horario</span><span class="add">＋</span></div>
+      </div>
+      <div class="note">Unas 8 horas por semana.</div>
+      <div style="flex:1"></div>
+      <div class="btn p">Guardar</div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="step">5 · Plan del estudiante</div>
+    <div class="cap">Racha (días seguidos) y meta semanal en un anillo, sin rankings. Las tareas de hoy primero; tocar una abre la clase o la evaluación.</div>
+    <div class="phone">
+      <div class="title">Mi plan</div>
+      <div style="display:flex;gap:10px"><div class="ring"><div><span><b>68%</b>de tu meta<br>(82 de 120 min)</span></div></div><div class="streak"><b>🔥 5 días</b><span>seguidos estudiando</span></div></div>
+      <div class="day">Hoy</div>
+      <div class="task"><div class="ic">📘</div><div><div class="t">Clase · Fracciones</div><div class="m">4:00 pm · 25 min</div><span class="tag d">✓ Hecha</span></div></div>
+      <div class="task" style="box-shadow:0 0 0 2px var(--mint)"><div class="ic">✏️</div><div><div class="t">Práctica · Decimales</div><div class="m">4:30 pm · 20 min</div><span class="tag a">La asignó tu encargado</span></div><div class="more">▶</div></div>
+      <div class="day">Jueves</div>
+      <div class="task"><div class="ic">📝</div><div><div class="t">Simulacro · Fracciones</div><div class="m">3:30 pm · 30 min · examen el jueves</div></div></div>
+    </div>
+  </div>
+
+</div>
+<div class="ask">
+  <h2>Decisiones</h2>
+  <ul>
+    <li>Asignar estudio = una tarea concreta elegida por el encargado.</li>
+    <li>El estudiante puede mover las tareas de Frankie; no puede saltar ninguna ni mover las asignadas por el encargado.</li>
+    <li>Se puede asignar fuera del horario de estudio (con aviso), nunca en horas de silencio.</li>
+  </ul>
+</div>
+</body>
+</html>
