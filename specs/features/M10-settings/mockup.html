@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Ajustes</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Barlow+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--ground:#05051d;--s1:#16163e;--s2:#1f1f4c;--s3:#2a2a5e;--line:#36366f;--text:#f6f7fc;--text2:#b9c1d9;--text3:#9aa3c0;--primary:#6254e8;--mint:#38d9b5;--onmint:#0b2a23;--reward:#ffca68;--reinforce:#ff8a5c;--danger:#ff5c7a}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#0b0b26;color:var(--text);font-family:'Plus Jakarta Sans',system-ui,sans-serif;padding:32px 28px 60px}
+  header{max-width:1500px;margin:0 auto 26px}
+  h1{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:40px;text-transform:uppercase}h1 span{color:var(--primary)}
+  .lead{color:var(--text2);font-size:15px;margin-top:6px;max-width:980px;line-height:1.5}
+  .strip{display:flex;gap:24px;overflow-x:auto;padding-bottom:16px;max-width:1500px;margin:0 auto}
+  .col{flex:0 0 auto;width:300px}
+  .step{font-size:12px;font-weight:700;color:var(--mint);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+  .cap{font-size:13px;color:var(--text2);margin-bottom:10px;min-height:72px;line-height:1.4}
+  .phone{width:300px;height:640px;background:var(--ground);border:1px solid var(--line);border-radius:34px;padding:16px 14px;overflow:hidden;display:flex;flex-direction:column;gap:8px;position:relative}
+  .title{font-family:'Barlow Condensed';font-weight:800;font-size:28px;line-height:1}
+  .back{font-size:12px;color:var(--mint);font-weight:800}
+  .label{font-size:11px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-top:4px}
+  .group{background:var(--s1);border-radius:14px;overflow:hidden}
+  .row{display:flex;align-items:center;gap:10px;padding:10px 12px;font-size:13.5px;border-top:1px solid var(--s2)}
+  .group .row:first-child{border-top:none}
+  .row .i{font-size:16px;width:20px;text-align:center}
+  .row .v{margin-left:auto;font-size:12px;color:var(--text3);white-space:nowrap}
+  .row .s{font-size:11px;color:var(--text3);display:block;margin-top:1px}
+  .row.d{color:var(--danger)}
+  .tg{margin-left:auto;width:38px;height:22px;border-radius:11px;background:var(--mint);position:relative;flex:0 0 auto}
+  .tg::after{content:"";position:absolute;right:3px;top:3px;width:16px;height:16px;border-radius:50%;background:var(--onmint)}
+  .tg.off{background:var(--s3)}.tg.off::after{left:3px;right:auto;background:var(--text3)}
+  .tg.lock{opacity:.55}
+  .chips{display:flex;gap:6px}.chip{font-size:12px;font-weight:700;padding:6px 11px;border-radius:999px;border:1px solid var(--line);color:var(--text2)}.chip.on{box-shadow:0 0 0 2px var(--mint) inset;color:var(--text);border-color:var(--mint)}
+  .step3{display:flex;align-items:center;gap:8px;margin-left:auto}.step3 b{width:26px;height:26px;border-radius:8px;background:var(--s3);display:grid;place-items:center}
+  .note{font-size:11.5px;color:var(--text3);line-height:1.45}
+  .meter{height:12px;border-radius:6px;background:var(--s3);overflow:hidden}.meter i{display:block;height:100%;width:64%;background:var(--mint)}
+  .big{font-family:'Barlow Condensed';font-size:34px;font-weight:800;line-height:1}
+  .card{background:var(--s1);border-radius:14px;padding:12px}
+  .btn{border-radius:14px;padding:12px;text-align:center;font-weight:800;font-size:14px}.btn.p{background:var(--primary)}.btn.g{border:1px solid var(--line);font-weight:700}.btn.x{background:var(--danger);color:#2a0710}
+  .field{background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:10px 11px;font-size:13.5px;color:var(--text3)}
+  .warnbox{background:rgba(255,92,122,.12);border-radius:12px;padding:10px 12px;font-size:12px;line-height:1.5;color:var(--text2)}
+  .warnbox b{color:var(--text)}
+  .ok{background:rgba(56,217,181,.12);border-radius:12px;padding:10px 12px;font-size:12px;line-height:1.5;color:var(--text2)}
+  .ask{max-width:1500px;margin:30px auto 0;background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:20px 22px}
+  .ask h2{font-size:18px;margin-bottom:8px}.ask li{color:var(--text2);font-size:14px;line-height:1.6;margin-left:18px}
+</style>
+</head>
+<body>
+<header>
+  <h1><span>Ajustes</span> · M10</h1>
+  <p class="lead">El encargado («usted»). Dispositivos, consentimientos y perfiles vienen de M01 y aquí solo se enlazan. Borrar un hijo es inmediato (decisión A). Textos borrador para Jose. Desliza hacia la derecha.</p>
+</header>
+<div class="strip">
+
+  <div class="col">
+    <div class="step">1 · Ajustes</div>
+    <div class="cap">Todo en un lugar, agrupado por lo que el encargado quiere hacer. Lo peligroso va al final y en otro color.</div>
+    <div class="phone">
+      <div class="title">Ajustes</div>
+      <div class="label">Familia</div>
+      <div class="group">
+        <div class="row"><span class="i">🏠</span>Familia Mora<span class="v">Costa Rica ›</span></div>
+        <div class="row"><span class="i">🌙</span>Horas de silencio<span class="v">8:00 pm – 6:30 am ›</span></div>
+        <div class="row"><span class="i">👧</span>Hijos<span class="v">Sofi, Mateo ›</span></div>
+      </div>
+      <div class="label">Avisos y uso</div>
+      <div class="group">
+        <div class="row"><span class="i">🔔</span>Notificaciones<span class="v">›</span></div>
+        <div class="row"><span class="i">✨</span>Uso de Frankie este mes<span class="v">64% ›</span></div>
+      </div>
+      <div class="label">Seguridad</div>
+      <div class="group">
+        <div class="row"><span class="i">📱</span>Dispositivos<span class="v">3 ›</span></div>
+        <div class="row"><span class="i">✅</span>Consentimientos<span class="v">›</span></div>
+        <div class="row"><span class="i">🔒</span>Privacidad y datos<span class="v">›</span></div>
+      </div>
+      <div class="group"><div class="row">Cerrar sesión</div></div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="step">2 · Notificaciones</div>
+    <div class="cap">Qué recibe usted y qué recibe cada hijo. Seguridad no se puede apagar. Un máximo de avisos por día para cada hijo.</div>
+    <div class="phone">
+      <div class="back">‹ Ajustes</div>
+      <div class="title">Notificaciones</div>
+      <div class="label">Para usted</div>
+      <div class="group">
+        <div class="row">Empezó a estudiar<span class="tg"></span></div>
+        <div class="row">Terminó de estudiar<span class="tg"></span></div>
+        <div class="row">Examen próximo<span class="tg"></span></div>
+        <div class="row">Tema para reforzar<span class="tg"></span></div>
+        <div class="row">Logros<span class="tg"></span></div>
+        <div class="row">Plan actualizado<span class="tg off"></span></div>
+        <div class="row"><span>Alertas de seguridad<span class="s">Siempre activas</span></span><span class="tg lock"></span></div>
+      </div>
+      <div class="label">Para cada hijo</div>
+      <div class="chips"><div class="chip on">Sofi</div><div class="chip">Mateo</div></div>
+      <div class="group">
+        <div class="row">Sesión del día<span class="tg"></span></div>
+        <div class="row">Examen próximo<span class="tg"></span></div>
+        <div class="row">Máximo por día<span class="step3"><b>−</b>3<b>＋</b></span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="step">3 · Horas de silencio</div>
+    <div class="cap">Ningún aviso (salvo seguridad grave) llega en estas horas. Los avisos de fin de estudio llegan cuando termina el silencio.</div>
+    <div class="phone">
+      <div class="back">‹ Ajustes</div>
+      <div class="title">Horas de silencio</div>
+      <div class="label">Desde</div><div class="field" style="color:var(--text)">8:00 pm</div>
+      <div class="label">Hasta</div><div class="field" style="color:var(--text)">6:30 am</div>
+      <div class="note">Se aplica a usted y a sus hijos. Las alertas de seguridad graves siempre llegan.</div>
+      <div class="label">Zona horaria</div><div class="field" style="color:var(--text)">Costa Rica (GMT−6)</div>
+      <div style="flex:1"></div>
+      <div class="btn p">Guardar</div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="step">4 · Uso de Frankie</div>
+    <div class="cap">Cuánto del presupuesto mensual de IA va usado y qué pasa si se acaba. Sin montos técnicos.</div>
+    <div class="phone">
+      <div class="back">‹ Ajustes</div>
+      <div class="title">Uso de Frankie</div>
+      <div class="card"><div class="big">64%</div><div class="note" style="margin:2px 0 8px">del uso incluido en diciembre</div><div class="meter"><i></i></div><div class="note" style="margin-top:8px">Se renueva el 1 de enero.</div></div>
+      <div class="card"><div style="font-size:13px;font-weight:800">Si se acaba</div><div class="note" style="margin-top:4px">Sus hijos podrán ver su plan, su progreso y las clases anteriores, pero Frankie no dará clases nuevas hasta el próximo mes. Le avisaremos al llegar al 80%.</div></div>
+      <div class="label">Este mes</div>
+      <div class="group">
+        <div class="row">Clases<span class="v">Sofi 14 · Mateo 9</span></div>
+        <div class="row">Material leído<span class="v">22 páginas</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="step">5 · Privacidad y datos</div>
+    <div class="cap">Por hijo: descargar sus datos (ZIP por 24 horas) o borrarlo. Al final, cerrar la cuenta familiar.</div>
+    <div class="phone">
+      <div class="back">‹ Ajustes</div>
+      <div class="title">Privacidad y datos</div>
+      <div class="note">Usted puede ver, descargar y borrar todos los datos de sus hijos. El borrado es real: incluye fotos, clases e historial.</div>
+      <div class="label">Sofi</div>
+      <div class="group">
+        <div class="row"><span>Descargar sus datos<span class="s">Lista · disponible hasta mañana 4:00 pm</span></span><span class="v" style="color:var(--mint)">Descargar</span></div>
+        <div class="row d">Borrar a Sofi<span class="v">›</span></div>
+      </div>
+      <div class="label">Mateo</div>
+      <div class="group">
+        <div class="row"><span>Descargar sus datos<span class="s">Preparando… le avisaremos</span></span></div>
+        <div class="row d">Borrar a Mateo<span class="v">›</span></div>
+      </div>
+      <div class="label">Cuenta</div>
+      <div class="group"><div class="row d">Cerrar la cuenta familiar<span class="v">›</span></div></div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="step">6 · Borrar a un hijo</div>
+    <div class="cap">Primero ofrece descargar los datos. Luego pide escribir el nombre y la contraseña. Es inmediato y no se puede deshacer.</div>
+    <div class="phone">
+      <div class="back">‹ Privacidad</div>
+      <div class="title">Borrar a Sofi</div>
+      <div class="warnbox"><b>Esto no se puede deshacer.</b> Se borran de inmediato su perfil, fotos, material, clases, evaluaciones y progreso. Los dispositivos dejarán de mostrar su perfil.</div>
+      <div class="ok">¿Quiere guardar una copia antes? <b style="color:var(--mint)">Descargar sus datos</b></div>
+      <div class="label">Escriba «Sofi» para confirmar</div>
+      <div class="field">Sofi</div>
+      <div class="label">Su contraseña</div>
+      <div class="field">••••••••</div>
+      <div style="flex:1"></div>
+      <div class="btn x">Borrar a Sofi para siempre</div>
+      <div class="btn g">Cancelar</div>
+    </div>
+  </div>
+
+</div>
+<div class="ask">
+  <h2>Decisiones</h2>
+  <ul>
+    <li>Borrar a un hijo es inmediato y definitivo: se ofrece descargar sus datos, se escribe el nombre y la contraseña.</li>
+    <li>El uso de Frankie se muestra en porcentaje, nunca en dinero.</li>
+    <li>Las alertas de seguridad no se pueden apagar; los avisos de cada hijo los decide el encargado.</li>
+  </ul>
+</div>
+</body>
+</html>
