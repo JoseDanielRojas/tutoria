@@ -118,7 +118,8 @@ export class PgIdempotencyStore implements IdempotencyStore {
         .selectFrom('api_idempotency_keys')
         .select(['fingerprint', 'status', 'body', 'content_type'])
         .where('key_hash', '=', keyHash)
-        .where(sql<boolean>`family_id is not distinct from ${owner.familyId}`)
+        // By key only: the key already holds the caller's id, and the owner can change between
+        // the first try and a retry (onboarding: new_guardian without a family → guardian).
         .executeTakeFirst();
       if (!existing) return { state: 'in_flight' }; // removed concurrently: let the client retry
       if (existing.status === null || existing.body === null) return { state: 'in_flight' };

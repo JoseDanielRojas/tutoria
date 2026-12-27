@@ -89,6 +89,23 @@ describe.skipIf(!TEST_DATABASE_URL)(
       expect(again.body).toEqual(me);
     });
 
+    it('BE-X-08 a retried onboarding with the same Idempotency-Key replays the first response', async () => {
+      const user = await h.newUser();
+      const send = () =>
+        h.request('POST', '/v1/onboarding', {
+          token: user.token,
+          body: body(),
+          headers: { 'idempotency-key': 'onboard-retry-0001' },
+        });
+      const first = await send();
+      expect(first.status).toBe(201);
+      // The caller is now a guardian with a family; the stored entry was written without one.
+      const retry = await send();
+      expect(retry.status).toBe(201);
+      expect(retry.headers.get('idempotent-replayed')).toBe('true');
+      expect(retry.body).toEqual(first.body);
+    });
+
     it('BE-AUTH-01 a second onboarding call is CONFLICT', async () => {
       const fam = await onboardFamily(h);
       const res = await h.request('POST', '/v1/onboarding', { token: fam.token, body: body() });

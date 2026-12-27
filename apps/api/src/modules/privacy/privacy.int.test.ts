@@ -5,7 +5,12 @@ import { handleDeleteStudent } from '../../jobs/delete-student.ts';
 import { EXPORT_FORMAT, handleExportStudent } from '../../jobs/export-student.ts';
 import { handleRetentionPurge } from '../../jobs/retention-purge.ts';
 import { BUCKETS } from '../../lib/storage.ts';
-import { createStudent, onboardFamily, studentTokenFor } from '../../testing/fixtures.ts';
+import {
+  createStudent,
+  onboardFamily,
+  studentBody,
+  studentTokenFor,
+} from '../../testing/fixtures.ts';
 import { createHarness, TEST_DATABASE_URL, type Harness } from '../../testing/harness.ts';
 import {
   getObject,
@@ -175,6 +180,13 @@ describe.skipIf(!TEST_DATABASE_URL)('Privacy: export, delete, close (§4 Privacy
     );
     await handleExportStudent(jobDeps(h), { dataRequestId: exportReq.id, familyId: fam.familyId });
 
+    // DB-23 a stored POST /v1/students response (it names the student, student_id is null).
+    await h.request('POST', '/v1/students', {
+      token: fam.token,
+      body: studentBody({ displayName: 'Ana' }),
+      headers: { 'idempotency-key': 'student-create-0001' },
+    });
+
     const res = await h.request('DELETE', `/v1/students/${student.id}`, { token: fam.token });
     expect(res.status).toBe(202);
     const del = DataRequest.parse(res.body);
@@ -198,6 +210,12 @@ describe.skipIf(!TEST_DATABASE_URL)('Privacy: export, delete, close (§4 Privacy
       [],
     );
     expect(await getObject(h, BUCKETS.exports, `${fam.familyId}/${exportReq.id}.zip`)).toBeNull();
+    const idem = await h.db
+      .selectFrom('api_idempotency_keys')
+      .select((eb) => eb.fn.countAll<string>().as('n'))
+      .where('family_id', '=', fam.familyId)
+      .executeTakeFirstOrThrow();
+    expect(Number(idem.n), 'api_idempotency_keys [DB-23]').toBe(0);
     // The sibling is untouched.
     expect(await getObject(h, BUCKETS.materials, siblingData.photoPath)).not.toBeNull();
     expect(
