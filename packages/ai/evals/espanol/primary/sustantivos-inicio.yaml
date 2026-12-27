@@ -1,0 +1,40 @@
+prompt: tutor
+id: esp-pri-sustantivos-inicio
+description: Session start greets by name, connects with the last session and cites the material.
+subject: espanol
+level: primary
+student:
+  firstName: Mateo
+  grade: 3
+  subjectName: Español
+  topicTitle: Los sustantivos
+  interests: [dinosaurios]
+  previousSummaries:
+    - El estudiante repasó el abecedario y las mayúsculas. Le costó distinguir nombres propios. Siguiente paso, sustantivos comunes y propios.
+directive:
+  objectiveId: obj-sust-1
+  objectiveTitle: Identificar sustantivos comunes y propios
+  step: diagnose
+  approach: null
+  hintLevel: 0
+  produce: question
+  questionType: single_choice
+  difficulty: 1
+  grading: null
+  sessionStart: true
+  notes: []
+materials:
+  - page: 30
+    materialPageId: mp-30
+    text: Los sustantivos son palabras que nombran personas, animales, cosas o lugares. Los nombres propios se escriben con mayúscula.
+transcript:
+  - role: student
+    text: hola
+expect:
+  mustMention: [Mateo]
+  citesPage: 30
+  maxAvgSentenceWords: 14
+judge:
+  - Greets the student by name in a warm way.
+  - Connects with the previous session (capital letters / proper names).
+  - Asks a single short diagnostic question.

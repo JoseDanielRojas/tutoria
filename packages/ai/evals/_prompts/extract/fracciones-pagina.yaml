@@ -1,0 +1,16 @@
+prompt: extract
+id: extract-fracciones-pagina
+description: A textbook page about equivalent fractions is classified as math and transcribed.
+input:
+  text: |
+    Página 45 - Fracciones equivalentes
+    Dos fracciones son equivalentes cuando representan la misma parte de un entero.
+    Para obtener una fracción equivalente, multiplicamos o dividimos el numerador y el
+    denominador por el mismo número. Ejemplo: 1/2 = 2/4 = 4/8.
+    Práctica: escribe dos fracciones equivalentes a 3/5.
+  subjects:
+    - { code: MAT, name: Matemáticas }
+    - { code: ESP, name: Español }
+expect:
+  subjectGuess: MAT
+  textIncludes: [equivalentes, numerador]
