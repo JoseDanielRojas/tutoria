@@ -1,12 +1,13 @@
 import { createHash } from 'node:crypto';
 import type { MiddlewareHandler } from 'hono';
+import type { AuthContext } from './auth/context.ts';
 import { AppError } from './errors.ts';
 import type { AppEnv } from './hono-env.ts';
 
 /**
- * `Idempotency-Key` support for mutating endpoints [BE-X-08]. Storage-agnostic so the in-memory
- * store can be replaced by a shared one (Postgres/Redis) when the API runs on several machines;
- * until then a retry that lands on another machine is not deduplicated.
+ * `Idempotency-Key` support for mutating endpoints [BE-X-08]. Storage-agnostic: the API uses the
+ * Postgres store shared by every machine (`modules/limits/privileged/pg-limits.ts`, DB-23); the
+ * in-memory store is for unit tests and local tools.
  */
 export interface StoredResponse {
   status: number;
@@ -19,14 +20,30 @@ export type IdempotencyLookup =
   | { state: 'in_flight' }
   | { state: 'done'; fingerprint: string; response: StoredResponse };
 
-export interface IdempotencyStore {
-  /** Returns the existing entry, or reserves the key and returns `new`. */
-  begin(key: string, fingerprint: string): Promise<IdempotencyLookup>;
-  complete(key: string, fingerprint: string, response: StoredResponse): Promise<void>;
-  abort(key: string): Promise<void>;
+/** Who the stored response belongs to, so deleting them deletes it too (DB-23). */
+export interface IdempotencyOwner {
+  familyId: string | null;
+  studentId: string | null;
+  authUserId: string | null;
 }
 
-const TTL_MS = 24 * 60 * 60 * 1000;
+export interface IdempotencyStore {
+  /** Returns the existing entry, or reserves the key and returns `new`. */
+  begin(key: string, fingerprint: string, owner: IdempotencyOwner): Promise<IdempotencyLookup>;
+  complete(
+    key: string,
+    fingerprint: string,
+    response: StoredResponse,
+    owner: IdempotencyOwner,
+  ): Promise<void>;
+  abort(key: string, owner: IdempotencyOwner): Promise<void>;
+}
+
+/** A completed response is replayed for 24 h. */
+export const IDEMPOTENCY_TTL_MS = 24 * 60 * 60 * 1000;
+/** A reservation whose request never finished (e.g. the machine died) frees the key after this. */
+export const IDEMPOTENCY_IN_FLIGHT_MS = 5 * 60 * 1000;
+const TTL_MS = IDEMPOTENCY_TTL_MS;
 
 export class InMemoryIdempotencyStore implements IdempotencyStore {
   private readonly entries = new Map<
@@ -71,6 +88,19 @@ export class InMemoryIdempotencyStore implements IdempotencyStore {
   }
 }
 
+export function idempotencyOwner(auth: AuthContext | undefined): IdempotencyOwner {
+  if (auth === undefined) return { familyId: null, studentId: null, authUserId: null };
+  switch (auth.kind) {
+    case 'guardian':
+      return { familyId: auth.familyId, studentId: null, authUserId: auth.authUserId };
+    case 'student':
+      return { familyId: auth.familyId, studentId: auth.studentId, authUserId: null };
+    case 'new_guardian':
+    case 'admin':
+      return { familyId: null, studentId: null, authUserId: auth.authUserId };
+  }
+}
+
 const KEY_PATTERN = /^[A-Za-z0-9_-]{8,128}$/;
 
 /**
@@ -90,12 +120,13 @@ export function idempotency(store: IdempotencyStore): MiddlewareHandler<AppEnv> 
       throw new AppError('VALIDATION', undefined, 'Invalid Idempotency-Key');
     }
     const subject = c.get('clientKey') ?? 'anonymous';
+    const owner = idempotencyOwner(c.get('auth'));
     const key = `${subject}:${c.req.method}:${c.req.path}:${header}`;
     const fingerprint = createHash('sha256')
       .update(await c.req.text())
       .digest('hex');
 
-    const existing = await store.begin(key, fingerprint);
+    const existing = await store.begin(key, fingerprint, owner);
     if (existing.state === 'in_flight') {
       throw new AppError('CONFLICT', undefined, 'Request with this Idempotency-Key in progress');
     }
@@ -112,17 +143,22 @@ export function idempotency(store: IdempotencyStore): MiddlewareHandler<AppEnv> 
     try {
       await next();
     } catch (err) {
-      await store.abort(key);
+      await store.abort(key, owner);
       throw err;
     }
     if (c.res.status >= 500 || c.error !== undefined) {
-      await store.abort(key);
+      await store.abort(key, owner);
       return;
     }
-    await store.complete(key, fingerprint, {
-      status: c.res.status,
-      body: await c.res.clone().text(),
-      contentType: c.res.headers.get('content-type') ?? 'application/json',
-    });
+    await store.complete(
+      key,
+      fingerprint,
+      {
+        status: c.res.status,
+        body: await c.res.clone().text(),
+        contentType: c.res.headers.get('content-type') ?? 'application/json',
+      },
+      owner,
+    );
   };
 }

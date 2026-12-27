@@ -82,6 +82,7 @@ const api = createApiDeps({
 const app = createApp({
   logger,
   api,
+  trustForwardedFor: env.TRUST_X_FORWARDED_FOR,
   readinessChecks: {
     db: () => pingDb(db),
     // BE-X-10: the queues the API sends to exist (ensureQueues above).

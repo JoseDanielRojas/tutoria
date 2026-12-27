@@ -1,12 +1,14 @@
 // Job `retention.purge` (daily) [BE-PRV-03, BE-PRV-01, DB-30]:
 //   * families closed more than `closedFamilyDays` ago → `delete.family` (inline, one by one);
-//   * export ZIPs older than `exportLinkHours` → object removed, `result_path` cleared.
+//   * export ZIPs older than `exportLinkHours` → object removed, `result_path` cleared;
+//   * expired rate-limit windows and idempotency entries (DB-23) → deleted.
 // Cross-family maintenance (service scope without family); every write is then scoped to one
 // family. Idempotent.
 import { withServiceRole } from '@tutoria/db/service';
 import { safeErrorFields } from '../lib/logger.ts';
 import { readRetention } from '../lib/retention.ts';
 import { BUCKETS, familyObject } from '../lib/storage.ts';
+import { purgeExpiredLimits } from '../modules/limits/privileged/pg-limits.ts';
 import { handleDeleteFamily } from './delete-family.ts';
 import type { JobDeps } from './deps.ts';
 
@@ -17,6 +19,8 @@ export interface RetentionPurgeResult {
   familiesDeleted: number;
   familiesFailed: number;
   exportsExpired: number;
+  rateLimitsPurged: number;
+  idempotencyKeysPurged: number;
 }
 
 export async function handleRetentionPurge(deps: JobDeps): Promise<RetentionPurgeResult> {
@@ -77,7 +81,14 @@ export async function handleRetentionPurge(deps: JobDeps): Promise<RetentionPurg
     exportsExpired += 1;
   }
 
-  const result = { familiesDeleted, familiesFailed, exportsExpired };
+  const limits = await purgeExpiredLimits(deps.db, now);
+  const result = {
+    familiesDeleted,
+    familiesFailed,
+    exportsExpired,
+    rateLimitsPurged: limits.rateLimits,
+    idempotencyKeysPurged: limits.idempotencyKeys,
+  };
   deps.logger.info(result, 'retention.purge done');
   return result;
 }

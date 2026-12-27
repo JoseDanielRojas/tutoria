@@ -98,6 +98,10 @@ export async function handleDeleteStudent(deps: JobDeps, job: DataRequestJob): P
         .where('id', '=', studentId)
         .where('family_id', '=', familyId)
         .executeTakeFirst();
+      // DB-23: stored responses of the guardian's requests can name the student (e.g.
+      // POST /v1/students) and carry no student_id. Drop the family's entries: at worst a retry
+      // within 24 h runs again instead of replaying.
+      await tx.deleteFrom('api_idempotency_keys').where('family_id', '=', familyId).execute();
       await tx
         .updateTable('ai_usage')
         .set({ student_id: null })

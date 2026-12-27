@@ -8,6 +8,7 @@ import type { ApiDeps } from './deps.ts';
 import { AppError, DEFAULT_HTTP_STATUS } from './lib/errors.ts';
 import type { AppEnv } from './lib/hono-env.ts';
 import { safeErrorFields, type Logger } from './lib/logger.ts';
+import { trustForwardedFor } from './lib/rate-limit.ts';
 import { v1Routes } from './routes.ts';
 
 export type ReadinessCheck = () => Promise<void>;
@@ -18,6 +19,8 @@ export interface AppDeps {
   readinessChecks?: Record<string, ReadinessCheck>;
   /** `/v1` module dependencies. Without them only health routes exist (unit tests). */
   api?: ApiDeps;
+  /** Read the client IP from `X-Forwarded-For` (`TRUST_X_FORWARDED_FOR`). Default false. */
+  trustForwardedFor?: boolean;
 }
 
 export type { AppEnv };
@@ -66,10 +69,16 @@ function toAppError(err: unknown): AppError {
 }
 
 /** Builds the Hono app. Pure wiring: no env reads, no I/O at import time (testable). */
-export function createApp({ logger, readinessChecks = {}, api }: AppDeps): Hono<AppEnv> {
+export function createApp({
+  logger,
+  readinessChecks = {},
+  api,
+  trustForwardedFor: trustXff = false,
+}: AppDeps): Hono<AppEnv> {
   const app = new Hono<AppEnv>();
 
   app.use(requestId());
+  app.use(trustForwardedFor(trustXff));
 
   // Access log: method, route pattern, status, duration, request id. No bodies, no query strings.
   app.use(async (c, next) => {
