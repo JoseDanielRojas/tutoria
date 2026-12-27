@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Respuestas avanzadas</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Barlow+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--ground:#05051d;--s1:#16163e;--s2:#1f1f4c;--s3:#2a2a5e;--line:#36366f;--stage:#020210;--text:#f6f7fc;--text2:#b9c1d9;--text3:#9aa3c0;--primary:#6254e8;--mint:#38d9b5;--onmint:#0b2a23;--reward:#ffca68;--reinforce:#ff8a5c}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#0b0b26;color:var(--text);font-family:'Plus Jakarta Sans',system-ui,sans-serif;padding:32px 28px 60px}
+  header{max-width:1500px;margin:0 auto 26px}
+  h1{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:40px;text-transform:uppercase}h1 span{color:var(--primary)}
+  .lead{color:var(--text2);font-size:15px;margin-top:6px;max-width:980px;line-height:1.5}
+  .strip{display:flex;gap:24px;overflow-x:auto;padding-bottom:16px;max-width:1500px;margin:0 auto}
+  .col{flex:0 0 auto;width:300px}
+  .step{font-size:12px;font-weight:700;color:var(--mint);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+  .cap{font-size:13px;color:var(--text2);margin-bottom:10px;min-height:72px;line-height:1.4}
+  .phone{width:300px;height:640px;background:var(--ground);border:1px solid var(--line);border-radius:34px;padding:14px 12px 12px;overflow:hidden;display:flex;flex-direction:column;gap:9px}
+  .phone.stage{background:var(--stage)}
+  .mini{display:flex;gap:5px;align-items:center;font-size:11px;color:var(--text3)}
+  .mini i{width:22px;height:30px;border-radius:7px;border:2px solid var(--line);display:inline-block}
+  .mini i.d{background:var(--s1);border-color:var(--s1)}.mini i.c{width:90px;border-color:var(--mint)}
+  .q{font-size:16px;font-weight:600;line-height:1.5}
+  .blank{display:inline-block;min-width:44px;border-bottom:2px solid var(--line);text-align:center;color:var(--text);padding:0 4px;margin:0 2px}
+  .blank.on{border-color:var(--mint);background:rgba(56,217,181,.12);border-radius:6px 6px 0 0}
+  .caret{display:inline-block;width:2px;height:16px;background:var(--mint);vertical-align:-3px;animation:b 1s steps(1) infinite}@keyframes b{50%{opacity:0}}
+  .frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.05;margin:0 2px;font-size:14px}.frac i{font-style:normal;border-top:2px solid var(--text)}
+  .spacer{flex:1}
+  .send{background:var(--primary);color:#fff;font-weight:800;border-radius:14px;padding:12px;text-align:center;font-size:15px}
+  .send.off{background:var(--s3);color:var(--text3)}
+  .keypad{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;background:var(--s1);border-radius:14px;padding:7px}
+  .keypad div{height:40px;border-radius:9px;background:var(--s2);display:grid;place-items:center;font-size:16px;font-weight:600}
+  .keypad .k2{background:var(--s3);font-size:13px}.keypad .wide{grid-column:span 2}
+  .item{background:var(--s2);border-radius:12px;padding:10px;display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600}
+  .item .n{font-family:'Barlow Condensed';font-weight:800;font-size:20px;color:var(--mint);width:18px}
+  .item .grip{color:var(--text3);font-size:16px;letter-spacing:-2px}
+  .item .mv{margin-left:auto;display:flex;gap:4px}.item .mv span{width:32px;height:32px;border-radius:8px;background:var(--s3);display:grid;place-items:center;font-size:13px;color:var(--text2)}
+  .item.lift{box-shadow:0 0 0 3px var(--mint);transform:translateY(-3px) rotate(-1deg);background:var(--s3)}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .pair{background:var(--s2);border-radius:12px;padding:10px 8px;font-size:13px;font-weight:600;min-height:52px;display:flex;align-items:center;gap:6px}
+  .pair b{width:20px;height:20px;border-radius:50%;background:var(--s3);display:grid;place-items:center;font-size:11px;flex:0 0 auto}
+  .pair.sel{box-shadow:0 0 0 3px var(--mint)}
+  .pair.p1 b{background:var(--mint);color:var(--onmint)}.pair.p2 b{background:var(--reward);color:#2a1d00}
+  .hint{font-size:11.5px;color:var(--text3);line-height:1.4}
+  .stp{background:var(--s1);border-radius:12px;padding:8px 10px;display:flex;gap:8px;align-items:center}
+  .stp .n{font-size:11px;font-weight:800;color:var(--text3);width:16px}
+  .stp .v{flex:1;font-family:'Cambria Math',serif;font-size:16px}
+  .stp.on{box-shadow:0 0 0 2px var(--mint)}
+  .ghost{border:1px dashed var(--line);border-radius:12px;padding:9px;text-align:center;font-size:12.5px;color:var(--mint);font-weight:700}
+  .photo{border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;font-size:13px;font-weight:700}
+  .crop{flex:1;border-radius:14px;background:radial-gradient(ellipse at 50% 50%,#2a2a2a,#0d0d0d);position:relative}
+  .crop .pg{position:absolute;inset:40px 30px;background:linear-gradient(170deg,#efe9da,#c9c0aa);transform:rotate(1.5deg);border-radius:3px;padding:16px 14px;font-family:'Comic Sans MS','Segoe Print',cursive;color:#2b2a6e;font-size:14px;line-height:1.8}
+  .crop .box{position:absolute;inset:70px 44px 150px;border:2px solid var(--mint);box-shadow:0 0 0 999px rgba(0,0,0,.5)}
+  .crop .box i{position:absolute;width:16px;height:16px;background:var(--mint);border-radius:50%}
+  .crop .box i:nth-child(1){top:-8px;left:-8px}.crop .box i:nth-child(2){top:-8px;right:-8px}.crop .box i:nth-child(3){bottom:-8px;left:-8px}.crop .box i:nth-child(4){bottom:-8px;right:-8px}
+  .row{display:flex;gap:8px}.row>div{flex:1}
+  .btn{border-radius:14px;padding:12px;text-align:center;font-weight:700;font-size:14px}.btn.g{border:1px solid var(--line)}.btn.p{background:var(--primary)}
+  .field{background:var(--ground);border:2px solid var(--mint);border-radius:12px;padding:10px;font-size:14px;line-height:1.45;min-height:84px}
+  .field span{color:var(--text3)}
+  .mic{width:72px;height:72px;border-radius:50%;background:var(--primary);display:grid;place-items:center;font-size:30px;margin:0 auto;box-shadow:0 0 0 8px rgba(98,84,232,.25),0 0 0 16px rgba(98,84,232,.12)}
+  .wave{display:flex;gap:3px;justify-content:center;align-items:center;height:24px}.wave i{width:4px;border-radius:3px;background:var(--mint)}
+  .note{font-size:11.5px;color:var(--text3);background:var(--s1);border-radius:10px;padding:8px 10px;line-height:1.4}
+  .ask{max-width:1500px;margin:30px auto 0;background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:20px 22px}
+  .ask h2{font-size:18px;margin-bottom:8px}.ask li{color:var(--text2);font-size:14px;line-height:1.6;margin-left:18px}
+</style>
+</head>
+<body>
+<header>
+  <h1><span>Respuestas avanzadas</span> · M05b</h1>
+  <p class="lead">Solo el dock de respuesta de la sesión (la barra de pilares arriba es de referencia). Colores de Frankie v2; textos borrador para Jose. Desliza hacia la derecha.</p>
+</header>
+<div class="strip">
+
+  <div class="col">
+    <div class="step">1 · Llenar espacios</div>
+    <div class="cap">Cada espacio es una casilla dentro de la oración. En una casilla de matemática aparece el teclado de Frankie en vez del teclado del teléfono. «Enviar» se activa con todas llenas.</div>
+    <div class="phone">
+      <div class="mini"><i class="d"></i><i class="c"></i><i></i>Practicamos juntos</div>
+      <div class="q">Completa: <span class="frac">2<i>3</i></span> = <span class="frac"><span class="blank on" style="font-size:14px;min-width:26px">4<span class="caret"></span></span><i>6</i></span> &nbsp;y&nbsp; <span class="frac">2<i>3</i></span> = <span class="frac">6<i><span class="blank" style="font-size:14px;min-width:26px">&nbsp;</span></i></span></div>
+      <div class="q" style="font-size:14px;color:var(--text2)">Para encontrar fracciones equivalentes se <span class="blank">multiplica</span> arriba y abajo por el mismo número.</div>
+      <div class="spacer"></div>
+      <div class="send off">Enviar</div>
+      <div class="keypad">
+        <div>7</div><div>8</div><div>9</div><div class="k2">÷</div><div class="k2">⌫</div>
+        <div>4</div><div>5</div><div>6</div><div class="k2">×</div><div class="k2">( )</div>
+        <div>1</div><div>2</div><div>3</div><div class="k2">−</div><div class="k2">a/b</div>
+        <div>0</div><div>,</div><div class="k2">=</div><div class="k2">+</div><div class="k2">x²</div>
+        <div class="k2 wide">◀ ▶</div><div class="k2">x</div><div class="k2 wide" style="background:var(--mint);color:var(--onmint)">Siguiente</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="step">2 · Ordenar</div>
+    <div class="cap">Se arrastra de la agarradera, y cada tarjeta tiene ↑ ↓ para quien no arrastra (o usa lector de pantalla). El número se actualiza al moverla.</div>
+    <div class="phone">
+      <div class="mini"><i class="d"></i><i class="c"></i><i></i>Ahora tú</div>
+      <div class="q">Ordena de menor a mayor:</div>
+      <div class="item"><span class="grip">⋮⋮</span><span class="n">1</span><span class="frac" style="font-size:15px">1<i>4</i></span><span class="mv"><span>↑</span><span>↓</span></span></div>
+      <div class="item lift"><span class="grip">⋮⋮</span><span class="n">2</span><span class="frac" style="font-size:15px">1<i>2</i></span><span class="mv"><span>↑</span><span>↓</span></span></div>
+      <div class="item"><span class="grip">⋮⋮</span><span class="n">3</span><span class="frac" style="font-size:15px">2<i>3</i></span><span class="mv"><span>↑</span><span>↓</span></span></div>
+      <div class="item"><span class="grip">⋮⋮</span><span class="n">4</span><span class="frac" style="font-size:15px">3<i>4</i></span><span class="mv"><span>↑</span><span>↓</span></span></div>
+      <div class="spacer"></div>
+      <div class="send">Enviar</div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="step">3 · Emparejar</div>
+    <div class="cap">Toca uno de la izquierda y luego su pareja a la derecha: quedan con el mismo número. Tocar un par lo deshace. Sin arrastrar, así sirve igual en teléfono, computadora y lector de pantalla.</div>
+    <div class="phone">
+      <div class="mini"><i class="d"></i><i class="c"></i><i></i>Practicamos juntos</div>
+      <div class="q">Une cada fracción con su equivalente:</div>
+      <div class="cols">
+        <div class="pair p1"><b>1</b>1/2</div><div class="pair p1"><b>1</b>3/6</div>
+        <div class="pair sel"><b>·</b>2/5</div><div class="pair"><b>·</b>2/6</div>
+        <div class="pair p2"><b>2</b>3/4</div><div class="pair p2"><b>2</b>9/12</div>
+        <div class="pair"><b>·</b>1/3</div><div class="pair"><b>·</b>4/10</div>
+      </div>
+      <div class="hint">Elegiste 2/5. Ahora toca su pareja.</div>
+      <div class="spacer"></div>
+      <div class="send off">Enviar (2 de 4)</div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="step">4 · Procedimiento</div>
+    <div class="cap">Un paso por línea con el teclado de Frankie; cada paso se ve como fórmula. O, si lo hizo en el cuaderno, «Enviar foto del cuaderno».</div>
+    <div class="phone">
+      <div class="mini"><i class="d"></i><i class="c"></i><i></i>Ahora tú</div>
+      <div class="q" style="font-size:14.5px">Suma y simplifica: <span class="frac">1<i>4</i></span> + <span class="frac">2<i>4</i></span></div>
+      <div class="stp"><span class="n">1</span><span class="v"><span class="frac">1+2<i>4</i></span></span></div>
+      <div class="stp on"><span class="n">2</span><span class="v">= <span class="frac">3<i>4</i></span><span class="caret"></span></span></div>
+      <div class="ghost">＋ Agregar paso</div>
+      <div class="photo">📷 Enviar foto del cuaderno</div>
+      <div class="spacer"></div>
+      <div class="send">Enviar 2 pasos</div>
+      <div class="keypad">
+        <div>1</div><div>2</div><div>3</div><div class="k2">a/b</div><div class="k2">⌫</div>
+        <div>4</div><div>5</div><div>6</div><div class="k2">+</div><div class="k2">=</div>
+        <div class="k2 wide">◀ ▶</div><div>0</div><div class="k2 wide">Más ▾</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="step">5 · Foto del cuaderno</div>
+    <div class="cap">La cámara de M03 (una sola foto), luego recortar a lo que importa. Se achica, se quitan los datos de ubicación y se sube como foto de respuesta.</div>
+    <div class="phone stage">
+      <div class="q" style="font-size:15px">Recorta tu respuesta</div>
+      <div class="crop"><div class="pg">1/4 + 2/4<br>= 3/4<br><br>Lo hice sumando<br>los de arriba</div><div class="box"><i></i><i></i><i></i><i></i></div></div>
+      <div class="note">Solo tu cuaderno, sin caras ni nombres.</div>
+      <div class="row"><div class="btn g">Tomar otra</div><div class="btn p">Usar foto</div></div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="step">6 · Dictado (solo en el equipo)</div>
+    <div class="cap">Mantén o toca el micrófono; el texto aparece en el campo y se puede corregir antes de enviar. Si el equipo no tiene dictado sin conexión, el micrófono no aparece.</div>
+    <div class="phone">
+      <div class="mini"><i class="d"></i><i class="c"></i><i></i>Comprobando</div>
+      <div class="q" style="font-size:15px">¿Por qué 2/4 es igual a 1/2? Explícalo con tus palabras.</div>
+      <div class="field">porque si partes la mitad en dos pedazos te quedan dos cuartos <span>y es lo mismo…</span></div>
+      <div class="spacer"></div>
+      <div class="wave"><i style="height:8px"></i><i style="height:18px"></i><i style="height:12px"></i><i style="height:22px"></i><i style="height:10px"></i><i style="height:16px"></i><i style="height:7px"></i></div>
+      <div class="mic">🎤</div>
+      <div class="hint" style="text-align:center">Te escucho… toca para terminar</div>
+      <div class="send off">Enviar</div>
+    </div>
+  </div>
+
+</div>
+<div class="ask">
+  <h2>Lo que necesito saber</h2>
+  <ul>
+    <li>¿Qué cambiarías o qué falta? (dime el número)</li>
+    <li>Emparejar: lo propongo con toques (uno y su pareja), sin líneas que se arrastran. ¿Te parece?</li>
+    <li>El teclado de Frankie reemplaza al del teléfono en las casillas de matemática. ¿Las teclas te parecen bien para primaria y secundaria (con «Más» para potencias, raíces, paréntesis)?</li>
+  </ul>
+</div>
+</body>
+</html>
