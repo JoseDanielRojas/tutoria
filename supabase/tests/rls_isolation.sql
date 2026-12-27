@@ -165,6 +165,9 @@ begin
       values (pg_temp.id('30', s.c), pg_temp.id('11', s.c), s.fam, 0);
     insert into session_messages (id, family_id, session_id, seq, role)
       values (pg_temp.id('31', s.c), s.fam, pg_temp.id('30', s.c), 1, 'tutor');
+    -- DB-19 a student message of a committed turn (llm_content set by commitTurn)
+    insert into session_messages (id, family_id, session_id, seq, role, content, llm_content)
+      values (pg_temp.id('32', s.c), s.fam, pg_temp.id('30', s.c), 2, 'student', 'hola', '[]');
     insert into questions (id, family_id, student_id, objective_id, origin, type, difficulty, body)
       values (pg_temp.id('40', s.c), s.fam, s.stu, pg_temp.id('11', s.c), 'bank', 'single_choice', 1, '{"stem":"1/2 es..."}');
     insert into question_keys (question_id, family_id, answer_key)
@@ -538,6 +541,8 @@ select pg_temp.expect_denied($$
   'guardian A inserted a tutor message [DB-19]');
 select pg_temp.assert(pg_temp.affected($$ delete from session_messages where id = pg_temp.id('31', 'a1') $$) = 0,
                       'guardian A deleted a tutor message [DB-19]');
+select pg_temp.expect_denied($$ delete from tutoring_sessions where id = pg_temp.id('30', 'a1') $$,
+  'guardian A deleted a session and, by cascade, its tutor history [DB-19]');
 select pg_temp.expect_denied($$ select turn_events from session_messages $$,
   'guardian A read session_messages.turn_events [DB-15] [BE-TUT-02]');
 select pg_temp.expect_denied($$
@@ -713,6 +718,10 @@ select pg_temp.expect_denied($$
   'student inserted a tutor message [DB-19]');
 select pg_temp.assert(pg_temp.affected($$ delete from session_messages where id = pg_temp.id('31', 'a1') $$) = 0,
                       'student deleted a tutor message [DB-19]');
+select pg_temp.assert(pg_temp.affected($$ delete from session_messages where id = pg_temp.id('32', 'a1') $$) = 0,
+                      'student deleted her message of a committed turn [DB-19]');
+select pg_temp.expect_denied($$ delete from tutoring_sessions where id = pg_temp.id('30', 'a1') $$,
+  'student deleted a session and, by cascade, its tutor history [DB-19]');
 select pg_temp.expect_denied($$
   insert into answers (family_id, student_id, question_id, session_id, response, score, is_correct)
   values ('0000000a-0000-0000-0000-000000000000', '5a100000-0000-0000-0000-000000000000',
