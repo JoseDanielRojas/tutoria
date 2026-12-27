@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Frankie TutorIA · Sesión, momento de explicación (maqueta)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<style>
+  .app { height: 100dvh; display: grid; grid-template-rows: auto auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); }
+
+  /* topic bar */
+  .bar { display: flex; align-items: center; gap: var(--s3); padding: var(--s3) var(--s5); background: var(--surface-1); }
+  .back { flex: 0 0 var(--tap); height: var(--tap); display: grid; place-items: center; background: transparent; border: 0; border-radius: 50%; }
+  .cover { flex: 0 0 auto; width: 48px; aspect-ratio: 2 / 3; border-radius: 8px; overflow: hidden; box-shadow: 0 6px 14px rgb(0 0 0 / 0.45); }
+  .cover svg { display: block; width: 100%; height: 100%; }
+  .bar-text { min-width: 0; flex: 1; }
+  .bar h1 { font: 800 var(--t-title)/1 var(--display); margin: 0; }
+  .meta { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; margin-top: 4px; color: var(--text-2); font-size: var(--t-caption); }
+
+  /* pillars */
+  .pillars { min-width: 0; padding-top: var(--s3); }
+  .pillars .rail { padding-top: var(--s2); padding-bottom: var(--s3); }
+  .tile { flex: 0 0 148px; position: relative; min-height: 88px; background: transparent; box-shadow: inset 0 0 0 2px var(--line);
+    border-radius: var(--r-tile); padding: var(--s3); display: flex; flex-direction: column; justify-content: space-between; }
+  .tile .n { font: 800 30px/1 var(--display); color: var(--text-2); }
+  .tile .t { font-size: var(--t-secondary); font-weight: 600; line-height: 1.25; color: var(--text-2); }
+  .tile .badge { position: absolute; top: var(--s3); right: var(--s3); width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--ok); color: var(--on-ok); }
+  .tile--done { background: var(--surface-1); box-shadow: none; }
+  .tile--done .n { color: var(--ok); }
+  .tile--now { flex-basis: 280px; background: var(--surface-2); box-shadow: 0 0 0 3px var(--accent), 0 16px 32px rgb(0 0 0 / 0.45); transform: translateY(var(--lift)); }
+  .tile--now .n { color: var(--accent); }
+  .tile--now .t { color: var(--text); font-size: var(--t-body); }
+  .tile .head { display: flex; flex-direction: column; gap: var(--s2); }
+  .tile .step { display: none; margin-top: 4px; font-size: var(--t-caption); color: var(--text-2); }
+  .tile--now .step { display: block; }
+  .steps { display: flex; gap: 4px; margin-top: var(--s2); }
+  .steps i { flex: 1; height: 4px; border-radius: 2px; background: var(--surface-3); }
+  .steps i.on { background: var(--accent); }
+
+  /* main */
+  .main { display: grid; grid-template-columns: minmax(0, 40fr) minmax(0, 60fr); gap: var(--s5); padding: 0 var(--s5) var(--s4); min-height: 0; }
+  .convo { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: var(--s3); min-height: 0; }
+  .msgs { overflow-y: auto; display: flex; flex-direction: column; gap: var(--s4); padding: var(--s2) var(--s1) var(--s2) 0; scrollbar-width: thin; }
+  .msg .who { font-size: var(--t-caption); font-weight: 700; color: var(--text-2); margin-bottom: 4px; }
+  .msg p { margin: 0; }
+  .msg--past p { color: var(--text-2); }
+  .msg--student { align-self: flex-end; background: var(--surface-1); padding: var(--s3) var(--s4); border-radius: 18px 18px 4px 18px; }
+
+  /* explanation entries in the conversation: replay any of them */
+  .expl { display: grid; grid-template-columns: auto 1fr; gap: var(--s3); align-items: center; background: var(--surface-1); border-radius: var(--r-tile); padding: var(--s3); }
+  .expl .thumb { width: 56px; aspect-ratio: 16 / 10; border-radius: 8px; background: var(--surface-3); display: grid; place-items: center; }
+  .expl .thumb svg { width: 28px; height: 28px; }
+  .expl strong { display: block; font-size: var(--t-secondary); }
+  .expl .sub { color: var(--text-2); font-size: var(--t-caption); }
+  .expl .acts { grid-column: 1 / -1; display: flex; gap: var(--s2); }
+  .expl button { min-height: var(--tap); padding: 0 var(--s3); border-radius: 999px; border: 2px solid var(--line); background: transparent; font-size: var(--t-caption); font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
+  .expl button svg { width: 16px; height: 16px; }
+  .expl--now { box-shadow: inset 0 0 0 2px var(--accent); }
+  .expl--now .live { display: inline-flex; align-items: center; gap: 6px; color: var(--accent); font-size: var(--t-caption); font-weight: 700; }
+  .expl--now .live i { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+  @keyframes pulse { 50% { opacity: 0.3; } }
+  .transcript { grid-column: 1 / -1; margin: 0; color: var(--text-2); font-size: var(--t-secondary); }
+  .transcript[hidden] { display: none; }
+
+  /* dock: help only while explaining */
+  .dock { display: grid; gap: var(--s3); background: var(--surface-1); border-radius: var(--r-tile); padding: var(--s3); }
+  .help { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s2); }
+  .help button { min-height: 60px; display: grid; justify-items: center; align-content: center; gap: 4px; padding: var(--s2) var(--s1);
+    border-radius: var(--r-control); border: 0; background: transparent; font-size: var(--t-caption); font-weight: 600; line-height: 1.15; text-align: center; }
+  .help button:hover { background: var(--surface-2); }
+  .help svg { width: 22px; height: 22px; color: var(--text-2); }
+
+  /* ---------- Explanation player ---------- */
+  .player { position: relative; background: #070914; border-radius: var(--r-tile); overflow: hidden; display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; align-self: start; }
+  .stage { position: relative; aspect-ratio: 16 / 10; background: radial-gradient(90% 90% at 60% 40%, #1b2140 0%, #070914 80%); }
+  .stage .anim { position: absolute; inset: 6% 4% 18% 30%; }
+  .stage .anim svg { width: 100%; height: 100%; }
+  .profe { position: absolute; left: 2%; bottom: 0; width: 30%; }
+  .profe svg { display: block; width: 100%; height: auto; }
+  .subs { position: absolute; left: 32%; right: 4%; bottom: 5%; text-align: center; }
+  .subs span { display: inline; background: rgb(7 9 20 / 0.88); color: #fff; font: 600 var(--t-lead)/1.5 var(--ui); padding: 2px 10px; border-radius: 6px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .player[data-cc="off"] .subs { display: none; }
+  .badge-sample { position: absolute; top: var(--s2); right: var(--s2); font-size: 12px; color: var(--text-2); background: rgb(7 9 20 / 0.8); padding: 2px 8px; border-radius: 999px; }
+
+  .controls { display: grid; grid-template-columns: auto auto 1fr auto auto auto; align-items: center; gap: var(--s1); padding: var(--s2) var(--s3); background: var(--surface-1); }
+  .controls button { width: var(--tap); height: var(--tap); border: 0; border-radius: 10px; background: transparent; display: grid; place-items: center; }
+  .controls button:hover { background: var(--surface-2); }
+  .controls svg { width: 22px; height: 22px; }
+  .controls .cc { font: 800 15px/1 var(--display); letter-spacing: 0.04em; border: 2px solid var(--text-2); border-radius: 6px; padding: 2px 5px; }
+  .controls button[aria-pressed="true"] .cc { background: var(--text); color: var(--ground); border-color: var(--text); }
+  .progress { display: flex; align-items: center; gap: var(--s2); min-width: 0; padding: 0 var(--s2); }
+  .progress .track { flex: 1; height: 6px; border-radius: 3px; background: var(--surface-3); overflow: hidden; }
+  .progress .track i { display: block; height: 100%; width: 40%; background: var(--accent); }
+  .progress time { font-size: var(--t-caption); color: var(--text-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .exit { display: none; }
+
+  /* full screen: same player, fills the screen, clear exit */
+  .player.is-full { position: fixed; inset: 0; z-index: 20; border-radius: 0; align-self: stretch; }
+  .player.is-full .stage { aspect-ratio: auto; }
+  .player.is-full .exit { display: inline-flex; position: absolute; top: var(--s3); left: var(--s3); z-index: 2; align-items: center; gap: var(--s2);
+    min-height: var(--tap); padding: 0 var(--s4); border-radius: 999px; border: 0; background: rgb(7 9 20 / 0.85); font-weight: 700; }
+  .player.is-full .subs span { font-size: 26px; }
+
+  /* animation: a ball split in 2, then in 4; 1/2 = 2/4 (synthetic sample of the bank) */
+  .cut2 { stroke-dasharray: 140; stroke-dashoffset: 140; animation: draw 10s var(--ease-out) infinite; }
+  .cut4 { stroke-dasharray: 140; stroke-dashoffset: 140; animation: draw4 10s var(--ease-out) infinite; }
+  .half { opacity: 0; animation: half 10s ease infinite; }
+  .quarters { opacity: 0; animation: quarters 10s ease infinite; }
+  .lbl-a { opacity: 0; animation: lbla 10s ease infinite; }
+  .lbl-b { opacity: 0; animation: lblb 10s ease infinite; }
+  .lbl-eq { opacity: 0; animation: lbleq 10s ease infinite; }
+  @keyframes draw { 0%, 8% { stroke-dashoffset: 140; } 18%, 100% { stroke-dashoffset: 0; } }
+  @keyframes half { 0%, 18% { opacity: 0; } 24%, 46% { opacity: 1; } 50%, 100% { opacity: 0; } }
+  @keyframes lbla { 0%, 22% { opacity: 0; } 28%, 100% { opacity: 1; } }
+  @keyframes draw4 { 0%, 46% { stroke-dashoffset: 140; } 56%, 100% { stroke-dashoffset: 0; } }
+  @keyframes quarters { 0%, 54% { opacity: 0; } 60%, 100% { opacity: 1; } }
+  @keyframes lblb { 0%, 58% { opacity: 0; } 64%, 100% { opacity: 1; } }
+  @keyframes lbleq { 0%, 74% { opacity: 0; transform: scale(0.9); } 80%, 100% { opacity: 1; transform: scale(1); } }
+  .player.is-paused * { animation-play-state: paused !important; }
+  /* avatar: speaking mouth and blink */
+  .mouth { transform-origin: 50% 50%; transform-box: fill-box; animation: talk 0.32s ease-in-out infinite alternate; }
+  .player.is-paused .mouth { animation: none; }
+  .eyes { transform-origin: 50% 50%; transform-box: fill-box; animation: blink 4.5s infinite; }
+  @keyframes talk { from { transform: scaleY(0.35); } to { transform: scaleY(1); } }
+  @keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
+
+  /* phone */
+  @media (max-width: 767px) {
+    .app { grid-template-rows: auto auto auto minmax(0, 1fr) auto; }
+    .main, .convo { display: contents; }
+    .bar { order: 1; padding: var(--s1) var(--s3); gap: var(--s2); }
+    .pillars { order: 2; padding-top: var(--s2); }
+    .player { order: 3; margin: 0 var(--s4) var(--s2); }
+    .msgs { order: 4; padding: var(--s2) var(--s4); }
+    .dock { order: 5; border-radius: var(--r-tile) var(--r-tile) 0 0; padding: var(--s2) var(--s4) calc(var(--s2) + env(safe-area-inset-bottom)); box-shadow: 0 -12px 24px rgb(0 0 0 / 0.4); }
+    .cover { width: 32px; border-radius: 6px; }
+    .bar h1 { font-size: 24px; }
+    .meta .subj { display: none; }
+    .pillars .row-head { display: none; }
+    .pillars .rail { padding: var(--s2) var(--s4); gap: var(--s2); }
+    .tile { flex: 0 0 48px; min-height: 64px; padding: var(--s2); align-items: center; justify-content: center; }
+    .tile .t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .tile .badge { top: -6px; right: -6px; width: 20px; height: 20px; }
+    .tile .n { font-size: 26px; }
+    .tile--now { flex: 1 0 200px; align-items: stretch; justify-content: space-between; transform: none; }
+    .tile--now .t { position: static; width: auto; height: auto; clip: auto; white-space: normal; font-size: var(--t-secondary); }
+    .tile--now .head { flex-direction: row; align-items: baseline; gap: var(--s2); }
+    .tile--now .n { font-size: 22px; }
+    .tile--now .step { display: none; }
+    .subs span { font-size: var(--t-secondary); }
+    .controls { padding: 0 var(--s1); }
+    .help button { min-height: 56px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cut2, .cut4 { animation: none; stroke-dashoffset: 0; }
+    .half { animation: none; opacity: 0; }
+    .quarters, .lbl-a, .lbl-b, .lbl-eq { animation: none; opacity: 1; }
+    .mouth, .eyes, .expl--now .live i { animation: none; }
+  }
+</style>
+</head>
+<body>
+<!--
+THESIS: During the explain step the whiteboard zone becomes a player: Frankie, the teacher character, speaks the explanation over an animation from the bank, with subtitles, so the class feels taught by someone, not typed by a chat. Refuses the wall-of-text explanation and the always-on mascot.
+OWN-WORLD: Same streaming wall: deep navy, one amber focus, poster covers; the player borrows the world's own video grammar (stage, CC, progress, full screen) with a darker stage ground.
+STORY: Sofía watches her teacher explain equivalent fractions with the ball splitting in 2 and in 4, reads or hides subtitles, can pause, replay this or any earlier explanation, or go full screen; help stays one tap away.
+FIRST VIEWPORT: Compact topic bar; pillar row with pillar 2 open on "Te lo explico"; player in the whiteboard zone (tablet right column, phone top) with avatar, animation, subtitles and controls; conversation lists explanations with Repetir; help docked.
+FORM: Streaming catalog wall (user-chosen); seed key 5ac53541.
+FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
+-->
+<div class="app">
+  <header class="bar">
+    <button class="back" aria-label="Volver a Matemáticas">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <div class="cover" aria-hidden="true"><svg viewBox="0 0 120 180"><use href="covers.svg#cv-fracciones"/></svg></div>
+    <div class="bar-text">
+      <h1>Fracciones</h1>
+      <div class="meta"><span class="chip chip--interest">con fútbol</span><span class="subj">Matemáticas · 4.º grado</span></div>
+    </div>
+  </header>
+
+  <section class="pillars" aria-labelledby="pillars-title">
+    <div class="row-head"><h2 id="pillars-title">Pilares de este tema</h2><span>1 de 4 comprendido · 4 de 15 min</span></div>
+    <ol class="rail">
+      <li class="tile tile--done">
+        <span class="badge" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span>
+        <span class="n">1</span><span class="t">Qué es una fracción <span class="sr">(comprendido)</span></span>
+      </li>
+      <li class="tile tile--now" aria-current="step">
+        <span class="head"><span class="n">2</span><span class="t">Fracciones equivalentes</span></span>
+        <span class="step">Ahora: te lo explico</span>
+        <span class="steps" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span>
+      </li>
+      <li class="tile"><span class="n">3</span><span class="t">Comparar fracciones</span></li>
+      <li class="tile"><span class="n">4</span><span class="t">Sumar con igual denominador</span></li>
+    </ol>
+  </section>
+
+  <main class="main">
+    <section class="convo" aria-label="Conversación">
+      <div class="msgs" aria-live="polite">
+        <div class="expl">
+          <div class="thumb" aria-hidden="true"><svg viewBox="-40 -40 80 80"><circle r="30" fill="none" stroke="#a9b0c8" stroke-width="5"/><path d="M0-30A30 30 0 0 1 0 30Z" fill="#a9b0c8"/></svg></div>
+          <div><strong>Explicación: qué es una fracción</strong><span class="sub">Pilar 1 · 0:38</span></div>
+          <div class="acts">
+            <button type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>Repetir</button>
+            <button type="button" aria-expanded="false" class="show-text">Ver texto</button>
+          </div>
+          <p class="transcript" hidden>Una fracción es una parte de algo entero. Si partes la pelota en 2 partes iguales, cada parte es un medio.</p>
+        </div>
+        <div class="msg msg--student msg--past"><p>Ya entendí, la mitad es 1/2</p></div>
+        <div class="expl expl--now" id="now">
+          <div class="thumb" aria-hidden="true"><svg viewBox="-40 -40 80 80"><circle r="30" fill="none" stroke="#ffb21e" stroke-width="5"/><path d="M0-30V30M-30 0H30" stroke="#ffb21e" stroke-width="5"/></svg></div>
+          <div><strong>Explicación: fracciones equivalentes</strong><span class="live"><i></i>Explicando ahora · 0:45</span></div>
+          <div class="acts">
+            <button type="button" aria-expanded="false" class="show-text">Ver texto</button>
+          </div>
+          <p class="transcript" hidden>Mira esta pelota. Si la partimos en 2, cada parte es un medio. Ahora partamos cada mitad otra vez: quedan 4 partes iguales. Dos de esas cuatro partes ocupan el mismo espacio que la mitad. Por eso 1/2 y 2/4 son fracciones equivalentes.</p>
+        </div>
+      </div>
+
+      <div class="dock" role="group" aria-label="Ayuda">
+        <div class="help">
+          <button type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/></svg>No entendí</button>
+          <button type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z"/></svg>Dame una pista</button>
+          <button type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4"/></svg>Otro ejemplo</button>
+          <button type="button" class="replay-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg>Repetir en voz alta</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="player" aria-label="Explicación de tu profe" data-cc="on">
+      <button type="button" class="exit"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Salir</button>
+      <div class="stage">
+        <div class="anim" aria-hidden="true">
+          <svg viewBox="0 0 240 160">
+            <g transform="translate(120 72)">
+              <circle r="52" fill="#fff"/>
+              <path class="half" d="M0-52A52 52 0 0 0 0 52Z" fill="#ffb21e"/>
+              <path class="quarters" d="M0 0H-52A52 52 0 0 1 0-52ZM0 0V52A52 52 0 0 1-52 0Z" fill="#ffb21e"/>
+              <path d="M0-14L13.3-4.3 8.2 11.3-8.2 11.3-13.3-4.3Z" fill="#0d1020"/>
+              <g fill="#0d1020"><path transform="translate(33 -11)" d="M0-8L7.6-2.5 4.7 6.5-4.7 6.5-7.6-2.5Z"/><path transform="translate(20 28)" d="M0-8L7.6-2.5 4.7 6.5-4.7 6.5-7.6-2.5Z"/><path transform="translate(-20 28)" d="M0-8L7.6-2.5 4.7 6.5-4.7 6.5-7.6-2.5Z"/><path transform="translate(-33 -11)" d="M0-8L7.6-2.5 4.7 6.5-4.7 6.5-7.6-2.5Z"/><path transform="translate(0 -36)" d="M0-8L7.6-2.5 4.7 6.5-4.7 6.5-7.6-2.5Z"/></g>
+              <circle r="52" fill="none" stroke="#0d1020" stroke-width="4"/>
+              <path class="cut2" d="M0-60V60" stroke="#0d1020" stroke-width="5" stroke-linecap="round"/>
+              <path class="cut4" d="M-60 0H60" stroke="#0d1020" stroke-width="5" stroke-linecap="round"/>
+            </g>
+            <text class="lbl-a" x="34" y="150" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="26" fill="#ffb21e">1/2</text>
+            <text class="lbl-eq" x="120" y="150" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="26" fill="#fff">=</text>
+            <text class="lbl-b" x="206" y="150" text-anchor="end" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="26" fill="#ffb21e">2/4</text>
+          </svg>
+        </div>
+        <div class="profe" aria-hidden="true">
+          <!-- Placeholder for Frankie, the teacher character (to be produced by an illustrator/animator) -->
+          <svg viewBox="0 0 140 170">
+            <path d="M14 170c4-34 26-52 56-52s52 18 56 52z" fill="#2e86de"/>
+            <path d="M52 120l18 22 18-22" fill="#ffb21e"/>
+            <rect x="60" y="100" width="20" height="22" rx="8" fill="#8a5a3c"/>
+            <ellipse cx="70" cy="70" rx="38" ry="42" fill="#a86d48"/>
+            <path d="M30 66c-2-30 18-46 40-46s44 14 40 46c-6-14-20-22-40-22S36 52 30 66z" fill="#1b1310"/>
+            <circle cx="70" cy="18" r="14" fill="#1b1310"/>
+            <g class="eyes"><circle cx="56" cy="72" r="4.5" fill="#1b1310"/><circle cx="84" cy="72" r="4.5" fill="#1b1310"/></g>
+            <g fill="none" stroke="#1b1310" stroke-width="3"><circle cx="56" cy="72" r="11"/><circle cx="84" cy="72" r="11"/><path d="M67 72h6"/></g>
+            <ellipse class="mouth" cx="70" cy="96" rx="9" ry="6" fill="#5a2318"/>
+          </svg>
+        </div>
+        <div class="subs" aria-live="off"><span id="sub">Si la partimos en 2, cada parte es un medio.</span></div>
+        <span class="badge-sample">Animación de ejemplo</span>
+      </div>
+      <div class="controls">
+        <button type="button" class="play" aria-label="Pausar"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+        <button type="button" class="restart" aria-label="Repetir la explicación desde el inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4"/></svg></button>
+        <div class="progress"><div class="track"><i></i></div><time>0:18 / 0:45</time></div>
+        <button type="button" class="cc-btn" aria-pressed="true" aria-label="Subtítulos"><span class="cc" aria-hidden="true">CC</span></button>
+        <button type="button" class="speak" aria-label="Escuchar con voz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg></button>
+        <button type="button" class="full" aria-label="Pantalla completa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      </div>
+    </section>
+  </main>
+</div>
+<script>
+  // Mock-only: subtitles cycle with the 10 s animation loop; voice via Web Speech API on tap.
+  const segments = [
+    'Mira esta pelota.',
+    'Si la partimos en 2, cada parte es un medio.',
+    'Ahora partamos cada mitad otra vez: quedan 4 partes iguales.',
+    'Dos de esas cuatro partes ocupan lo mismo que la mitad.',
+    'Por eso 1/2 y 2/4 son fracciones equivalentes.'
+  ];
+  const starts = [0, 1.5, 4.6, 6.4, 8.0];
+  const player = document.querySelector('.player');
+  const sub = document.getElementById('sub');
+  const bar = document.querySelector('.progress i');
+  let t0 = performance.now(), paused = false, pausedAt = 0;
+  function tick(now) {
+    if (!paused) {
+      const t = ((now - t0) / 1000) % 10;
+      let i = 0; starts.forEach((s, k) => { if (t >= s) i = k; });
+      if (sub.textContent !== segments[i]) sub.textContent = segments[i];
+      bar.style.width = (t / 10 * 100) + '%';
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+  const playBtn = document.querySelector('.play');
+  playBtn.addEventListener('click', () => {
+    paused = !paused;
+    if (paused) pausedAt = performance.now(); else t0 += performance.now() - pausedAt;
+    player.classList.toggle('is-paused', paused);
+    playBtn.setAttribute('aria-label', paused ? 'Reproducir' : 'Pausar');
+    playBtn.innerHTML = paused
+      ? '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>'
+      : '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
+  });
+  function restart() {
+    t0 = performance.now();
+    document.querySelectorAll('.anim *').forEach(el => { el.style.animation = 'none'; el.getBoundingClientRect(); el.style.animation = ''; });
+  }
+  document.querySelector('.restart').addEventListener('click', restart);
+  const cc = document.querySelector('.cc-btn');
+  cc.addEventListener('click', () => {
+    const on = cc.getAttribute('aria-pressed') !== 'true';
+    cc.setAttribute('aria-pressed', String(on));
+    player.dataset.cc = on ? 'on' : 'off';
+  });
+  function speakAll() {
+    if (!('speechSynthesis' in window)) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(segments.join(' '));
+    u.lang = 'es-CR'; u.rate = 0.95;
+    speechSynthesis.speak(u);
+    restart();
+  }
+  document.querySelector('.speak').addEventListener('click', speakAll);
+  document.querySelector('.replay-btn').addEventListener('click', speakAll);
+  const full = document.querySelector('.full');
+  const exit = document.querySelector('.exit');
+  function setFull(on) { player.classList.toggle('is-full', on); full.setAttribute('aria-label', on ? 'Salir de pantalla completa' : 'Pantalla completa'); if (on) exit.focus(); }
+  full.addEventListener('click', () => setFull(!player.classList.contains('is-full')));
+  exit.addEventListener('click', () => setFull(false));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') setFull(false); });
+  document.querySelectorAll('.show-text').forEach(b => b.addEventListener('click', () => {
+    const p = b.closest('.expl').querySelector('.transcript');
+    p.hidden = !p.hidden; b.setAttribute('aria-expanded', String(!p.hidden));
+    b.textContent = p.hidden ? 'Ver texto' : 'Ocultar texto';
+  }));
+  // keep the current explanation in view
+  const msgs = document.querySelector('.msgs'), now = document.getElementById('now');
+  requestAnimationFrame(() => { msgs.scrollTop = now.offsetTop - msgs.offsetTop - 8; });
+</script>
+</body>
+</html>
