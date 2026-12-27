@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Calendario</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Barlow+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--ground:#05051d;--s1:#16163e;--s2:#1f1f4c;--s3:#2a2a5e;--line:#36366f;--text:#f6f7fc;--text2:#b9c1d9;--text3:#9aa3c0;--primary:#6254e8;--mint:#38d9b5;--onmint:#0b2a23;--reward:#ffca68;--reinforce:#ff8a5c}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#0b0b26;color:var(--text);font-family:'Plus Jakarta Sans',system-ui,sans-serif;padding:32px 28px 60px}
+  header{max-width:1500px;margin:0 auto 26px}
+  h1{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:40px;text-transform:uppercase}h1 span{color:var(--primary)}
+  .lead{color:var(--text2);font-size:15px;margin-top:6px;max-width:980px;line-height:1.5}
+  .strip{display:flex;gap:24px;overflow-x:auto;padding-bottom:16px;max-width:1500px;margin:0 auto}
+  .col{flex:0 0 auto;width:300px}
+  .step{font-size:12px;font-weight:700;color:var(--mint);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+  .cap{font-size:13px;color:var(--text2);margin-bottom:10px;min-height:72px;line-height:1.4}
+  .phone{width:300px;height:640px;background:var(--ground);border:1px solid var(--line);border-radius:34px;padding:16px 14px;overflow:hidden;display:flex;flex-direction:column;gap:10px;position:relative}
+  .title{font-family:'Barlow Condensed';font-weight:800;font-size:28px;line-height:1;display:flex;justify-content:space-between;align-items:center}
+  .title small{font-family:'Plus Jakarta Sans';font-size:12px;color:var(--mint);font-weight:800}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}.chip{font-size:12px;font-weight:700;padding:6px 11px;border-radius:999px;border:1px solid var(--line);color:var(--text2)}.chip.on{box-shadow:0 0 0 2px var(--mint) inset;color:var(--text);border-color:var(--mint)}
+  .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.seg div{border-radius:10px;padding:7px 2px;text-align:center;font-size:12px;font-weight:700;background:var(--s1);color:var(--text2)}.seg .on{background:var(--s3);color:var(--text);box-shadow:0 0 0 2px var(--mint)}
+  .month{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;font-size:11px;text-align:center}
+  .month .h{color:var(--text3);font-weight:700;font-size:10px}
+  .month .d{background:var(--s1);border-radius:8px;padding:4px 0 3px;min-height:34px;color:var(--text2)}
+  .month .d.t{box-shadow:0 0 0 2px var(--mint);color:var(--text)}
+  .month .d i{display:inline-block;width:5px;height:5px;border-radius:50%;margin:0 1px}
+  .ex{background:var(--reinforce)}.as{background:var(--primary)}.ho{background:var(--text3)}.ac{background:var(--mint)}
+  .legend{display:flex;gap:10px;flex-wrap:wrap;font-size:10.5px;color:var(--text3)}.legend span{display:flex;align-items:center;gap:4px}.legend i{width:7px;height:7px;border-radius:50%;display:inline-block}
+  .day{font-size:12px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.8px}
+  .ev{background:var(--s1);border-radius:12px;padding:9px 10px;display:flex;gap:9px;align-items:center}
+  .ev .ic{width:34px;height:34px;border-radius:9px;background:var(--s3);display:grid;place-items:center;font-size:16px;flex:0 0 auto}
+  .ev .t{font-size:13px;font-weight:700}.ev .m{font-size:11px;color:var(--text3);margin-top:1px}
+  .tag{display:inline-block;font-size:10px;font-weight:800;border-radius:999px;padding:2px 7px;margin-top:3px}
+  .tag.p{background:rgba(255,202,104,.15);color:var(--reward)}.tag.t{background:rgba(56,217,181,.15);color:var(--mint)}
+  .banner{background:rgba(255,202,104,.1);border-radius:12px;padding:10px;display:flex;align-items:center;gap:8px;font-size:12.5px}
+  .banner .b{margin-left:auto;background:var(--primary);border-radius:10px;padding:7px 10px;font-weight:800;font-size:12px;white-space:nowrap}
+  .fab{position:absolute;right:16px;bottom:16px;background:var(--primary);border-radius:16px;padding:12px 14px;font-weight:800;font-size:13.5px;box-shadow:0 8px 20px rgba(0,0,0,.4)}
+  .label{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.8px}
+  .field{background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:10px 11px;font-size:13.5px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+  .field span{color:var(--text3);font-size:12px}
+  .row2{display:flex;gap:8px}.row2>div{flex:1}
+  .topics{display:flex;gap:6px;flex-wrap:wrap}.topics div{background:var(--s2);border-radius:999px;padding:5px 10px;font-size:12px;font-weight:700}.topics .free{border:1px dashed var(--line);background:none;color:var(--text2)}.topics .add{color:var(--mint);background:none;border:1px solid var(--line)}
+  .btn{border-radius:14px;padding:12px;text-align:center;font-weight:800;font-size:14px}.btn.p{background:var(--primary)}.btn.g{border:1px solid var(--line);font-weight:700}
+  .note{font-size:11.5px;color:var(--text3);line-height:1.4}
+  .dim{flex:1;background:rgba(0,0,0,.45);margin:-16px -14px 0}
+  .sheet{background:var(--s1);border-radius:20px 20px 0 0;margin:0 -14px -16px;padding:16px;display:flex;flex-direction:column;gap:8px}
+  .sheet h3{font-size:16px}
+  .opt{background:var(--s2);border-radius:12px;padding:11px 12px;display:flex;gap:10px;align-items:center}
+  .opt .i{font-size:20px}.opt b{font-size:14px;display:block}.opt span{font-size:11.5px;color:var(--text3)}
+  .opt.rec{box-shadow:0 0 0 2px var(--mint)}
+  .conn{background:var(--s2);border-radius:12px;padding:10px 12px;font-size:12px;color:var(--text2);line-height:1.5}.conn b{color:var(--text)}
+  .conn .err{color:var(--reinforce)}
+  .pv{background:var(--s1);border-radius:12px;padding:8px 10px;display:flex;gap:9px;align-items:flex-start}
+  .cb{width:20px;height:20px;border-radius:6px;background:var(--mint);color:var(--onmint);display:grid;place-items:center;font-size:12px;font-weight:900;flex:0 0 auto;margin-top:2px}
+  .cb.off{background:none;border:2px solid var(--line);color:transparent}
+  .pv .t{font-size:12.5px;font-weight:700}.pv .m{font-size:11px;color:var(--text3)}
+  .pv .w{font-size:11px;color:var(--reward);margin-top:2px}
+  .thumb{height:70px;border-radius:12px;background:repeating-linear-gradient(0deg,var(--s2) 0 9px,var(--s1) 9px 11px);display:flex;align-items:flex-end;padding:6px;font-size:10.5px;color:var(--text3)}
+  .count{background:linear-gradient(135deg,rgba(98,84,232,.35),rgba(56,217,181,.18));border-radius:18px;padding:14px;display:flex;gap:12px;align-items:center}
+  .count .n{font-family:'Barlow Condensed';font-weight:800;font-size:48px;line-height:.9;text-align:center}.count .n small{display:block;font-family:'Plus Jakarta Sans';font-size:11px;font-weight:700;color:var(--text2)}
+  .count .t{font-size:15px;font-weight:800}.count .m{font-size:12px;color:var(--text2);margin-top:3px;line-height:1.4}
+  .card{background:var(--s1);border-radius:14px;padding:11px 12px}
+  .card .t{font-size:13.5px;font-weight:800}.card .m{font-size:11.5px;color:var(--text3);margin-top:2px}
+  .go{margin-left:auto;background:var(--primary);border-radius:12px;padding:8px 11px;font-weight:800;font-size:12px;white-space:nowrap}
+  .ask{max-width:1500px;margin:30px auto 0;background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:20px 22px}
+  .ask h2{font-size:18px;margin-bottom:8px}.ask li{color:var(--text2);font-size:14px;line-height:1.6;margin-left:18px}
+</style>
+</head>
+<body>
+<header>
+  <h1><span>Calendario</span> · M09</h1>
+  <p class="lead">Pantallas 1 a 4: el encargado («usted»). Pantalla 5: el estudiante («tú»). Incluye «Foto o PDF del cronograma» (decisión A). Textos borrador para Jose. Desliza hacia la derecha.</p>
+</header>
+<div class="strip">
+
+  <div class="col">
+    <div class="step">1 · Calendario (encargado)</div>
+    <div class="cap">Mes, semana o lista; filtro por hijo. Cada tipo con color e ícono (no solo color). Los eventos «Por confirmar» arriba, con un aviso.</div>
+    <div class="phone">
+      <div class="title">Calendario <small>Importar</small></div>
+      <div class="chips"><div class="chip on">Todos</div><div class="chip">Sofi</div><div class="chip">Mateo</div></div>
+      <div class="seg"><div class="on">Mes</div><div>Semana</div><div>Lista</div></div>
+      <div class="month">
+        <div class="h">L</div><div class="h">M</div><div class="h">M</div><div class="h">J</div><div class="h">V</div><div class="h">S</div><div class="h">D</div>
+        <div class="d">7</div><div class="d">8<br><i class="as"></i></div><div class="d">9</div><div class="d">10<br><i class="ex"></i></div><div class="d">11</div><div class="d">12</div><div class="d">13</div>
+        <div class="d t">14</div><div class="d">15</div><div class="d">16<br><i class="as"></i></div><div class="d">17<br><i class="ex"></i><i class="ex"></i></div><div class="d">18<br><i class="ac"></i></div><div class="d">19</div><div class="d">20</div>
+        <div class="d">21<br><i class="ho"></i></div><div class="d">22<br><i class="ho"></i></div><div class="d">23</div><div class="d">24</div><div class="d">25</div><div class="d">26</div><div class="d">27</div>
+      </div>
+      <div class="legend"><span><i class="ex"></i>Examen</span><span><i class="as"></i>Tarea</span><span><i class="ac"></i>Actividad</span><span><i class="ho"></i>Feriado</span></div>
+      <div class="banner">3 eventos por confirmar<div class="b">Revisar</div></div>
+      <div class="day">Jueves 17</div>
+      <div class="ev"><div class="ic">📝</div><div><div class="t">Examen · Matemáticas</div><div class="m">Sofi · Fracciones, Decimales</div></div></div>
+      <div class="ev"><div class="ic">📝</div><div><div class="t">Examen · Inglés</div><div class="m">Mateo · Unit 4</div><span class="tag p">Por confirmar</span></div></div>
+      <div class="fab">＋ Evento</div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="step">2 · Evento manual</div>
+    <div class="cap">Tipo, materia, fecha y hora, hijos y temas evaluados. Los temas salen del material; si aún no hay material, se escriben como texto.</div>
+    <div class="phone">
+      <div class="title">Nuevo evento</div>
+      <div class="label">Tipo</div>
+      <div class="chips"><div class="chip on">📝 Examen</div><div class="chip">📚 Tarea</div><div class="chip">🧩 Proyecto</div><div class="chip">Más ▾</div></div>
+      <div class="label">Materia y para quién</div>
+      <div class="field">Matemáticas<span>Cambiar</span></div>
+      <div class="chips"><div class="chip on">Sofi</div><div class="chip">Mateo</div></div>
+      <div class="label">Cuándo</div>
+      <div class="row2"><div class="field">Jue 17 dic</div><div class="field">7:00 am</div></div>
+      <div class="label">Temas que evalúa</div>
+      <div class="topics"><div>Fracciones</div><div>Decimales</div><div class="free">Porcentajes (sin material)</div><div class="add">＋ Tema</div></div>
+      <div class="note">Con los temas, Frankie prepara el plan para este examen.</div>
+      <div style="flex:1"></div>
+      <div class="btn p">Guardar</div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="step">3 · Importar</div>
+    <div class="cap">Tres caminos. «Foto o PDF del cronograma» primero, porque es como llegan las fechas. Las conexiones muestran la última sincronización y los errores.</div>
+    <div class="phone">
+      <div class="dim"></div>
+      <div class="sheet">
+        <h3>Traer fechas del colegio</h3>
+        <div class="opt rec"><div class="i">📷</div><div><b>Foto o PDF del cronograma</b><span>Circular, cronograma anual o lista de exámenes</span></div></div>
+        <div class="opt"><div class="i">🔗</div><div><b>Enlace del calendario</b><span>Si el colegio da un enlace iCal</span></div></div>
+        <div class="opt"><div class="i">📄</div><div><b>Archivo .ics o CSV</b><span>Descargar plantilla CSV</span></div></div>
+        <div class="label" style="margin-top:4px">Conectados</div>
+        <div class="conn"><b>Calendario del colegio</b> · Todos<br>Actualizado hoy, 6:00 am · <span style="color:var(--mint)">Sincronizar</span></div>
+        <div class="conn"><b>Clubes</b> · Mateo<br><span class="err">No se pudo leer el enlace.</span> Revise que esté completo.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="step">4 · Revisar lo que leyó Frankie</div>
+    <div class="cap">Misma vista previa para foto, PDF y archivos. Todo llega marcado; se quita lo que no sirve y se toca para corregir. Las dudas se señalan.</div>
+    <div class="phone">
+      <div class="title">Revisar fechas</div>
+      <div class="thumb">Circular · 1 página</div>
+      <div class="note">Frankie encontró 5 fechas. Revise y corrija antes de guardar.</div>
+      <div class="pv"><div class="cb">✓</div><div><div class="t">Examen · Matemáticas</div><div class="m">Jue 17 dic · Fracciones, Decimales</div></div></div>
+      <div class="pv"><div class="cb">✓</div><div><div class="t">Examen · Inglés</div><div class="m">Vie 18 dic · Unit 4</div><div class="w">¿Para quién? Elija el hijo.</div></div></div>
+      <div class="pv"><div class="cb">✓</div><div><div class="t">Proyecto · Ciencias</div><div class="m">Lun 11 ene</div><div class="w">No se leyó la materia con claridad.</div></div></div>
+      <div class="pv"><div class="cb off">✓</div><div><div class="t">Reunión de padres</div><div class="m">Mié 16 dic · 5:00 pm</div></div></div>
+      <div class="pv"><div class="cb">✓</div><div><div class="t">Feriado</div><div class="m">Lun 21 dic</div></div></div>
+      <div style="flex:1"></div>
+      <div class="btn p">Guardar 4 fechas</div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="step">5 · Hoy (estudiante)</div>
+    <div class="cap">La cuenta regresiva del próximo examen, con los temas y un paso concreto: el simulacro o la práctica del plan.</div>
+    <div class="phone">
+      <div class="title">Hola, Sofi</div>
+      <div class="count"><div class="n">3<small>días</small></div><div><div class="t">Examen de Matemáticas</div><div class="m">Jueves · Fracciones y Decimales</div></div></div>
+      <div class="card" style="display:flex;align-items:center;gap:8px"><div><div class="t">Simulacro · Fracciones</div><div class="m">Miércoles, 3:30 pm · 30 min</div></div><div class="go">Ver plan</div></div>
+      <div class="day">Más adelante</div>
+      <div class="ev"><div class="ic">📚</div><div><div class="t">Tarea · Español</div><div class="m">Mié 16 · entregar</div></div></div>
+      <div class="ev"><div class="ic">🎉</div><div><div class="t">Feriado</div><div class="m">Lun 21</div></div></div>
+    </div>
+  </div>
+
+</div>
+<div class="ask">
+  <h2>Decisiones</h2>
+  <ul>
+    <li>Se agrega «Foto o PDF del cronograma»: Frankie lee las fechas y el encargado las revisa antes de guardar.</li>
+    <li>El estudiante también puede subir la foto de una circular; las fechas quedan «Por confirmar» hasta que el encargado las revisa.</li>
+    <li>El estudiante ve exámenes, tareas, proyectos, feriados y actividades; no ve reuniones de padres ni avisos.</li>
+  </ul>
+</div>
+</body>
+</html>
