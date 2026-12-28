@@ -1,0 +1,20 @@
+prompt: assessment_questions
+id: assessment-questions-similar-sociales
+description: A similar question for a wrong answer checks the same skill without copying the stem.
+input:
+  level: secondary
+  grade: 7
+  subject: { code: social_studies, name: Estudios Sociales }
+  topic: Regiones de Costa Rica
+  objectives:
+    - { id: o1, title: Ubicar las provincias de Costa Rica }
+  slots:
+    - slot: 0
+      objectiveId: o1
+      type: matching
+      difficulty: 2
+      similarTo: Relacioná cada provincia con su cabecera.
+    - { slot: 1, objectiveId: o1, type: ordering, difficulty: 2 }
+expect:
+  forbiddenInStems:
+    - Relacioná cada provincia con su cabecera.

@@ -17,6 +17,11 @@ export async function parseJson<T extends z.ZodType>(
   return schema.parse(raw);
 }
 
+/** Parses the query string with a contracts schema [BE-X-01]. Invalid → `VALIDATION`. */
+export function parseQuery<T extends z.ZodType>(c: Context<AppEnv>, schema: T): z.output<T> {
+  return schema.parse(c.req.query());
+}
+
 const IdParam = z.guid();
 
 /** Path id; anything that is not a uuid cannot exist → `NOT_FOUND`. */

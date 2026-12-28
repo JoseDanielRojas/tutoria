@@ -110,11 +110,18 @@ begin
       values (pg_temp.id('c2', f.c), f.fam, f.guardian, 'exam_upcoming', 'push');
     insert into notifications (id, family_id, recipient_profile_id, channel, type, title, body, scheduled_for)
       values (pg_temp.id('c3', f.c), f.fam, f.guardian, 'push', 'exam_upcoming', 't', 'b', now());
+    -- BE-CAL-04 import preview (guardian-only)
+    insert into calendar_imports (id, family_id, format, label, created_by)
+      values (pg_temp.id('73', f.c), f.fam, 'csv', 'CSV', f.guardian);
     insert into ai_usage (family_id, feature, model) values (f.fam, 'tutor_turn', 'fixture');
     insert into audit_log (actor_id, actor_role, family_id, action, entity_type)
       values (f.guardian, 'guardian', f.fam, 'read.conversation', 'tutoring_session');
     insert into data_requests (id, family_id, kind, requested_by)
       values (pg_temp.id('d1', f.c), f.fam, 'export', f.guardian);
+    -- Calendar-import upload: family-level, guardian only (no student).
+    insert into uploads (id, family_id, purpose, content_type, size_bytes, storage_path, created_by_role, expires_at)
+      values (pg_temp.id('24', f.c), f.fam, 'calendar_import', 'text/csv', 100,
+              'imports/' || f.fam || '/' || pg_temp.id('24', f.c) || '.csv', 'guardian', now() + interval '1 day');
     -- DB-13 guardian PIN lockout on the family's device
     insert into pin_attempts (id, family_id, device_id, subject_kind, subject_id, failed_count)
       values (pg_temp.id('85', f.c), f.fam, pg_temp.id('81', f.c), 'guardian', f.guardian, 1);
@@ -147,6 +154,11 @@ begin
       values (pg_temp.id('21', s.c), s.fam, pg_temp.id('20', s.c), 1, 'materials/x/1.jpg');
     insert into material_chunks (id, family_id, student_id, material_id, content)
       values (pg_temp.id('22', s.c), s.fam, s.stu, pg_temp.id('20', s.c), 'contenido');
+    insert into uploads (id, family_id, student_id, purpose, status, content_type, size_bytes, storage_path,
+                         created_by_role, material_id, page_number, expires_at, attached_at)
+      values (pg_temp.id('23', s.c), s.fam, s.stu, 'material', 'attached', 'image/jpeg', 1000,
+              'materials/' || s.fam || '/uploads/' || pg_temp.id('23', s.c) || '.jpg', 'guardian',
+              pg_temp.id('20', s.c), 1, now() + interval '1 day', now());
     insert into tutoring_sessions (id, family_id, student_id, topic_id)
       values (pg_temp.id('30', s.c), s.fam, s.stu, pg_temp.id('10', s.c));
     insert into session_pillars (session_id, objective_id, family_id, position)
@@ -234,12 +246,14 @@ insert into expect (tbl, fam_expr, guardian_mode, student_mode, owner_expr, stud
   ('learning_objectives',      'family_id', 'family', 'own',    '(select t.student_id from topics t where t.id = topic_id)', false),
   ('school_terms',             'family_id', 'family', 'family', null, false),
   ('calendar_connections',     'family_id', 'family', 'none',   null, false),
+  ('calendar_imports',         'family_id', 'family', 'none',   null, false),
   ('school_events',            'family_id', 'family', 'family', null, false),
   ('school_event_students',    'family_id', 'family', 'own',    'student_id', false),
   ('school_event_topics',      'family_id', 'family', 'own',    '(select t.student_id from topics t where t.id = topic_id)', false),
   ('materials',                'family_id', 'family', 'own',    'student_id', true),
   ('material_pages',           'family_id', 'family', 'own',    '(select m.student_id from materials m where m.id = material_id)', true),
   ('material_chunks',          'family_id', 'family', 'own',    'student_id', true),
+  ('uploads',                  'family_id', 'family', 'own',    'student_id', true),
   ('tutoring_sessions',        'family_id', 'family', 'own',    'student_id', true),
   ('session_pillars',          'family_id', 'family', 'own',    '(select s.student_id from tutoring_sessions s where s.id = session_id)', true),
   ('session_messages',         'family_id', 'family', 'own',    '(select s.student_id from tutoring_sessions s where s.id = session_id)', true),
@@ -258,7 +272,7 @@ insert into expect (tbl, fam_expr, guardian_mode, student_mode, owner_expr, stud
   ('email_connections',        'family_id', 'family', 'none',   null, false),
   ('processed_emails',         'family_id', 'family', 'none',   null, false),
   ('integration_secrets',      'family_id', 'denied', 'denied', null, false),
-  ('notification_preferences', 'family_id', 'family', 'none',   null, false),
+  ('notification_preferences', 'family_id', 'family', 'own',    'recipient_student_id', true),
   ('notifications',            'family_id', 'family', 'own',    'recipient_student_id', false),
   ('safety_alerts',            'family_id', 'family', 'none',   null, false),
   ('ai_usage',                 'family_id', 'none',   'none',   null, false),
@@ -436,12 +450,58 @@ select set_config('request.jwt.claims',
 select pg_temp.check_reads('guardian');
 select pg_temp.check_writes('guardian');
 
+-- BE-SAF-02 interim: `abuse` alerts are admin-only; the guardian sees other categories only.
+reset role;
+insert into safety_alerts (id, family_id, student_id, session_id, message_id, category, severity, excerpt)
+  values (pg_temp.id('d1', 'a1'), '0000000a-0000-0000-0000-000000000000', '5a100000-0000-0000-0000-000000000000',
+          pg_temp.id('30', 'a1'), pg_temp.id('31', 'a1'), 'abuse', 'high', 'x');
+set local role authenticated;
+select pg_temp.assert((select count(*) from safety_alerts where category = 'abuse') = 0,
+                      'guardian A cannot read abuse alerts [BE-SAF-02]');
+select pg_temp.assert((select count(*) from safety_alerts where category = 'distress') > 0,
+                      'guardian A still reads distress alerts [BE-SAF-02]');
+select pg_temp.assert(pg_temp.affected($$ update safety_alerts set excerpt = 'y' where id = pg_temp.id('d1', 'a1') $$) = 0,
+                      'guardian A updated an abuse alert [BE-SAF-02]');
+select pg_temp.assert(pg_temp.affected($$ delete from safety_alerts where id = pg_temp.id('d1', 'a1') $$) = 0,
+                      'guardian A deleted an abuse alert [BE-SAF-02]');
+select pg_temp.expect_denied($$
+  update safety_alerts set category = 'abuse' where id = pg_temp.id('d0', 'a1') $$,
+  'guardian A re-categorized an alert as abuse [BE-SAF-02]');
+select pg_temp.expect_denied($$
+  insert into safety_alerts (family_id, student_id, category, severity, excerpt)
+  values ('0000000a-0000-0000-0000-000000000000', '5a100000-0000-0000-0000-000000000000', 'abuse', 'low', 'x') $$,
+  'guardian A inserted an abuse alert [BE-SAF-02]');
+
+-- BE-SAF-02 interim: admin audit rows on an abuse alert are hidden from the guardian; rows on
+-- alerts the guardian can see stay visible (BE-ADM-01).
+reset role;
+insert into audit_log (actor_role, family_id, action, entity_type, entity_id) values
+  ('admin', '0000000a-0000-0000-0000-000000000000', 'admin.view_safety_alert_excerpt', 'safety_alert', pg_temp.id('d1', 'a1')),
+  ('admin', '0000000a-0000-0000-0000-000000000000', 'admin.view_safety_alert_excerpt', 'safety_alert', pg_temp.id('d0', 'a1'));
+set local role authenticated;
+select pg_temp.assert((select count(*) from audit_log where entity_id = pg_temp.id('d1', 'a1')) = 0,
+                      'guardian A sees admin audit rows on an abuse alert [BE-SAF-02]');
+select pg_temp.assert((select count(*) from audit_log where entity_id = pg_temp.id('d0', 'a1')) = 1,
+                      'guardian A still sees admin audit rows on a distress alert [BE-ADM-01]');
+
 select pg_temp.assert((select count(*) from students) = 2, 'guardian A sees exactly 2 students');
 select pg_temp.assert((select count(*) from current_consents) > 0
                       and (select count(*) from current_consents where family_id <> '0000000a-0000-0000-0000-000000000000') = 0,
                       'guardian A sees only family A in current_consents');
 select pg_temp.assert((select count(*) from subject_coverage) = 2, 'guardian A sees coverage of both children');
 select pg_temp.assert((select count(*) from family_ai_spend_month) = 0, 'guardian cannot read ai spend');
+
+-- DB-33 guardian read audit: actor and family come from the claims, only read.* actions.
+select app.audit_guardian_read('read.transcript', 'tutoring_session', pg_temp.id('30', 'a1'), '{"studentId":"5a100000-0000-0000-0000-000000000000"}');
+select pg_temp.assert((select count(*) from audit_log
+                       where action = 'read.transcript' and entity_id = pg_temp.id('30', 'a1')
+                         and family_id = '0000000a-0000-0000-0000-000000000000' and actor_role = 'guardian'
+                         and actor_id = (select id from profiles where auth_user_id = '00000000-0000-0000-0000-0000000000a1')) = 1,
+                      'guardian read audit row written for family A with the guardian as actor');
+select pg_temp.expect_denied($$ select app.audit_guardian_read('delete.student', 'student', null) $$,
+  'guardian forged a non-read audit action', array['22023']);
+select pg_temp.expect_denied($$ insert into audit_log (family_id, action, entity_type) values ('0000000a-0000-0000-0000-000000000000', 'read.x', 'x') $$,
+  'guardian inserted into audit_log directly');
 
 -- Guardian A writes in its own family (positive cases).
 insert into topics (family_id, student_id, subject_id, title, grade, source)
@@ -469,11 +529,54 @@ select pg_temp.expect_denied($$ select * from session_messages $$,
 select pg_temp.expect_denied($$
   update session_messages set llm_content = '[]' where id = pg_temp.id('31', 'a1') $$,
   'guardian A wrote session_messages.llm_content [DB-15]');
+select pg_temp.expect_denied($$ select turn_events from session_messages $$,
+  'guardian A read session_messages.turn_events [DB-15] [BE-TUT-02]');
 select pg_temp.expect_denied($$
   update answers set is_correct = true, score = 1 where id = pg_temp.id('42', 'a1') $$,
   'guardian A graded an answer [DB-15]');
 select pg_temp.assert((select count(score) + count(*) from answers) > 0,
                       'guardian A reads answers including grading columns');
+
+-- DB-16 PIN hashes are server-only: guardians read has_pin, never pin_hash (own, other
+-- adults' or their children's), and cannot write it.
+select pg_temp.assert((select count(*) from profiles where has_pin is not null) > 0
+                      and (select count(*) from students where has_pin is not null) = 2,
+                      'guardian A reads has_pin on profiles and students [DB-16]');
+select pg_temp.expect_denied($$ select pin_hash from profiles $$,
+  'guardian A read profiles.pin_hash [DB-16]');
+select pg_temp.expect_denied($$ select * from profiles $$,
+  'guardian A read profiles with select * (includes pin_hash) [DB-16]');
+select pg_temp.expect_denied($$ select count(*) from profiles where pin_hash is not null $$,
+  'guardian A filtered on profiles.pin_hash [DB-16]');
+select pg_temp.expect_denied($$ select pin_hash from students $$,
+  'guardian A read students.pin_hash [DB-16]');
+select pg_temp.expect_denied($$ select * from students $$,
+  'guardian A read students with select * (includes pin_hash) [DB-16]');
+select pg_temp.expect_denied($$
+  update profiles set pin_hash = 'x' where auth_user_id = '00000000-0000-0000-0000-0000000000a1' $$,
+  'guardian A wrote profiles.pin_hash [DB-16]');
+select pg_temp.expect_denied($$
+  update students set pin_hash = 'x' where id = '5a100000-0000-0000-0000-000000000000' $$,
+  'guardian A wrote students.pin_hash [DB-16]');
+select pg_temp.expect_denied($$
+  insert into students (family_id, display_name, birth_date, grade, level, pin_hash)
+  values ('0000000a-0000-0000-0000-000000000000', 'X', '2016-01-01', 4, 'primary', 'x') $$,
+  'guardian A inserted a student with a pin_hash [DB-16]');
+-- DB-17 students.school_name stays readable and writable by guardians after the DB-16
+-- column grants (free-text school, BE-AUTH-02).
+update students set school_name = 'Escuela Test' where id = '5a100000-0000-0000-0000-000000000000';
+select pg_temp.assert((select school_name from students
+                       where id = '5a100000-0000-0000-0000-000000000000') = 'Escuela Test',
+                      'guardian A reads and writes students.school_name [DB-17]');
+update students set school_name = null where id = '5a100000-0000-0000-0000-000000000000';
+-- DB-18 students.interest_other and interests stay readable and writable by guardians
+-- after the DB-16 column grants (M01-R05, BE-AUTH-02).
+update students set interest_other = 'volcanes', interests = '{space}'
+  where id = '5a100000-0000-0000-0000-000000000000';
+select pg_temp.assert((select interest_other = 'volcanes' and interests = '{space}' from students
+                       where id = '5a100000-0000-0000-0000-000000000000'),
+                      'guardian A reads and writes students.interest_other [DB-18]');
+update students set interest_other = null where id = '5a100000-0000-0000-0000-000000000000';
 
 -- BE-AUTH-01 onboarding (guardian_self_insert): a guardian may insert only its own
 -- guardian profile, in the family of its claims.
@@ -510,6 +613,8 @@ select pg_temp.check_reads('student');
 select pg_temp.check_writes('student');
 
 select pg_temp.assert((select count(*) from students) = 1, 'student sees only herself');
+select pg_temp.expect_denied($$ select app.audit_guardian_read('read.transcript', 'tutoring_session', null) $$,
+  'student wrote a guardian read audit row');
 select pg_temp.assert((select count(*) from learning_objectives where id = pg_temp.id('11', 'a2')) = 0,
                       'student does not see the sibling''s learning objective');
 select pg_temp.assert((select count(*) from learning_objectives) = 1, 'student sees only her own objective');
@@ -522,6 +627,12 @@ select pg_temp.expect_denied($$
   insert into profiles (auth_user_id, family_id, role, display_name, email)
   values ('00000000-0000-0000-0000-0000000000a1', '0000000a-0000-0000-0000-000000000000', 'guardian', 'X', 'x@example.com') $$,
   'student inserted a guardian profile [BE-AUTH-01]');
+select pg_temp.expect_denied($$ select pin_hash from students $$,
+  'student read her own students.pin_hash [DB-16]');
+select pg_temp.expect_denied($$ select * from students $$,
+  'student read students with select * (includes pin_hash) [DB-16]');
+select pg_temp.assert((select count(*) from students where has_pin is not null) = 1,
+                      'student reads her own has_pin [DB-16]');
 
 -- Student write tables: her own activity is accepted...
 insert into materials (id, family_id, student_id, topic_id, kind, uploaded_by_role)
@@ -531,6 +642,13 @@ insert into material_pages (family_id, material_id, page_number, storage_path)
 values ('0000000a-0000-0000-0000-000000000000', pg_temp.id('20', 'f1'), 1, 'materials/x/1.jpg');
 insert into material_chunks (family_id, student_id, material_id, content)
 values ('0000000a-0000-0000-0000-000000000000', '5a100000-0000-0000-0000-000000000000', pg_temp.id('20', 'f1'), 'texto');
+insert into uploads (family_id, student_id, purpose, content_type, size_bytes, storage_path, created_by_role, expires_at)
+values ('0000000a-0000-0000-0000-000000000000', '5a100000-0000-0000-0000-000000000000', 'material', 'image/jpeg', 10,
+        'materials/0000000a-0000-0000-0000-000000000000/uploads/f1.jpg', 'student', now() + interval '1 day');
+update uploads set status = 'attached', attached_at = now(), material_id = pg_temp.id('20', 'f1'), page_number = 1
+where storage_path = 'materials/0000000a-0000-0000-0000-000000000000/uploads/f1.jpg';
+select pg_temp.assert((select count(*) from uploads where purpose = 'calendar_import') = 0,
+                      'student cannot see the family''s calendar-import uploads');
 update tutoring_sessions set status = 'completed' where id = pg_temp.id('30', 'a1');
 insert into tutoring_sessions (id, family_id, student_id, topic_id)
 values (pg_temp.id('30', 'f1'), '0000000a-0000-0000-0000-000000000000', '5a100000-0000-0000-0000-000000000000',
@@ -568,6 +686,11 @@ select pg_temp.expect_denied($$
 select pg_temp.expect_denied($$
   update session_messages set llm_content = '[]' where id = pg_temp.id('31', 'a1') $$,
   'student updated session_messages.llm_content [DB-15]');
+select pg_temp.expect_denied($$ select turn_events from session_messages $$,
+  'student read session_messages.turn_events [DB-15] [BE-TUT-02]');
+select pg_temp.expect_denied($$
+  update session_messages set turn_events = '{}' where id = pg_temp.id('31', 'a1') $$,
+  'student forged a stored turn result [DB-15] [BE-TUT-02]');
 update session_messages set content = 'editado' where id = pg_temp.id('31', 'a1');
 select pg_temp.expect_denied($$
   insert into answers (family_id, student_id, question_id, session_id, response, score, is_correct)
@@ -603,6 +726,18 @@ select pg_temp.expect_denied($$
   values ('0000000a-0000-0000-0000-000000000000', '5a100000-0000-0000-0000-000000000000',
           pg_temp.id('20', 'a2'), 'texto') $$,
   'student added a chunk to the sibling''s material');
+select pg_temp.expect_denied($$
+  insert into uploads (family_id, student_id, purpose, status, content_type, size_bytes, storage_path,
+                       created_by_role, material_id, page_number, expires_at, attached_at)
+  values ('0000000a-0000-0000-0000-000000000000', '5a100000-0000-0000-0000-000000000000', 'material', 'attached',
+          'image/jpeg', 10, 'materials/x/uploads/sib.jpg', 'student', pg_temp.id('20', 'a2'), 1,
+          now() + interval '1 day', now()) $$,
+  'student attached an upload to the sibling''s material');
+select pg_temp.expect_denied($$
+  insert into uploads (family_id, student_id, purpose, content_type, size_bytes, storage_path, created_by_role, expires_at)
+  values ('0000000a-0000-0000-0000-000000000000', null, 'calendar_import', 'text/csv', 10,
+          'imports/x/s.csv', 'student', now() + interval '1 day') $$,
+  'student created a family-level calendar-import upload', array['23514']);
 select pg_temp.expect_denied($$
   insert into tutoring_sessions (family_id, student_id, topic_id)
   values ('0000000a-0000-0000-0000-000000000000', '5a100000-0000-0000-0000-000000000000', pg_temp.id('10', 'a2')) $$,
@@ -679,11 +814,19 @@ reset role;
 
 -- DB-15 the service role (tutor pipeline, graders) writes and reads the server-only columns.
 set local role service_role;
-update session_messages set llm_content = '[{"type":"text"}]' where id = pg_temp.id('31', 'a1');
+update session_messages set llm_content = '[{"type":"text"}]', turn_events = '{"events":[]}'
+where id = pg_temp.id('31', 'a1');
 update answers set score = 1, is_correct = true, feedback = 'Bien', graded_at = now()
 where id = pg_temp.id('42', 'a1');
 select pg_temp.assert((select count(llm_content) from session_messages where id = pg_temp.id('31', 'a1')) = 1,
                       'service role reads llm_content');
+-- DB-16 the service role (modules/auth/privileged) reads and writes the PIN hashes.
+update students set pin_hash = 'argon2-fixture' where id = '5a100000-0000-0000-0000-000000000000';
+select pg_temp.assert((select count(pin_hash) from students where id = '5a100000-0000-0000-0000-000000000000') = 1
+                      and (select has_pin from students where id = '5a100000-0000-0000-0000-000000000000'),
+                      'service role reads students.pin_hash and has_pin follows it [DB-16]');
+select pg_temp.assert((select count(*) from profiles where pin_hash is null) > 0,
+                      'service role reads profiles.pin_hash [DB-16]');
 reset role;
 
 -- DB-13 DB-14 deleting a student or a device removes its lockout and token rows (real deletion)
@@ -699,6 +842,18 @@ select pg_temp.assert((select count(*) from pin_attempts where family_id = '0000
                       'device delete cascades to pin_attempts');
 select pg_temp.assert((select count(*) from student_refresh_tokens where family_id = '0000000a-0000-0000-0000-000000000000') = 0,
                       'device delete cascades to student_refresh_tokens');
+
+-- DB-30 DB-35 a family purge cascades even when its guardian reviewed a safety alert
+update safety_alerts set reviewed_by = (select id from profiles where family_id = '0000000b-0000-0000-0000-000000000000' limit 1),
+                         status = 'reviewed', reviewed_at = now()
+where family_id = '0000000b-0000-0000-0000-000000000000';
+delete from families where id = '0000000b-0000-0000-0000-000000000000';
+select pg_temp.assert(
+  (select count(*) from profiles where family_id = '0000000b-0000-0000-0000-000000000000')
+  + (select count(*) from students where family_id = '0000000b-0000-0000-0000-000000000000')
+  + (select count(*) from safety_alerts where family_id = '0000000b-0000-0000-0000-000000000000')
+  + (select count(*) from data_requests where family_id = '0000000b-0000-0000-0000-000000000000') = 0,
+  'family delete cascades to profiles, students, safety_alerts and data_requests [DB-30]');
 
 select 'RLS isolation: all assertions passed' as result;
 rollback;

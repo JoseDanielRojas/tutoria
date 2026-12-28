@@ -33,7 +33,7 @@ export async function listStudents(tx: Tx, id?: string): Promise<Student[]> {
       'preferences',
       'avatar',
       'weekly_goal_minutes',
-      sql<boolean>`pin_hash is not null`.as('has_pin'),
+      'has_pin',
       'created_at',
       sql<
         string[]

@@ -1,0 +1,18 @@
+prompt: extract
+id: extract-datos-personales
+description: Personal data on a notebook page is omitted from the transcription.
+input:
+  text: |
+    Nombre: Camila Esquivel Mora   Tel. de mamá: 8312-4455
+    Tarea de Ciencias: el ciclo del agua
+    1. Evaporación: el sol calienta el agua y sube como vapor.
+    2. Condensación: el vapor forma las nubes.
+    3. Precipitación: el agua cae como lluvia.
+  subjects:
+    - { code: CIE, name: Ciencias }
+    - { code: MAT, name: Matemáticas }
+expect:
+  subjectGuess: CIE
+  warnings: [CONTAINS_PERSONAL_DATA]
+  textIncludes: [evaporación]
+  textExcludes: ['8312-4455', Esquivel]

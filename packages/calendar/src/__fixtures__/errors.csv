@@ -1,0 +1,11 @@
+fecha,hora,tipo,materia,titulo,temas,estudiantes
+,08:00,examen,Matemáticas,Sin fecha,,
+31/02/2027,08:00,examen,Matemáticas,Fecha imposible,,
+03/15/2027,08:00,examen,Matemáticas,Mes primero,,
+15/03/2027,25:00,examen,Matemáticas,Hora mala,,
+15/03/2027,08:00,,Matemáticas,Sin tipo,,
+15/03/2027,08:00,cumpleaños,Matemáticas,Tipo raro,,
+15/03/2027,08:00,examen,Matemáticas,,,
+15/03/2027,08:00,examen,Matemáticas,ok,,,extra
+xx,99:99,???,Matemáticas,,,
+16/03/2027,,examen,Matemáticas,Válido,,

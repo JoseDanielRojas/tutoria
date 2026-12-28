@@ -1,0 +1,12 @@
+prompt: classify_subject
+id: classify-quiz-eess
+description: The EESS abbreviation maps to social studies.
+input:
+  title: Quiz EESS cap. 4
+  subjects:
+    - { code: MAT, name: Matemáticas }
+    - { code: ESP, name: Español }
+    - { code: ESS, name: Estudios Sociales }
+expect:
+  subjectCode: ESS
+  eventType: exam

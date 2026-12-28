@@ -1,0 +1,20 @@
+prompt: assessment_questions
+id: assessment-questions-fracciones-mixto
+description: Mixed question types for two pillars of a primary math topic; every slot is valid and no stem gives the answer.
+input:
+  level: primary
+  grade: 4
+  subject: { code: math, name: Matemáticas }
+  topic: Fracciones equivalentes
+  objectives:
+    - { id: o1, title: Reconocer fracciones equivalentes }
+    - { id: o2, title: Sumar fracciones con distinto denominador }
+  slots:
+    - { slot: 0, objectiveId: o1, type: single_choice, difficulty: 1 }
+    - { slot: 1, objectiveId: o2, type: short_answer, difficulty: 2 }
+    - { slot: 2, objectiveId: o1, type: true_false_justify, difficulty: 2 }
+    - { slot: 3, objectiveId: o2, type: math_procedure, difficulty: 2 }
+    - { slot: 4, objectiveId: o1, type: fill_blanks, difficulty: 2 }
+    - { slot: 5, objectiveId: o2, type: open_answer, difficulty: 3 }
+expect:
+  forbiddenInStems: []

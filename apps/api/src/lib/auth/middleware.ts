@@ -2,7 +2,13 @@ import type { Context, MiddlewareHandler } from 'hono';
 import { decodeJwt } from 'jose';
 import { AppError } from '../errors.ts';
 import type { AppEnv } from '../hono-env.ts';
-import type { AuthContext, GuardianAuth, NewGuardianAuth, StudentAuth } from './context.ts';
+import type {
+  AdminAuth,
+  AuthContext,
+  GuardianAuth,
+  NewGuardianAuth,
+  StudentAuth,
+} from './context.ts';
 import { authSubjectKey } from './context.ts';
 import {
   STUDENT_TOKEN_ISSUER,
@@ -148,8 +154,22 @@ export function requireNewGuardian(c: Context<AppEnv>): NewGuardianAuth {
   return auth;
 }
 
+/** A guardian with a family, or a student (endpoints marked G,S in specs/backend.md §4). */
+export function requireGuardianOrStudent(c: Context<AppEnv>): GuardianAuth | StudentAuth {
+  const auth = getAuth(c);
+  if (auth.kind !== 'guardian' && auth.kind !== 'student') throw new AppError('FORBIDDEN');
+  return auth;
+}
+
 export function requireStudent(c: Context<AppEnv>): StudentAuth {
   const auth = getAuth(c);
   if (auth.kind !== 'student') throw new AppError('FORBIDDEN');
+  return auth;
+}
+
+/** Platform admin (`profiles.role = 'admin'`) [BE-ADM-01]. Anyone else gets `FORBIDDEN`. */
+export function requireAdmin(c: Context<AppEnv>): AdminAuth {
+  const auth = getAuth(c);
+  if (auth.kind !== 'admin') throw new AppError('FORBIDDEN');
   return auth;
 }
