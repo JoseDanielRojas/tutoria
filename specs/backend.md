@@ -49,6 +49,7 @@ Related: `specs/database.md`, `specs/frontend.md`, contracts in `packages/contra
 | BE-AUTH-11 | `GET /v1/me` `setup` for guardians: `{availability, calendar, studentModeDevice, notifications}` booleans = any student has `study_availability` rows / any `calendar_connections` or `school_events` row / any non-revoked device / any push token for this profile (M01-R07). |
 | BE-AUTH-12 | PINs, device secrets and tokens are never logged; lockout events log `deviceId`, subject id and counts only. |
 | BE-AUTH-13 | `GET /v1/schools?q=` (guardian) searches the global `schools` catalog for the add-student form (M01-R05): `q` 2-80 chars, matched anywhere in the name, case- and accent-insensitive (`unaccent`), `%`/`_` literal; only schools with the family's `country_code`; at most 20, names starting with `q` first, then alphabetical. Response `{ schools: [{ id, name }] }`. A school not in the catalog is typed as `schoolName` (BE-AUTH-02, DB-17). |
+| BE-AUTH-14 | `GET /v1/subjects` (guardian or student, under RLS) returns the global `subjects` catalog (DB-20, seeded by migration `20261204000100`) so the add-student form can offer a subject picker (M01-R05) and send `subjectIds` on `POST /v1/students` / `PATCH /v1/students/:id`. Response `{ subjects: [{ id, code, nameEs, nameEn, isLanguage }] }` (`SubjectCatalogResponse`), ordered by `nameEs`. No family data, so no consent check. |
 
 ## 4. Endpoint catalogue (Phase 1)
 
@@ -62,6 +63,7 @@ Role: G = guardian, S = student (self only), A = admin.
 | Students | `GET/POST /v1/students` · `GET/PATCH/DELETE /v1/students/:id` | G | DELETE creates `delete_student` data request |
 | | `PUT /v1/students/:id/pin` · `PUT /v1/students/:id/subjects` | G | |
 | | `GET /v1/schools?q=` | G | BE-AUTH-13, school catalog search |
+| | `GET /v1/subjects` | G,S | BE-AUTH-14, global subject catalog |
 | | `PUT /v1/students/:id/availability` | G | study slots |
 | Devices | `POST /v1/devices` · `GET /v1/devices` · `DELETE /v1/devices/:id` | G | |
 | | `POST /v1/student-sessions` · `POST /v1/student-sessions/refresh` | device | BE-AUTH-05/06 |
