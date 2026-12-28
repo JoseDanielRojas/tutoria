@@ -10,7 +10,7 @@ Verified: the migration applies cleanly on Postgres 16 and `supabase/tests/rls_i
 | DB-01 | Every tenant row has `family_id`. RLS reads identity from `request.jwt.claims` via `app.current_family_id()`, `app.current_student_id()`, `app.current_app_role()`. |
 | DB-02 | RLS is **enabled and forced** on every table in `public`. A table without policies is service-only. |
 | DB-03 | Student references use composite FKs `(student_id, family_id) → students(id, family_id)` so a row can never point at another family's student. Same for topics, objectives, sessions, assessments, events. |
-| DB-04 | The API sets claims per transaction (`withUserContext`). Workers use the service role and filter by `family_id` explicitly. |
+| DB-04 | The API sets claims per transaction (`withUserContext`). The service role (`withServiceRole`) bypasses RLS and is allowed only where the root `CLAUDE.md` privacy rules say (workers and jobs, admin endpoints, and `apps/api/src/modules/<module>/privileged/**`, enforced by ESLint); every service-role query filters by `family_id` explicitly, with the `familyId: null` exceptions listed there. |
 | DB-05 | `supabase/tests/rls_isolation.sql` must cover every table that students or guardians can reach. CI fails if it fails. |
 | DB-10 | `consents` is append-only (update blocked by trigger); latest state is the `current_consents` view. Revocation is a new row with `granted = false`. |
 | DB-11 | Students are not `auth.users`. Student mode uses `devices` (paired by a guardian) + `students.pin_hash` (argon2id). |
