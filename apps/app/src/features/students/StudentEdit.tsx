@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, View } from 'react-native';
@@ -7,8 +8,10 @@ import { StudentForm } from '@/components/students/StudentForm';
 import { Button } from '@/components/ui/Button';
 import { Notice } from '@/components/ui/Notice';
 import { SettingsFrame } from '@/components/ui/SettingsFrame';
+import { materialKeys } from '@/features/materials/materials-api';
 import { colors } from '@/theme/tokens';
 
+import { studentsKey } from './family-students';
 import {
   fromStudent,
   toUpdateStudentRequest,
@@ -51,6 +54,7 @@ export interface StudentEditProps {
  */
 export function StudentEdit({ studentId, onBack, api = studentSettingsApi }: StudentEditProps) {
   const { t } = useTranslation();
+  const queryClient = useQueryClient();
   const [load, setLoad] = useState<Load>({ status: 'loading' });
   const [values, setValues] = useState<StudentFormValues | null>(null);
   const [subjects, setSubjects] = useState<SubjectSummary[]>([]);
@@ -118,6 +122,9 @@ export function StudentEdit({ studentId, onBack, api = studentSettingsApi }: Stu
       setSaved({ tone: 'error', key: ERROR_KEY[result.error] });
       return;
     }
+    // Material shows the name and offers the subjects: it must not keep the old ones.
+    void queryClient.invalidateQueries({ queryKey: studentsKey });
+    void queryClient.invalidateQueries({ queryKey: materialKeys.subjects(studentId) });
     setLoad({ status: 'ready', name: request.displayName ?? name });
     setSaved({ tone: 'info', key: 'studentEdit.saved' });
   }

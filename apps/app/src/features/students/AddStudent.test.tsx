@@ -1,8 +1,9 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react-native';
 
-import { renderWithProviders } from '@/test/render';
+import { renderWithProviders, testQueryClient } from '@/test/render';
 
 import { AddStudent } from './AddStudent';
+import { studentsKey } from './family-students';
 import type {
   CreateStudentResult,
   LegalDocument,
@@ -40,10 +41,12 @@ function fakeApi(overrides: Partial<StudentsApi> = {}): jest.Mocked<StudentsApi>
   } as jest.Mocked<StudentsApi>;
 }
 
-async function setup(api = fakeApi()) {
+async function setup(api = fakeApi(), client = testQueryClient()) {
   const props = { onCreated: jest.fn(), openDocument: jest.fn() };
   await renderWithProviders(
     <AddStudent step="student" title="Primer estudiante" api={api} {...props} />,
+    undefined,
+    client,
   );
   await screen.findByText('Perfil de menor de edad');
   return { api, ...props };
@@ -122,6 +125,18 @@ describe('M01-R05 add-student flow', () => {
     expect(screen.getByText('Elija un avatar.')).toBeOnTheScreen();
     expect(screen.getByText('Use de 4 a 6 números.')).toBeOnTheScreen();
     expect(api.createStudent).not.toHaveBeenCalled();
+  });
+
+  it('M01-R19 other screens reload the family students after adding one', async () => {
+    const client = testQueryClient();
+    client.setQueryData(studentsKey, []);
+    const { onCreated } = await setup(fakeApi(), client);
+    await fillRequired();
+    await acceptConsents('Sofía');
+    await fireEvent.press(continueButton());
+
+    await waitFor(() => expect(onCreated).toHaveBeenCalled());
+    expect(client.getQueryState(studentsKey)?.isInvalidated).toBe(true);
   });
 
   it('M01-R05 creates the student with its consents and the PIN in one request', async () => {
