@@ -41,6 +41,7 @@ src/app/
     pick-profile.tsx         avatar grid
     pin.tsx                  PIN pad for chosen student
     exit.tsx                 guardian PIN to leave student mode
+    reauth.tsx               full guardian sign-in: forgotten or locked guardian PIN (M01-R13)
     unlinked.tsx             M01-R14
     blocked.tsx              CONSENT_REQUIRED for students (M01-R16)
     (tabs)/                  student home and tabs from the shell (moved under (tabs)/ in task 3)
@@ -54,7 +55,7 @@ Route guard (root layout): resolves the mode from local state + `GET /v1/me`:
 ## Screens
 
 ### Onboarding (4 steps)
-- One step per screen, a 4-segment progress track (amber for current, mint for done), "Atrás" and "Continuar" (primary amber, full width on phone).
+- One step per screen, a 4-segment progress track (white for current, mint with a check for done), "Atrás" and "Continuar" (primary button, full width on phone).
 - **Family:** name ("Familia Rojas"), timezone preselected (America/Costa_Rica, changeable). The draft is kept in local storage (non-sensitive) until the consents call succeeds.
 - **Consents (account):** two separate cards (`terms`, `privacy_policy`). Each card has a title, version chip ("v1.0"), 2-3 line plain summary, "Leer completo" link (opens in-app browser) and an unchecked checkbox. "Continuar" is disabled until both are checked. On continue: `POST /v1/onboarding {familyName, timezone, consents[]}` (BE-AUTH-01).
 - **First student:** `StudentForm` (below) followed by its own consent cards (`minor_profile`, `ai_processing`) with the student's name in the text ("Autorizo a Frankie TutorIA a crear el perfil de Sofía…"). On submit: one `POST /v1/students` with the consents and the PIN (the API stores both in one transaction).
@@ -67,7 +68,7 @@ Sections on one scrolling screen with sticky "Guardar":
 2. *Qué estudia:* subjects as chips (multi-select), from a global subject catalog. The section is hidden while the catalog is unavailable; `subjectIds` is optional.
 3. *Lo que le gusta:* 12 interest chips from `INTEREST_IDS`, each with its 16px line icon: Fútbol, Animales, El espacio, Dinosaurios, Música, Dibujo y arte, Videojuegos, Cocina, Naturaleza, Robots y tecnología, Baile, Superhéroes. The guardian picks 1 to 3; at 3 the other chips are disabled with the hint "Elija hasta 3". An "Otro" text field (optional, 40 characters) is used only for the tutor's examples, never for covers. Copy: "Usamos sus gustos para las portadas y los ejemplos de las clases."
 4. *Cómo aprende mejor:* three toggles (más ejemplos, más visual, sesiones cortas).
-5. *Su avatar:* grid of the illustrated set (3 columns phone, 6 tablet), selected tile lifted with amber ring (Lift-Not-Line).
+5. *Su avatar:* grid of the illustrated set (3 columns phone, 6 tablet), selected tile lifted with a mint ring and a check (Lift-Not-Line).
 6. *Su PIN:* two masked numeric fields ("PIN", "Repita el PIN"; digits only, 4-6) with a match check, shown after the first save attempt; "Lo usará para entrar en modo estudiante". The large `PinPad` is for students entering student mode (task 10), not for the guardian's form.
 
 ### Setup checklist (guardian home)
@@ -78,7 +79,7 @@ Sections on one scrolling screen with sticky "Guardar":
 ### Student mode
 - **Setup guardian PIN** (first time in the family): explains why ("Para que solo usted pueda salir del modo estudiante"), PIN twice, then `POST /v1/devices` with a device name prefilled ("iPhone de Ana", editable) and platform.
 - **Pick profile:** full-screen navy, "¿Quién va a estudiar?", avatars as large tiles (2 columns phone, 4 tablet) with the name below in the display face; a small lock "Modo encargado" in a corner opens `exit.tsx`. Primary level reads the title aloud on open (toggle in Ajustes).
-- **PIN pad:** the chosen avatar on top, 4-6 dots, 3×4 keypad (keys ≥ 56 pt, display face digits), delete key and an "Entrar" key enabled from 4 digits (no auto-submit, so the API never has to reveal PIN length). `PIN_INCORRECT`: dots shake once (none under Reduce Motion) + "Ese no es tu PIN. Intenta otra vez." The student never sees an attempt count. `PIN_LOCKED`: "Espera {minutos} minutos y vuelve a intentar", from `details.retryAfterSeconds`. `DEVICE_REVOKED`: go to `unlinked`.
+- **PIN pad:** the chosen avatar on top, 4-6 dots, 3×4 keypad (keys ≥ 56 pt, display face digits), delete key and an "Entrar" key enabled from 4 digits (no auto-submit, so the API never has to reveal PIN length). `PIN_INCORRECT`: dots shake once (none under Reduce Motion) + "Ese no es tu PIN. Intenta otra vez." The student never sees an attempt count. `PIN_LOCKED`: the wait from `details.retryAfterSeconds`, rounded up: under 1 hour "Espera {n} minutos y vuelve a intentar."; from 1 hour "Espera {n} horas o pídele a tu encargado que te ponga un PIN nuevo." (a new PIN clears the lockout, BE-AUTH-03). `DEVICE_REVOKED`: go to `unlinked`.
 - **Exit:** same keypad, "PIN de encargado", "Olvidé mi PIN" link. `PIN_INCORRECT` shows "PIN incorrecto. Le quedan {n} intentos." from `details.attemptsRemaining`. On `PIN_LOCKED` (5th wrong attempt) or "Olvidé mi PIN": full sign-in (`signInWithOAuth`/password), then `guardian-pin.tsx` in reset mode within 5 minutes (no current PIN needed; after that the API answers `RECENT_AUTH_REQUIRED` and the app asks for sign-in again).
 - **Unlinked / blocked:** calm full-screen states with one action.
 
@@ -112,7 +113,7 @@ Error mapping (codes from `packages/contracts/src/errors.ts`), in one place in t
 | `UNAUTHORIZED` | 401 | Session problem only: refresh once, then sign-in (guardian) or the profile picker (student). |
 | `DEVICE_REVOKED` | 401 | Clear the device secret, go to `unlinked` (M01-R14). |
 | `PIN_INCORRECT` | 422 | Stay on the PIN pad, calm retry. Never refresh or sign out. Guardian pad shows `attemptsRemaining`. |
-| `PIN_LOCKED` | 429 | Wait message from `retryAfterSeconds`. On the guardian exit pad, go to full sign-in. |
+| `PIN_LOCKED` | 429 | Wait message from `retryAfterSeconds`: minutes under 1 hour, hours from there. In Ajustes > PIN del encargado it also points to "Olvidé mi PIN". On the guardian exit pad, go to full sign-in. |
 | `RECENT_AUTH_REQUIRED` | 403 | Ask for sign-in again, then return to `guardian-pin.tsx`. |
 | `CONFLICT` | 409 | `guardian_pin_missing` → `setup-guardian-pin`; `student_pin_missing` → "Pídele a tu encargado que te ponga un PIN". |
 | `CONSENT_REQUIRED` | 403 | Guardian: the consent route. Student: `blocked` (M01-R16). |
@@ -122,7 +123,7 @@ Error mapping (codes from `packages/contracts/src/errors.ts`), in one place in t
 
 Student token refresh is single-flight: one in-flight `POST /v1/student-sessions/refresh` shared by every request that got a 401, and the new refresh token is stored before any retry, because a reused token revokes the student's session (BE-AUTH-06).
 
-Query keys: `['me']`, `['students']`, `['student', id]`, `['schools', q]`, `['devices']`, `['consents']`, `['legal-versions']`. Mutations invalidate `['me']` and the affected list.
+Query keys: `['me']`, `['students']`, `['student', id]`, `['schools', q]`, `['devices']`, `['consents']`, `['legal-versions']`. Mutations invalidate `['me']` and the affected list. Saving a student also invalidates `['subjects', id]`, which the material review reads (M03-R09).
 
 ## Components (new)
 `OnboardingProgress`, `ConsentCard`, `StudentForm`, `SchoolSearch`, `ChipMultiSelect`, `AvatarGrid`, `PinPad`, `SetupChecklist`, `ModeLock`, `FullScreenState`. Each in `src/components/` with a Storybook story at phone/tablet/desktop and tests per the spec's ACs.
@@ -134,8 +135,8 @@ Query keys: `['me']`, `['students']`, `['student', id]`, `['schools', q]`, `['de
 - Unlinked: "Este dispositivo ya no está vinculado a la familia."
 
 ## Risks
-- Contracts are in #8 but not merged → build against mocks in `src/api/mocks/` validated by the #8 schemas.
-- `INTEREST_IDS` is not in the contract yet → the form uses the proposed 12 ids behind a local constant until #8 adds them.
-- No endpoint lists the global subjects before a student exists (only `GET /v1/students/:id/subjects`) → the form reads them through a `StudentsApi.listSubjects()` interface and hides the section until **[B]** adds a catalog endpoint (proposed: `GET /v1/subjects` → `{ subjects: [{ id, name }] }`, name in the guardian's locale).
+- The profile picker has no endpoint to list the students of an already paired device (spec *Dependencies*) → the app calls it through `StudentDeviceApi.listStudents()` and shows an error with retry until **[B]** adds it.
+- No endpoint lists the global subjects before a student exists (only `GET /v1/students/:id/subjects`) → the form reads them through a `StudentsApi.listSubjects()` interface and hides the section until the catalog endpoint merges (`GET /v1/subjects`, BE-AUTH-14: #80, used by the app in #82).
 - Avatar and interest illustrations depend on the illustrator; ship with 12 avatar placeholders and placeholder covers from the cover world.
-- Web token storage strategy is undecided and blocks student mode on web.
+- Web token storage strategy is undecided and blocks student mode on web. Until it is decided, the web build keeps tokens in `sessionStorage`, cleared when the tab closes.
+- Storybook is not set up in the repo, so the components above have tests but no stories yet.

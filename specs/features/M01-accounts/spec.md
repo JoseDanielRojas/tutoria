@@ -3,7 +3,7 @@
 Status: Draft
 Owner: Developer A (Errol) · Reviewers: Developer B (José), Jose (approves, per specs/README.md)
 Scope refs: ALCANCE §2, §3 (M1), §10, §13 (AC "dos estudiantes con perfiles separados") · System spec refs: FE-ONB-01/02, FE-NAV-01/02, FE-SET-01, FE-NOT-01, FE-X-04/05/07/08, BE-AUTH-01..13, BE-X-04, DB-10, DB-11, DB-17, DB-31
-Backend contract: JoseDanielRojas/tutoria#8 (`packages/contracts/src/errors.ts`, `src/m1/*`), including the review follow-ups in 8ef10cd.
+Backend contract: JoseDanielRojas/tutoria#8 (`packages/contracts/src/errors.ts`, `src/m1/*`), including the review follow-ups in 8ef10cd. Merged on 2026-12-25.
 Design refs: `DESIGN.md`, `PRODUCT.md`, `apps/CLAUDE.md` (JoseDanielRojas/tutoria#1, #2)
 
 > **Slice:** this feature spec covers the **frontend** of M01 (`apps/app`). The backend behavior is specified in `specs/backend.md` §3 (BE-AUTH-*); new backend needs are listed under *Dependencies* for Developer B.
@@ -81,7 +81,7 @@ A guardian must be able to create the family account, give the legally required 
 
 ## Dependencies (Developer B)
 
-Delivered in JoseDanielRojas/tutoria#8 (not merged yet):
+Delivered in JoseDanielRojas/tutoria#8 (merged):
 - [x] `packages/contracts` M1 schemas and error codes: onboarding, me, students, student PIN, devices, student-sessions, consents, legal versions, errors.
 - [x] Guardian PIN: `PUT /v1/me/pin` and `POST /v1/me/pin/verify` with a lockout after 5 attempts per profile and device (BE-AUTH-09, BE-AUTH-10).
 - [x] Error codes for the PIN pad: `PIN_INCORRECT` (422, `attemptsRemaining`), `PIN_LOCKED` (429, `retryAfterSeconds`), `DEVICE_REVOKED` (401), `RECENT_AUTH_REQUIRED` (403), plus `RateLimitedDetails`.
@@ -91,8 +91,15 @@ Delivered in JoseDanielRojas/tutoria#8 (not merged yet):
 - [x] Optional `pin` in `POST /v1/students`, stored in the same transaction.
 - [x] `locale` fields typed as `Locale` (`es-CR` | `en`).
 
+- [x] `INTEREST_IDS` (12 interests, 1 to 3 per student) and `interestOther` in the student contract.
+
+In open PRs:
+- [ ] Longer repeated lockouts, 15 min → 1 h → 24 h (BE-AUTH-05, BE-AUTH-10): #78. The app shows them in hours: #85.
+- [ ] Subject catalog `GET /v1/subjects` (BE-AUTH-14): #80. The app uses it in #82.
+- [ ] Push token registration `POST /v1/push-tokens` (BE-NOT): #18. The "Notificaciones" item of the checklist (M01-R07) needs it.
+
 Pending:
-- [ ] `INTEREST_IDS` / `InterestId` and `interestOther` in the student contract (list proposed in #8: 12 interests, 1 to 3 per student).
+- [ ] The family's students for the profile picker, authenticated with the device secret (proposed in #76: `GET /v1/device/students`; it does not depend on the rest of #76). `POST /v1/devices` returns them only once, when the device is paired, so M01-R11 cannot be met after that without this endpoint.
 
 ## Decisions
 
