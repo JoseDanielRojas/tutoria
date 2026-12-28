@@ -127,6 +127,19 @@ describe('M01-R11 M01-R12 student PIN entry', () => {
     expect(await screen.findByText('Espera 1 minuto y vuelve a intentar.')).toBeOnTheScreen();
   });
 
+  it.each([
+    [59 * 60, 'Espera 59 minutos y vuelve a intentar.'],
+    [59 * 60 + 1, 'Espera 1 hora o pídele a tu encargado que te ponga un PIN nuevo.'],
+    [60 * 60, 'Espera 1 hora o pídele a tu encargado que te ponga un PIN nuevo.'],
+    [60 * 60 + 1, 'Espera 2 horas o pídele a tu encargado que te ponga un PIN nuevo.'],
+    [24 * 60 * 60, 'Espera 24 horas o pídele a tu encargado que te ponga un PIN nuevo.'],
+  ])('M01-R12 a lockout of %i seconds reads as "%s"', async (retryAfterSeconds, message) => {
+    const api = fakeApi();
+    api.startSession.mockResolvedValueOnce({ ok: false, error: 'pinLocked', retryAfterSeconds });
+    await setup(api);
+    await enter('1111');
+    expect(await screen.findByText(message)).toBeOnTheScreen();
+  });
   it('M01-R14 DEVICE_REVOKED clears the device secret and leaves', async () => {
     const api = fakeApi();
     api.startSession.mockResolvedValueOnce({ ok: false, error: 'deviceRevoked' });

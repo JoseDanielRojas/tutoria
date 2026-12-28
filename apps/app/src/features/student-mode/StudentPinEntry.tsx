@@ -11,13 +11,14 @@ import { Notice } from '@/components/ui/Notice';
 import { colors } from '@/theme/tokens';
 
 import { devicePairingStore, type DevicePairingStore } from './device-secret';
+import { lockoutWait, type LockoutWait } from './lockout-wait';
 import { studentDeviceApi, type DeviceStudent, type StudentDeviceApi } from './student-device-api';
 import { studentSessionStore, type StudentSessionStore } from './student-session';
 import { nightSky } from '@/theme/effects';
 
 type Feedback =
   | { kind: 'incorrect' | 'studentPinMissing' | 'offline' | 'unknown' }
-  | { kind: 'locked'; minutes: number };
+  | { kind: 'locked'; wait: LockoutWait };
 
 const speakAloud = (text: string, language: string) => {
   void Speech.stop();
@@ -96,10 +97,7 @@ export function StudentPinEntry({
           setShakeKey((key) => key + 1);
           return;
         case 'pinLocked':
-          setFeedback({
-            kind: 'locked',
-            minutes: Math.max(1, Math.ceil(result.retryAfterSeconds / 60)),
-          });
+          setFeedback({ kind: 'locked', wait: lockoutWait(result.retryAfterSeconds) });
           return;
         default:
           setFeedback({ kind: result.error });
@@ -115,7 +113,7 @@ export function StudentPinEntry({
     feedback === null
       ? null
       : feedback.kind === 'locked'
-        ? t('pinPad.errors.locked', { count: feedback.minutes })
+        ? t(`pinPad.errors.${feedback.wait.key}`, { count: feedback.wait.count })
         : t(`pinPad.errors.${feedback.kind}`);
 
   return (

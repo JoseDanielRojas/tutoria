@@ -408,6 +408,9 @@ export const esCR = {
       incorrect: 'Ese no es tu PIN. Intenta otra vez.',
       locked_one: 'Espera {{count}} minuto y vuelve a intentar.',
       locked_other: 'Espera {{count}} minutos y vuelve a intentar.',
+      lockedHours_one: 'Espera {{count}} hora o pídele a tu encargado que te ponga un PIN nuevo.',
+      lockedHours_other:
+        'Espera {{count}} horas o pídele a tu encargado que te ponga un PIN nuevo.',
       studentPinMissing: 'Pídele a tu encargado que te ponga un PIN.',
       offline: 'Parece que no hay internet. Intenta otra vez.',
       unknown: 'Algo salió mal. Intenta otra vez.',
@@ -467,6 +470,8 @@ export const esCR = {
     errors: {
       locked_one: 'Demasiados intentos. Espere {{count}} minuto o use «Olvidé mi PIN».',
       locked_other: 'Demasiados intentos. Espere {{count}} minutos o use «Olvidé mi PIN».',
+      lockedHours_one: 'Demasiados intentos. Espere {{count}} hora o use «Olvidé mi PIN».',
+      lockedHours_other: 'Demasiados intentos. Espere {{count}} horas o use «Olvidé mi PIN».',
       offline: 'Sin conexión. Revise su internet y vuelva a intentarlo.',
       unknown: 'No pudimos guardar el PIN. Intente otra vez.',
     },

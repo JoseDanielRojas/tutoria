@@ -84,6 +84,16 @@ describe('M01-R15 Ajustes guardian PIN', () => {
     expect(onForgot).toHaveBeenCalledTimes(1);
   });
 
+  it.each([
+    [60 * 60, 'Demasiados intentos. Espere 1 hora o use «Olvidé mi PIN».'],
+    [24 * 60 * 60, 'Demasiados intentos. Espere 24 horas o use «Olvidé mi PIN».'],
+  ])('M01-R15 shows a wait of %i seconds in hours', async (retryAfterSeconds, message) => {
+    await setup(fakeApi({ ok: false, error: 'pinLocked', retryAfterSeconds }));
+
+    await fill('1111', '9876');
+
+    expect(await screen.findByText(message)).toBeOnTheScreen();
+  });
   it('M01-R17 explains when the PIN cannot be saved', async () => {
     await setup(fakeApi({ ok: false, error: 'offline' }));
 
