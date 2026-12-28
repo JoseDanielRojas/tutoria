@@ -12,6 +12,7 @@ import {
   type ChangeGuardianPinResult,
   type GuardianPinApi,
 } from '@/features/student-mode/guardian-pin-api';
+import { lockoutWait } from '@/features/student-mode/lockout-wait';
 
 const PIN = /^\d{4,6}$/;
 const digitsOnly = (value: string) => value.replace(/\D/g, '').slice(0, 6);
@@ -65,6 +66,11 @@ export function GuardianPinChange({
     setOutcome({ kind: 'changed' });
   }
 
+  const lockedMessage = (retryAfterSeconds: number) => {
+    const { key, count } = lockoutWait(retryAfterSeconds);
+    return t(`guardianPinChange.errors.${key}`, { count });
+  };
+
   let notice = null;
   if (outcome && 'kind' in outcome) {
     notice = <Notice tone="info" message={t('guardianPinChange.changed')} />;
@@ -73,9 +79,7 @@ export function GuardianPinChange({
       outcome.error === 'pinIncorrect'
         ? t('guardianExit.errors.incorrect', { count: outcome.attemptsRemaining })
         : outcome.error === 'pinLocked'
-          ? t('guardianPinChange.errors.locked', {
-              count: Math.max(1, Math.ceil(outcome.retryAfterSeconds / 60)),
-            })
+          ? lockedMessage(outcome.retryAfterSeconds)
           : t(`guardianPinChange.errors.${outcome.error}`);
     notice = <Notice tone="error" message={message} />;
   }

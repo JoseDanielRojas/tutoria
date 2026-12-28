@@ -405,6 +405,8 @@ export const en: Shape<Messages> = {
       incorrect: 'That is not your PIN. Try again.',
       locked_one: 'Wait {{count}} minute and try again.',
       locked_other: 'Wait {{count}} minutes and try again.',
+      lockedHours_one: 'Wait {{count}} hour or ask your guardian to set a new PIN for you.',
+      lockedHours_other: 'Wait {{count}} hours or ask your guardian to set a new PIN for you.',
       studentPinMissing: 'Ask your guardian to set a PIN for you.',
       offline: 'It looks like there is no internet. Try again.',
       unknown: 'Something went wrong. Try again.',
@@ -462,6 +464,8 @@ export const en: Shape<Messages> = {
     errors: {
       locked_one: 'Too many attempts. Wait {{count}} minute or use “I forgot my PIN”.',
       locked_other: 'Too many attempts. Wait {{count}} minutes or use “I forgot my PIN”.',
+      lockedHours_one: 'Too many attempts. Wait {{count}} hour or use “I forgot my PIN”.',
+      lockedHours_other: 'Too many attempts. Wait {{count}} hours or use “I forgot my PIN”.',
       offline: 'No connection. Check your internet and try again.',
       unknown: 'We could not save the PIN. Please try again.',
     },
