@@ -6,6 +6,7 @@ import { requestId } from 'hono/request-id';
 import { ZodError } from 'zod';
 import type { ApiDeps } from './deps.ts';
 import { AppError, DEFAULT_HTTP_STATUS } from './lib/errors.ts';
+import { corsMiddleware } from './lib/cors.ts';
 import type { AppEnv } from './lib/hono-env.ts';
 import { safeErrorFields, type Logger } from './lib/logger.ts';
 import { trustForwardedFor } from './lib/rate-limit.ts';
@@ -21,6 +22,8 @@ export interface AppDeps {
   api?: ApiDeps;
   /** Read the client IP from `X-Forwarded-For` (`TRUST_X_FORWARDED_FOR`). Default false. */
   trustForwardedFor?: boolean;
+  /** Browser origins allowed to call the API (`CORS_ALLOWED_ORIGINS`) [BE-X-11]. Default none. */
+  corsAllowedOrigins?: readonly string[];
 }
 
 export type { AppEnv };
@@ -74,6 +77,7 @@ export function createApp({
   readinessChecks = {},
   api,
   trustForwardedFor: trustXff = false,
+  corsAllowedOrigins = [],
 }: AppDeps): Hono<AppEnv> {
   const app = new Hono<AppEnv>();
 
@@ -95,6 +99,9 @@ export function createApp({
       'request',
     );
   });
+
+  // BE-X-11: before every route so preflights, errors and SSE responses carry the headers.
+  app.use(corsMiddleware(corsAllowedOrigins));
 
   // Liveness [BE-X-10].
   app.get('/healthz', (c) => c.json({ status: 'ok' }));
