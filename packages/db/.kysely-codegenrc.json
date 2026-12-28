@@ -1,0 +1,8 @@
+{
+  "dialect": "postgres",
+  "url": "env(DATABASE_URL)",
+  "outFile": "./src/generated/types.ts",
+  "includePattern": "public.*",
+  "camelCase": false,
+  "runtimeEnums": false
+}

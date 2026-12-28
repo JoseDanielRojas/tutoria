@@ -1,0 +1,4 @@
+{
+  "extends": "@tutoria/config/tsconfig/node.json",
+  "include": ["src"]
+}

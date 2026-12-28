@@ -1,0 +1,6 @@
+// UI strings, Spanish first (CLAUDE.md: never hard-code UI strings).
+// TODO(FE): string catalogs for es-CR and en; owned with the frontend.
+export { SUPPORTED_LOCALES, DEFAULT_LOCALE } from './locales.ts';
+export type { Locale } from './locales.ts';
+export { INTEREST_LABEL_IDS, interestText, interestMessage } from './interests.ts';
+export type { InterestLabelId, InterestText } from './interests.ts';

@@ -4,6 +4,10 @@ node_modules/
 !.env.example
 .turbo/
 dist/
+coverage/
+*.tsbuildinfo
 .expo/
 .next/
 supabase/.temp/
+supabase/.branches/
+.DS_Store
