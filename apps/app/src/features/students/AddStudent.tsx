@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Text, View } from 'react-native';
@@ -11,6 +12,7 @@ import { Notice } from '@/components/ui/Notice';
 import { colors } from '@/theme/tokens';
 
 import type { CreatedStudent } from './created-student';
+import { studentsKey } from './family-students';
 import {
   EMPTY_STUDENT_FORM,
   toCreateStudentRequest,
@@ -73,6 +75,7 @@ export function AddStudent({
   api = studentsApi,
 }: AddStudentProps) {
   const { t } = useTranslation();
+  const queryClient = useQueryClient();
   const [values, setValues] = useState<StudentFormValues>(EMPTY_STUDENT_FORM);
   const [showErrors, setShowErrors] = useState(false);
   const [subjects, setSubjects] = useState<SubjectSummary[]>([]);
@@ -147,6 +150,8 @@ export function AddStudent({
       );
       const result = await api.createStudent(request);
       if (result.ok) {
+        // The screens that list the family's students must include this one.
+        void queryClient.invalidateQueries({ queryKey: studentsKey });
         onCreated({
           id: result.studentId,
           displayName: request.displayName,

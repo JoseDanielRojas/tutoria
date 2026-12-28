@@ -1,7 +1,9 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 
-import { renderWithProviders } from '@/test/render';
+import { materialKeys } from '@/features/materials/materials-api';
+import { renderWithProviders, testQueryClient } from '@/test/render';
 
+import { studentsKey } from './family-students';
 import { StudentEdit } from './StudentEdit';
 import type { Student, StudentSettingsApi } from './students-api';
 
@@ -41,8 +43,8 @@ function fakeApi(overrides: Partial<StudentSettingsApi> = {}): jest.Mocked<Stude
   } as jest.Mocked<StudentSettingsApi>;
 }
 
-async function setup(api = fakeApi()) {
-  await renderWithProviders(<StudentEdit studentId="s1" api={api} />);
+async function setup(api = fakeApi(), client = testQueryClient()) {
+  await renderWithProviders(<StudentEdit studentId="s1" api={api} />, undefined, client);
   await screen.findByRole('header', { name: 'Sofía' });
   return api;
 }
@@ -51,6 +53,16 @@ const typePin = async (pin: string, confirm = pin) => {
   await fireEvent.changeText(screen.getByLabelText('PIN'), pin);
   await fireEvent.changeText(screen.getByLabelText('Repita el PIN'), confirm);
 };
+
+/** The app's cache after visiting Material: the family's students and each one's subjects. */
+function visitedCache() {
+  const client = testQueryClient();
+  client.setQueryData(studentsKey, []);
+  client.setQueryData(materialKeys.subjects('s1'), []);
+  client.setQueryData(materialKeys.subjects('s2'), []);
+  const isStale = (key: readonly unknown[]) => client.getQueryState(key)?.isInvalidated;
+  return { client, isStale };
+}
 
 describe('M01-R15 Ajustes student edit', () => {
   it('M01-R15 shows the saved student in the form and saves the changes', async () => {
@@ -73,6 +85,30 @@ describe('M01-R15 Ajustes student edit', () => {
     expect(await screen.findByText('Cambios guardados.')).toBeOnTheScreen();
     expect(screen.getByRole('header', { name: 'Sofi' })).toBeOnTheScreen();
     expect(api.setStudentPin).not.toHaveBeenCalled();
+  });
+
+  it('M01-R15 M03-R09 other screens reload the student after saving', async () => {
+    const { client, isStale } = visitedCache();
+    await setup(fakeApi(), client);
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Guardar cambios' }));
+    await screen.findByText('Cambios guardados.');
+
+    expect(isStale(studentsKey)).toBe(true);
+    expect(isStale(materialKeys.subjects('s1'))).toBe(true);
+    expect(isStale(materialKeys.subjects('s2'))).toBe(false);
+  });
+
+  it('M01-R15 keeps what other screens loaded when saving fails', async () => {
+    const { client, isStale } = visitedCache();
+    const updateStudent = jest.fn(async () => ({ ok: false as const, error: 'offline' as const }));
+    await setup(fakeApi({ updateStudent }), client);
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Guardar cambios' }));
+    await screen.findByText('Sin conexión. Revise su internet y vuelva a intentarlo.');
+
+    expect(isStale(studentsKey)).toBe(false);
+    expect(isStale(materialKeys.subjects('s1'))).toBe(false);
   });
 
   it('M01-R15 does not save an incomplete form', async () => {
