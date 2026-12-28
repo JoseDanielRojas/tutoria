@@ -51,8 +51,12 @@ pnpm evals [--subject math --level primary]   tutor eval suite (costs money: ask
 
 ### Privacy and minors (scope section 10)
 - **Never** log student messages, extracted text, photos, emails or names. Log ids only. Sentry: scrub request bodies.
-- Every query on tenant data runs through `withUserContext(claims, fn)` so RLS applies. Using the service role is allowed only in workers and admin endpoints, must filter by `family_id`, and admin reads of family data must write `audit_log`.
-- Each new table: has `family_id`, RLS enabled + forced, policies added, a case in `supabase/tests/rls_isolation.sql`, and `on delete cascade` so a family/student deletion is real.
+- Every query on tenant data runs through `withUserContext(claims, fn)` so RLS applies. The service role (`withServiceRole`, `@tutoria/db/service`) bypasses RLS and is allowed only in:
+  - workers and jobs (`apps/api/src/worker.ts`, `apps/api/src/jobs/**`) and admin endpoints (`apps/api/src/modules/admin/**`);
+  - a module's `privileged/` folder (`apps/api/src/modules/<module>/privileged/**`), for the few request-time reads and writes RLS cannot express: server-only tables and columns (PIN hashes and lockouts, `question_keys`, grading fields, tutor turns and history, `ai_usage`, `integration_secrets`, `audit_log`), and rows for another member of the same family (guardian notifications raised by a student's activity, push tokens that move between members, safety alerts, data requests, topics a student confirms). Keep these repos small, name the reason in the `ServiceScope`, and never return server-only data to the client.
+  - ESLint enforces this list. A new `privileged/` folder, or a new `ServiceScope` actor, must be called out in the PR description so both developers review it.
+  - Every service-role query filters by `scope.familyId`. `familyId: null` is only for: cross-family maintenance jobs; admin queries across families; request limits with no family; and resolving a credential before the family is known (filter by the exact id or token hash and return only what is needed to identify the caller). Admin reads of family data must write `audit_log`.
+- Each new table: has `family_id`, RLS enabled + forced, policies added (or none, for a service-only table), a case in `supabase/tests/rls_isolation.sql`, and `on delete cascade` so a family/student deletion is real. A table that holds no family data (global catalogs, hashed rate-limit windows) has no `family_id`; say why in the migration header.
 - Secrets (OAuth tokens, private iCal URLs) only in `integration_secrets`, encrypted with `TOKEN_ENCRYPTION_KEY`.
 - Do not collect national ID, address, or face photos. Student name = first name or nickname.
 - Photos live in private buckets; the app gets signed URLs valid ≤ 10 minutes.
