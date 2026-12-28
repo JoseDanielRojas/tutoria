@@ -46,6 +46,7 @@ describe('BE-X-11 CORS allowlist', () => {
     const ok = await app.request('/healthz', { headers: { Origin: APP } });
     expect(ok.headers.get('access-control-allow-origin')).toBe(APP);
     expect(ok.headers.get('access-control-expose-headers')).toContain('Retry-After');
+    expect(ok.headers.get('access-control-expose-headers')).toContain('Idempotent-Replayed');
     const missing = await app.request('/v1/nope', { headers: { Origin: APP } });
     expect(missing.status).toBe(404);
     expect(missing.headers.get('access-control-allow-origin')).toBe(APP);

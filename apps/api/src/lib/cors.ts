@@ -12,7 +12,7 @@ export const CORS_ALLOW_HEADERS = [
 ] as const;
 
 /** Response headers the app reads: `Retry-After` (BE-X-04) and the request id. */
-export const CORS_EXPOSE_HEADERS = ['Retry-After', 'X-Request-Id'] as const;
+export const CORS_EXPOSE_HEADERS = ['Retry-After', 'X-Request-Id', 'Idempotent-Replayed'] as const;
 
 /**
  * CORS for browser clients [BE-X-11]. Only origins listed in `CORS_ALLOWED_ORIGINS` get
