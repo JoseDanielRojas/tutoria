@@ -68,7 +68,8 @@ One hook owns the conversation; M05 and M06 screens only draw its phase.
 | `speaking` | closed | the sentence, and «Toca para interrumpir» |
 | `listening` | open | «Te escucho»; at 12 s, «Tómate tu tiempo. Te sigo escuchando» |
 | `hearing` | open | the words as they arrive |
-| `confirming` | open | «Escuché **cuatro**. ¿Es tu respuesta?», with «Sí, enviar» and «Repetir» |
+| `confirming` | open | «Escuché **cuatro**. ¿Es tu respuesta?», with «Sí, enviar» and «Repetir» (with options: «Enviar») |
+| `settling` | open | the option chosen; if it was said, «Escuché **dos sextos**. Si no era esa, toca otra.» |
 | `thinking` | closed | «Frankie está pensando» |
 | `muted` | closed | «Micrófono apagado. Tócalo para hablar» |
 | `stopped` | closed | card, pause, no connection, background |
@@ -78,6 +79,7 @@ apps/app/src/features/voice/
   conversation.ts        pure reducer: phase + event -> phase + effects
   end-of-turn.ts         turnPause(grade, text, alreadyExtended) -> ms
   match-option.ts        matchOption(said, options, language) -> id | null
+  settle-choice.ts       settleChoice(source, said, screenReader) -> { waitMs } | { ask: true }
   voice-command.ts       voiceCommand(said, context) -> command | null
   spoken-math.ts         mathInWords(latex, language) -> string
   sentence-queue.ts      complete sentences of a stream, in order, once each
@@ -92,6 +94,7 @@ apps/app/src/features/voice/
 - `sentences()` in the same file is reused by the queue. A sentence is complete at its final mark, not at the period of «3.5» or «1.».
 - The end of a turn is decided by the app, with the time since the last new word, because the wait of the recognizer is different on each system.
 - A stopped voice, a finished one and a failed one all give the same event, so the conversation cannot stay waiting for a sound.
+- The wait of `settling` belongs to the reducer, not to the option cards, so M05 and M06 behave the same. It is cancelled by a new choice, «no», a help button or leaving the question, and it stops while something is being heard, so that a slow «no» is not cut. The turn is sent once, with one `clientTurnId`.
 - No new library: `expo-speech-recognition` is the one M05b already asks for.
 
 ## Copy samples
@@ -104,6 +107,8 @@ apps/app/src/features/voice/
 | Microphone denied | «El micrófono está apagado en este equipo. Pídele a tu encargado que lo encienda. Mientras tanto, puedes escribir.» |
 | Device cannot | «En este equipo Frankie no puede oírte. Aquí puedes escribir.» |
 | Not understood | «No te entendí bien. ¿Me lo repites?» · second time: «¿Lo escribimos?» |
+| Option heard | «Escuché dos sextos. Si no era esa, toca otra.» |
+| Not understood after choosing | «No te entendí. ¿Envío dos sextos?» |
 | Option not found | «No encontré esa respuesta. Dila otra vez o tócala.» |
 | Answered by touch | «Esta se contesta con los dedos.» |
 | «No sé» | «No pasa nada. Te doy una pista.» |
@@ -114,9 +119,10 @@ apps/app/src/features/voice/
 
 ## Risks
 
-- **The device understands children badly,** above all in grades 1 to 3, or with a Costa Rican accent. It is not known. Task 1 measures it before anything else is built, and R12 keeps it from costing the child a mistake.
+- **The device understands children badly,** above all in grades 1 to 3, or with a Costa Rican accent. It is not known. Task 1 measures it before anything else is built, and R12 lets the child correct it before it is graded.
+- **A wrong option is sent before the child corrects it** (R30). A mistap, or a word heard as another option, would count as a mistake. The option must match only one (R13), a «no» stops it, and the trial counts how many are corrected and how many should have been. If there are too many, the moment gets longer or grades 1 to 3 go back to confirming.
 - **The pause is wrong:** too short cuts a child who is thinking, too long feels slow. It is one number per level, set with the trial.
-- **It hears another person or the television.** The words are on screen, graded answers are confirmed, and the microphone can be closed with one tap. The words of a brother or sister may still reach a message; they are treated as any other text.
+- **It hears another person or the television.** The words are on screen, graded answers are confirmed or can be corrected, and the microphone can be closed with one tap. The words of a brother or sister may still reach a message; they are treated as any other text.
 - **The wait is long.** It adds the pause, the tutor's first sentence and the voice. Sentence by sentence (R05) is what reduces it most; with the cloud voice it depends on dependency 6.
 - **A child tells something serious out loud.** Same check as in writing. The card stays silent (R23), and the abuse alerts are those of #17.
 
