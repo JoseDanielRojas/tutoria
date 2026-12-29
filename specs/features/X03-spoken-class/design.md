@@ -16,14 +16,14 @@ A is built so that C is only a change of the listening piece (`Listener` below),
 
 ## What the devices can do
 
-Taken from the documentation of [expo-speech-recognition](https://github.com/jamsch/expo-speech-recognition) and of [MDN](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition/available_static), read on 2026-12-28. **Nothing here has been tried on a device yet**; that is task 1.
+Taken from the documentation of [expo-speech-recognition](https://github.com/jamsch/expo-speech-recognition) and of [MDN](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition/available_static), read on 2026-12-28. **Phones have not been tried yet**; that is task 1. Chrome on one Windows computer has been tried with the mockups (see *Trial results*).
 
 | | On the device | Continuous listening | Echo option | Notes |
 |---|---|---|---|---|
 | iOS 17+ | yes | yes | yes | the echo option may lower the speaker volume |
 | Android 13+ | yes, after downloading the language | yes | no | the download is started with a call of the library |
 | Android 12 and older | no | no | no | writing only |
-| Web | only if the browser says `available` for local processing (`processLocally`) | to be tried per browser | to be tried | otherwise writing only; never the browser's online recognition |
+| Web | only if the browser says `available` for local processing (`processLocally`); if it says `downloadable`, after downloading the language | works in Chrome on Windows; other browsers to be tried | to be tried | otherwise writing only; never the browser's online recognition |
 
 If the language is missing but can be downloaded, the app offers it before the class with one sentence. It never starts the download by itself, because it may use the family's mobile data.
 
@@ -71,7 +71,7 @@ One hook owns the conversation; M05 and M06 screens only draw its phase.
 | `confirming` | open | «Escuché **cuatro**. ¿Es tu respuesta?», with «Sí, enviar» and «Repetir» (with options: «Enviar») |
 | `settling` | open | the option chosen; if it was said, «Escuché **dos sextos**. Si no era esa, toca otra.» |
 | `thinking` | closed | «Frankie está pensando» |
-| `muted` | closed | «Micrófono apagado. Tócalo para hablar» |
+| `muted` | closed, until a tap (R22) | «Micrófono apagado. Tócalo para hablar» |
 | `stopped` | closed | card, pause, no connection, background |
 
 ```
@@ -95,6 +95,9 @@ apps/app/src/features/voice/
 - The end of a turn is decided by the app, with the time since the last new word, because the wait of the recognizer is different on each system.
 - A stopped voice, a finished one and a failed one all give the same event, so the conversation cannot stay waiting for a sound.
 - The wait of `settling` belongs to the reducer, not to the option cards, so M05 and M06 behave the same. It is cancelled by a new choice, «no», a help button or leaving the question, and it stops while something is being heard, so that a slow «no» is not cut. The turn is sent once, with one `clientTurnId`.
+- `muted` is a choice of the student, kept apart from the phase. When a turn would go to `listening`, the reducer goes to `muted` instead, and the `Listener` is released, not only paused.
+- The `Listener` has one language. Changing it closes the recognizer and opens another one. When it can, the app does it while Frankie speaks, so the wait is not noticed.
+- The `Listener` also gives the event `unclear`: there was sound for some time and no words came out. Without it, a short answer that was lost looks like silence, and the child thinks that the app is broken.
 - No new library: `expo-speech-recognition` is the one M05b already asks for.
 
 ## Copy samples
@@ -107,6 +110,8 @@ apps/app/src/features/voice/
 | Microphone denied | «El micrófono está apagado en este equipo. Pídele a tu encargado que lo encienda. Mientras tanto, puedes escribir.» |
 | Device cannot | «En este equipo Frankie no puede oírte. Aquí puedes escribir.» |
 | Not understood | «No te entendí bien. ¿Me lo repites?» · second time: «¿Lo escribimos?» |
+| Sound with no words | «Te oí muy cortito. ¿Me lo dices otra vez?» |
+| Language to download | «Para oírte sin enviar tu voz, el navegador necesita descargar el inglés una vez.» · «Descargar inglés» |
 | Option heard | «Escuché dos sextos. Si no era esa, toca otra.» |
 | Not understood after choosing | «No te entendí. ¿Envío dos sextos?» |
 | Option not found | «No encontré esa respuesta. Dila otra vez o tócala.» |
@@ -121,6 +126,7 @@ apps/app/src/features/voice/
 
 - **The device understands children badly,** above all in grades 1 to 3, or with a Costa Rican accent. It is not known. Task 1 measures it before anything else is built, and R12 lets the child correct it before it is graded.
 - **A wrong option is sent before the child corrects it** (R30). A mistap, or a word heard as another option, would count as a mistake. The option must match only one (R13), a «no» stops it, and the trial counts how many are corrected and how many should have been. If there are too many, the moment gets longer or grades 1 to 3 go back to confirming.
+- **One short word is lost.** Many answers of a class are one word or one number. The mockup asks for it again, but asking often is tiring. Task 1 counts it apart, and shows whether a tap or a longer phrase («son seis») has to be suggested.
 - **The pause is wrong:** too short cuts a child who is thinking, too long feels slow. It is one number per level, set with the trial.
 - **It hears another person or the television.** The words are on screen, graded answers are confirmed or can be corrected, and the microphone can be closed with one tap. The words of a brother or sister may still reach a message; they are treated as any other text.
 - **The wait is long.** It adds the pause, the tutor's first sentence and the voice. Sentence by sentence (R05) is what reduces it most; with the cloud voice it depends on dependency 6.
@@ -129,3 +135,13 @@ apps/app/src/features/voice/
 ## Trial results
 
 To be filled in by task 1.
+
+**Before the trial: what the mockups showed (2026-12-29).** One Windows computer, Chrome, on-device recognition, **an adult and recordings, no children**. It says nothing about phones or about how children are understood.
+
+| What | Result |
+|---|---|
+| Fractions in Spanish, recorded («dos sextos», «tres cuartos», «tres sextos») | heard right, and sent or asked as R30 and R31 say |
+| «Seis» alone, recorded and very short | **not heard**; the screen asked to repeat it |
+| «Son seis partes», recorded | heard right |
+| Talking with the fractions class, one adult | it hears them, after fixing the microphone |
+| English | **not tried**: the language is not downloaded on that computer. Only tested with a fake recognizer |
