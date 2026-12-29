@@ -71,8 +71,8 @@ Today a class in English is the same class as in any subject: Frankie explains, 
 | ID | Requirement (EARS) | Priority |
 |---|---|---|
 | X04-R20 | Each question shall say the language of its answer (`language`, requested in M05b). The «ES · EN» switch starts in that language, and the student can change it for that answer. | Must |
-| X04-R21 | In questions with options, each option in English shall have its own button to hear it. Hearing an option does not choose it. | Must |
-| X04-R22 | A spoken answer shall be matched to an option in this order: the whole option; a part that is in only one; one option inside a longer sentence. If more than one matches, none is chosen (X03-R13). It is always confirmed before it is graded (X03-R12). | Must |
+| X04-R21 | In questions with options, each option in English shall have its own button to hear it. Hearing an option does not choose it, and if one is already chosen, it is not sent while another is being heard (X03-R30). | Must |
+| X04-R22 | A spoken answer shall be matched to an option in this order: the whole option; a part that is in only one; one option inside a longer sentence. If more than one matches, none is chosen (X03-R13). The chosen option is sent by itself after a moment to correct it (X03-R30). If the sentence has a «no» or a "not" that is not part of the option, the app asks first (X03-R31). | Must |
 | X04-R23 | When a graded answer in English is checked, capitals, final punctuation, the kind of apostrophe, and contractions («I'd like» / «I would like») shall not make it wrong. When it was spoken, spelling shall not either. | Must |
 | X04-R24 | When a graded question asks for English and the answer is in Spanish, it shall not be graded the first time: Frankie says that he understood, asks for it in English and offers a hint, **without translating it**. The second time it is graded. | Must |
 | X04-R25 | **Pronunciation is not graded or commented on**, and the start screen says so. The app never says that something was pronounced badly: if it is not understood, R13 applies. | Must |
@@ -107,7 +107,7 @@ Today a class in English is the same class as in any subject: Frankie explains, 
 | X04-AC10 | Given a scene answered with «A cookie please», «Two juices», «Yes» and «No», then the difficulty does not go down, no break is offered, and mastery does not change. | unit (engine) + integration |
 | X04-AC11 | Given the key «that's», when «that’s» is written, then it is correct; given «I'd like», when «I would like» is written, then it is correct. | unit |
 | X04-AC12 | Given a graded question that asks for English, when «quiero un jugo» is confirmed, then it is not graded and the reply does not contain the English answer; when it arrives in Spanish again, then it is graded. | integration |
-| X04-AC13 | Given three options that start with «Can I have an apple», when that is heard, then none is chosen; given that only one contains it, then that one is chosen and must be confirmed. | unit + component |
+| X04-AC13 | Given three options that start with «Can I have an apple», when that is heard, then none is chosen; given that only one contains it, then that one is chosen, and it is sent by itself after the moment of X03-R30. | unit + component |
 | X04-AC14 | Given a device with no English recognizer, then «Hablar» is disabled with its sentence, Frankie sounds, and the class can be finished in writing. | component (mocked capability) |
 | X04-AC15 | Given a scene with two things ordered, when the student pauses, closes the app and comes back, then the order and the last question are the same. | integration + component |
 | X04-AC16 | Given a guided class where every answer is understood by the rules, then no tutor or grading call to the AI is recorded for the activity. | integration |
@@ -144,6 +144,7 @@ Items 5, 7 and 8 need `pnpm evals` runs or generated content, which cost money: 
 - **Activities go through the server,** although the mockup understands the answers in the page. If the device did it alone, what the child writes there would not go through the safety check (Developer A's call; see *Approaches*).
 - **The product does not copy two things of the mockup.** There, one check question ends the part, and a second wrong answer brings the break card. In the product the engine decides both (BE-ENG-11 to 16). Its engine does not use questions with options to verify or in independent practice, so the question of the mockup belongs to the guided practice, and the student will also have to say or write a phrase of their own.
 - **«Otro ejemplo» gives its place to «Más despacio»** in language subjects, so the bar keeps four buttons (Developer A's call). It can still be asked for by saying or writing it. This is an exception to FE-SES-02 and M05-R10, which name the four buttons: if it is approved, both get a note in the implementation PR.
+- **Choosing an option sends it,** as in X03 (Developer A, 2026-12-29). Before, a spoken option was always confirmed.
 
 ## Open questions (Jose)
 
