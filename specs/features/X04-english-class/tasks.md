@@ -19,7 +19,7 @@ One task per PR (`feat/<req-id>-<slug>`), in order. Owner: Developer A unless ma
 - [ ] 6. `marked-text`, voices by part, slower speed and the notice of missing voice — covers X04-R02, R03, R19, test: unit + component (X04-AC01).
 - [ ] 7. Words and phrase boards — covers X04-R06, R07, R10, R33, test: component with recorded SSE (X04-AC02, AC03).
 - [ ] 8. Shop board, help bar of a language subject, options that can be heard, and summary — covers X04-R08, R18, R21, R28, R29, R33, test: component with recorded SSE (X04-AC09, AC15).
-- [ ] 9. With X03: language switch, matching of options, start screen and device states — covers X04-R20, R22, R25, R26, R27, test: unit + component (X04-AC13, AC14).
+- [ ] 9. With X03: language switch, matching of options, start screen and device states — covers X04-R20, R22, R25, R26, R27, R35, test: unit + component (X04-AC13, AC14, AC19).
 - [ ] 10. Accessibility and logging pass on real devices — covers X04-R33, R34, test: component (a11y) + manual (X04-AC18).
 
 ## Content

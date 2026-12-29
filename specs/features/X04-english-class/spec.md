@@ -70,7 +70,7 @@ Today a class in English is the same class as in any subject: Frankie explains, 
 
 | ID | Requirement (EARS) | Priority |
 |---|---|---|
-| X04-R20 | Each question shall say the language of its answer (`language`, requested in M05b). The «ES · EN» switch starts in that language, and the student can change it for that answer. | Must |
+| X04-R20 | Each question shall say the language of its answer (`language`, requested in M05b). The «ES · EN» switch starts in that language, and the student can change it for that answer. While speaking, the device listens **only** in the language of the switch (X03-R18). | Must |
 | X04-R21 | In questions with options, each option in English shall have its own button to hear it. Hearing an option does not choose it, and if one is already chosen, it is not sent while another is being heard (X03-R30). | Must |
 | X04-R22 | A spoken answer shall be matched to an option in this order: the whole option; a part that is in only one; one option inside a longer sentence. If more than one matches, none is chosen (X03-R13). The chosen option is sent by itself after a moment to correct it (X03-R30). If the sentence has a «no» or a "not" that is not part of the option, the app asks first (X03-R31). | Must |
 | X04-R23 | When a graded answer in English is checked, capitals, final punctuation, the kind of apostrophe, and contractions («I'd like» / «I would like») shall not make it wrong. When it was spoken, spelling shall not either. | Must |
@@ -81,8 +81,8 @@ Today a class in English is the same class as in any subject: Frankie explains, 
 
 | ID | Requirement (EARS) | Priority |
 |---|---|---|
-| X04-R26 | The start screen shall say, besides what X03-R01 asks: «Si no sabes cómo decir algo, dilo en español y Frankie te ayuda» and «Tu pronunciación no lleva nota». | Must |
-| X04-R27 | When the device cannot listen in English by itself (X03-R19), «Hablar» shall be disabled with its sentence, Frankie shall still sound, and the class works in writing. | Must |
+| X04-R26 | The start screen shall say, besides what X03-R01 asks: «Tu pronunciación no lleva nota» and what to do when they do not know how to say something. If the class can be spoken: «Si no sabes cómo decir algo, toca ES y dilo en español. Frankie te ayuda.» If it can only be written: «Si no sabes cómo decir algo, escríbelo en español y Frankie te ayuda.» | Must |
+| X04-R27 | When the device cannot listen in English by itself (X03-R19), «Hablar» shall be disabled with its sentence, Frankie shall still sound, and the class works in writing. If English only has to be downloaded, X03-R19 says how it is offered. | Must |
 | X04-R28 | Pausing, changing between speaking and writing, a card, or closing the app shall keep the activity as it was: the student comes back to the same order. | Must |
 | X04-R29 | The summary shall show up to 3 phrases of the class, with their meaning, that can be heard again. | Must |
 | X04-R30 | A lesson about introducing oneself shall be practised with an **invented character**. Frankie never asks the student for their real surname, age, address, school or telephone number, in any language. | Must |
@@ -90,6 +90,7 @@ Today a class in English is the same class as in any subject: Frankie explains, 
 | X04-R32 | Activities shall work in guided and in live classes. In a guided class they shall not need the AI except when an answer is not understood by the rules. | Must |
 | X04-R33 | **Accessibility:** pictures have their name; the highlighted word is also announced; the order and the total are read as text; everything that can be said can be tapped or written; the sizes and Reduce Motion rules of X03-R27 apply. | Must |
 | X04-R34 | The app and the server shall not log what was said, the words asked about, the order, or the content of the activity. Only ids, the kind of activity, counts and durations. | Must |
+| X04-R35 | **Offering the other language.** When a **spoken** answer in an activity is not understood the first time (R13), Frankie shall also say how to change the language: listening in English, «Si me hablaste en español, toca ES y dímelo otra vez.»; listening in Spanish, «Si me hablaste en inglés, toca EN y dímelo otra vez.» The app does not change the switch by itself, and does not say it in writing or in a graded question (R24). | Must |
 
 ## Acceptance criteria
 
@@ -113,6 +114,7 @@ Today a class in English is the same class as in any subject: Frankie explains, 
 | X04-AC16 | Given a guided class where every answer is understood by the rules, then no tutor or grading call to the AI is recorded for the activity. | integration |
 | X04-AC17 | Given an activity and a message that shows risk, in English or in Spanish, then `safety.notice` arrives and the activity stops. | integration + eval |
 | X04-AC18 | Given a whole class with logging on, then no word of the student, of the order or of the content is in the logs or in Sentry. | unit (logger) |
+| X04-AC19 | Given an activity listening in English, when something not understood is said, then Frankie asks again and names «ES», the switch does not move, and mastery does not change; when «ES» is tapped and «quiero un jugo» is said, then R11 applies. Given the same in writing, then the switch is not mentioned. | component (fake recognizer) |
 
 ## Out of scope
 
@@ -145,6 +147,7 @@ Items 5, 7 and 8 need `pnpm evals` runs or generated content, which cost money: 
 - **The product does not copy two things of the mockup.** There, one check question ends the part, and a second wrong answer brings the break card. In the product the engine decides both (BE-ENG-11 to 16). Its engine does not use questions with options to verify or in independent practice, so the question of the mockup belongs to the guided practice, and the student will also have to say or write a phrase of their own.
 - **«Otro ejemplo» gives its place to «Más despacio»** in language subjects, so the bar keeps four buttons (Developer A's call). It can still be asked for by saying or writing it. This is an exception to FE-SES-02 and M05-R10, which name the four buttons: if it is approved, both get a note in the implementation PR.
 - **Choosing an option sends it,** as in X03 (Developer A, 2026-12-29). Before, a spoken option was always confirmed.
+- **Frankie names the switch when he does not understand** (Developer A's proposal, 2026-12-29). The first text of the start screen said only «dilo en español», but a device listening in English does not understand Spanish.
 
 ## Open questions (Jose)
 

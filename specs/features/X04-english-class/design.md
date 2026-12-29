@@ -129,7 +129,8 @@ apps/app/src/features/english/
 - The boards are drawn in the whiteboard zone of M05, as native components, not in the web view, because they have targets and change with the voice.
 - `speechSegments()` of `features/session/speak-segments.ts` already splits by marks and by sentence. It keeps the detector only for old messages. The slower speed is a parameter of the voice.
 - With the conversation of X03, the highlighted picture follows the part being said: the event is the start of each part.
-- The switch starts with the language of the question or of the activity, and shows it in words: «Te escucho en inglés».
+- The switch starts with the language of the question or of the activity, and shows it in words: «Te escucho en inglés». Moving it while the microphone is open starts listening again (X03).
+- The sentence of R35 is said by the app and comes from `packages/i18n`: the server does not know in which language the device was listening.
 - The pictures are drawings of the brand and need Jose's approval, as all art. A word without a picture shows its text at full size.
 
 States: loading, answer being understood, not understood, activity finished, no English voice, no English recognizer, no permission, offline (the text is kept), budget used up, break and care cards.
@@ -138,7 +139,7 @@ States: loading, answer being understood, not understood, activity finished, no 
 
 | Where | Text |
 |---|---|
-| Start | «Pide en la soda, en inglés» · «Si no sabes cómo decir algo, dilo en español y Frankie te ayuda.» · «Tu pronunciación no lleva nota.» |
+| Start | «Pide en la soda, en inglés» · «Si no sabes cómo decir algo, toca ES y dilo en español. Frankie te ayuda.» · only writing: «Si no sabes cómo decir algo, escríbelo en español y Frankie te ayuda.» · «Tu pronunciación no lleva nota.» |
 | Device cannot listen in English | «Este equipo todavía no puede escuchar inglés sin internet. Puedes oír a Frankie y contestar por escrito.» |
 | Listening | «Te escucho en inglés» · «Te escucho en español» |
 | Words | «Toca o dime: ¿cuál es *the apple*?» · «Eso es *a cookie*, una galleta.» |
@@ -146,6 +147,7 @@ States: loading, answer being understood, not understood, activity finished, no 
 | Phrase, in Spanish | «Te entendí. En inglés se dice así:» · «¿La dices tú?» |
 | Phrase, after two tries | «Vamos bien. La seguimos practicando en la soda.» |
 | Not understood | «Creo que no te entendí bien. ¿Me lo dices de otra forma?» · in a scene: «*Sorry, can you say that again?*» |
+| Not understood, spoken | «Si me hablaste en español, toca ES y dímelo otra vez.» · «Si me hablaste en inglés, toca EN y dímelo otra vez.» |
 | «No entendí» | «Te dije: ¿algo más?» |
 | Shop | «Tu pedido» · «Todavía no has pedido nada» · «¡Lo lograste! Hiciste todo tu pedido en inglés.» |
 | Doubt | «Agua se dice *water*.» |
@@ -158,7 +160,8 @@ All of them go in `packages/i18n`. Frankie's sentences inside a lesson are conte
 ## Risks
 
 - **Children's English is misunderstood by the device.** It is not known, and it may be worse than Spanish. The trial of X03 (task 1) should include short English answers. Meanwhile: rules that look for meaning, the switch, tapping, and never blaming the student (R13).
-- **The recognizer in English writes nonsense when the child speaks Spanish,** and the other way round. R11 only helps if the text arrives in Spanish. The switch is one tap; listening in both at once is not available on the device.
+- **The recognizer in English writes nonsense when the child speaks Spanish,** and the other way round. R11 only helps if the text arrives in Spanish. The switch is one tap, and Frankie names it when he does not understand (R35); listening in both at once is not available on the device.
+- **A child mixes both languages in one sentence** («quiero *a juice*»). In writing the rules understand it. By voice, the part in the other language may be lost. It has not been tried: the mockup was only tested in English with a fake recognizer. The trial of X03 should include these sentences. If they fail often, the class should ask for one language at each step more clearly.
 - **The rules sound mechanical.** The accepted ways of saying something are data that can grow. What the rules do not understand is counted, without its text (R34).
 - **An older app receives an activity.** Its schema is closed, so the event would fail. The server must know that the app supports it, or the class must have a version without activities. To be agreed with Developer B before the contract is merged.
 - **The scene is fun and nothing is learnt.** That is why the question after it asks for a phrase of the student's own, and why an English teacher should review the topic.
